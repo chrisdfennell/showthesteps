@@ -2452,7 +2452,7 @@
       if (g) figs.push({ svg: g, cap: gridCap(p) });
       var cap = tx("percents.cap.lead") + (bm ? tx("percents.whole.capBar", { c: cH, k1: nt(k1), n: eqR(k1, ONE) ? 1 : 2, p: pH, a: aH, v: nh(cv), k2: nt(k2), W: WH }) : "") +
         tx("percents.whole.capGrid", { m: B(aH + " ÷ " + nt(p) + " = " + nh(dvd(a, p))), W: B(WH) });
-      var facts = [tx("percents.whole.fact", { v: B(nh(dvd(a, p))) }) + (hund ? "" : tx("percents.whole.fact2", { c: cH, v: B(nh(cv)) }))];
+      var facts = [tx("percents.whole.fact", { v: B(nh(dvd(a, p))) }) + (hund || eqR(c, ONE) ? "" : tx("percents.whole.fact2", { c: cH, v: B(nh(cv)) }))];
       numFacts(W, facts);
       var closer = tx("percents.whole.close", { e: B(tx("percents.pOf", { p: pH, n: WH }) + " = " + nh(pd) + " × " + WH + " = " + nh(mul(pd, W))), a: aH });
       var diag = [
