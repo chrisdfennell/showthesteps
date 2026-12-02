@@ -3465,6 +3465,7 @@
           g = W.g || "groups",
           g1 = singular(g),
           $m = P.kind === "money",
+          tw = $m && !!W.tw, // money for each week, day, hour … ("$5 a week"), not a price
           Nc = cap1(N),
           hv = hvW(W);
         var kk = $m ? "$" : "n";
@@ -3479,26 +3480,26 @@
         var M = { unit: $m ? tr("story-problems.groups.dollars") : it };
         M.known = [];
         if ($m) {
-          if (u !== "a") M.known.push(KN(V.a, "n", it, tr("story-problems.groups.howManyBuys", { it: it, N: N })));
-          if (u !== "b") M.known.push(KN(V.b, "$", "", tr("story-problems.groups.thePriceOfOne", { singular: singular(it) })));
+          if (u !== "a") M.known.push(KN(V.a, "n", it, tw ? tr("story-problems.groups.timeHowMany", { it: it }) : tr("story-problems.groups.howManyBuys", { it: it, N: N })));
+          if (u !== "b") M.known.push(KN(V.b, "$", "", tw ? tr("story-problems.groups.timeEach", { singular: singular(it) }) : tr("story-problems.groups.thePriceOfOne", { singular: singular(it) })));
           if (u !== "c") M.known.push(KN(V.c, "$", "", tr("story-problems.groups.whatTheyCostAltogether")));
         } else {
           if (u !== "a") M.known.push(KN(V.a, "n", g, tr("story-problems.groups.theEqualGroups")));
           if (u !== "b") M.known.push({ q: isInt(V.b) ? qty(V.b, it) : qPart(V.b, it), w: tr("story-problems.groups.howMuchEach", { pr: W.pr, g1: g1 }) });
           if (u !== "c") M.known.push(KN(V.c, "n", it, tr("story-problems.groups.allTheTogether", { it: it })));
         }
-        M.ask = $m ? { c: tr("story-problems.groups.howMuchSpends", { N: N }), b: tr("story-problems.groups.thePriceOfOne", { singular: singular(it) }), a: tr("story-problems.groups.howManyBuys", { it: it, N: N }) } [u] : { c: tr("story-problems.groups.howManyInAll", { it: it, N: N, hv: hv }), b: tr("story-problems.groups.howManyGoEach2", { it: it, pr: W.pr, g1: g1 }), a: tr("story-problems.groups.howManyFills", { g: g, N: N }) } [u];
+        M.ask = $m ? { c: tw ? tr("story-problems.groups.timeAsk") : tr("story-problems.groups.howMuchSpends", { N: N }), b: tr("story-problems.groups.thePriceOfOne", { singular: singular(it) }), a: tr("story-problems.groups.howManyBuys", { it: it, N: N }) } [u] : { c: tr("story-problems.groups.howManyInAll", { it: it, N: N, hv: hv }), b: tr("story-problems.groups.howManyGoEach2", { it: it, pr: W.pr, g1: g1 }), a: tr("story-problems.groups.howManyFills", { g: g, N: N }) } [u];
         var A = esc(nt(V.a)),
           Bb = $m ? esc(usd(V.b)) : esc(isInt(V.b) ? nt(V.b) : mixT(V.b)),
           C = $m ? esc(usd(V.c)) : esc(nt(V.c));
         M.idea = {
           tag: u === "c" ? tr("story-problems.groups.multiply") : tr("story-problems.groups.divide"),
           sym: u === "c" ? "×" : "÷",
-          h: u === "c" ? ($m ? tr("story-problems.groups.everyCostsTheSame", { singular: singular(it), A: B(A), Bb: B(Bb) }) :
+          h: u === "c" ? (tw ? tr("story-problems.groups.timeIdea", { singular: singular(it), it: it, A: B(A), Bb: B(Bb) }) : $m ? tr("story-problems.groups.everyCostsTheSame", { singular: singular(it), A: B(A), Bb: B(Bb) }) :
             tr("story-problems.groups.thereAreEqualGroups", { A: B(A), Bb: B(Bb), Bb2: Bb, A2: A })) : u === "b" ? ($m ? tr("story-problems.groups.theIsSplitEqually", { C: C, A: A, it: it }) :
             tr("story-problems.groups.theAreSharedOut", { C: C, it: it, A: A, g: g })) : ($m ? tr("story-problems.groups.howManyFitInto", { Bb: Bb, C: C }) :
             tr("story-problems.groups.weKnowHowMany", { g1: g1, Bb: Bb, C: C })),
-          eq: $m ? (u === "c" ? tr("story-problems.groups.howManyPriceOf", { QM: QM }) : u === "b" ? tr("story-problems.groups.howManyTotalCost", { QM: QM }) : tr("story-problems.groups.priceOfOneTotal", { QM: QM })) : (u === "c" ? tr("story-problems.groups.groupsInEach", { QM: QM }) : u === "b" ? tr("story-problems.groups.groupsTotal", { QM: QM }) : tr("story-problems.groups.inEachTotal", { QM: QM })),
+          eq: $m ? (u === "c" ? (tw ? tr("story-problems.groups.timeEq", { it: it, singular: singular(it), QM: QM }) : tr("story-problems.groups.howManyPriceOf", { QM: QM })) : u === "b" ? tr("story-problems.groups.howManyTotalCost", { QM: QM }) : tr("story-problems.groups.priceOfOneTotal", { QM: QM })) : (u === "c" ? tr("story-problems.groups.groupsInEach", { QM: QM }) : u === "b" ? tr("story-problems.groups.groupsTotal", { QM: QM }) : tr("story-problems.groups.inEachTotal", { QM: QM })),
           trap: u === "c" ? tr("story-problems.groups.inAllOftenComes", { A: A, Bb: Bb }) : frac ? tr("story-problems.groups.itDoesntComeOut", { c: esc(nt(V.c)), u: esc(nt(u === "b" ? V.a : V.b)), x: (spl === "yes" ? tr("story-problems.groups.canBeSplitInto", { it: cap1(esc(it || tr("story-problems.groups.these"))) }) : tr("story-problems.groups.hereTheLeftoverIs")), x2: Be(mixT(V[u]) + " = " + decT(V[u])), x3: (spl === "maybe" ? tr("story-problems.groups.ifTheCantBe", { it: esc(it || tr("story-problems.groups.things")), n: bs(V.c.n / (u === "b" ? V.a : V.b).n), n2: bs(V.c.n % (u === "b" ? V.a : V.b).n) }) : "") }) : tr("story-problems.groups.theWordEachShows", { x: (u === "b" ? tr("story-problems.groups.theSizeOfEach") : tr("story-problems.groups.theNumberOfGroups")) })
         };
         var many = Number(V.a.n) <= 60 && isInt(V.a);
@@ -3518,7 +3519,7 @@
           v: V[u],
           k: frac ? "q" : u === "a" ? "n" : kk,
           w: u === "a" ? ($m ? it : g) : $m ? "" : it,
-          say: $m ? (u === "c" ? tr("story-problems.groups.spends", { Nc: Nc, usd: Be(usd(V.c)) }) : u === "b" ? tr("story-problems.groups.oneCosts", { singular: esc(singular(it)), fmtK: Be(fmtK(V.b, "$")) }) : tr("story-problems.groups.buys2", { Nc: Nc, qty: Be(qty(V.a, it)) })) : P.kind === "share" && W.an && u === "b" ? (function() {
+          say: $m ? (u === "c" ? (tw ? tr("story-problems.groups.timeSays", { usd: Be(usd(V.c)), qty: esc(qty(V.a, it)) }) : tr("story-problems.groups.spends", { Nc: Nc, usd: Be(usd(V.c)) })) : u === "b" ? tr("story-problems.groups.oneCosts", { singular: esc(singular(it)), fmtK: Be(fmtK(V.b, "$")) }) : tr("story-problems.groups.buys2", { Nc: Nc, qty: Be(qty(V.a, it)) })) : P.kind === "share" && W.an && u === "b" ? (function() {
             var o = cloneP(P);
             o.r = V.b;
             return htmlOf(capS(fill(W.an, o, W)));
@@ -10824,6 +10825,7 @@
         v = (rest[0] || "").toLowerCase(),
         nx = rest[1] || "";
       if (!rest.length || rest.slice(0, 3).some(function(x) { return /^(do|does|did)$/i.test(x); })) return null;
+      if (/^(long|tall|wide|old|far|high|deep|big|heavy)$/.test(v)) return null; // "How many minutes long is the game?"
       if (/^(can|could|will|would|should|has|have|had|is|are|was|were|must|might)$/.test(v) && (/^(he|she|they|we|you|i|it|there)$/i.test(nx) || /^[A-Z]/.test(nx))) return null;
       var one = eqR(A.v, ONE),
         r = rest.slice();
@@ -11277,6 +11279,8 @@
         var lo = m2.index,
           hi = lo + m2[0].length;
         if (out.some(function(x) { return x.i < hi && x.end > lo; })) continue;
+        // "$8 an hour", "60 miles an hour": a rate's "an hour" (per hour), not a length of time of its own
+        if (/^an hour$/i.test(m2[0]) && /(?:\$\s?\d+(?:\.\d+)?|\b\d+(?:\.\d+)?(?:\s+(?!(?:in|for|of|than|about|within|under|over|after|before|during|to|at|by|and|or|takes?|took|lasts?|is|was)\b)[a-z]+){0,2})\s+$/i.test(D.slice(Math.max(0, lo - 40), lo))) continue;
         var mins = /half an/i.test(m2[0]) ? 30 : /and a half/i.test(m2[0]) ? 90 : 60;
         out.push({ i: lo, end: hi, raw: m2[0], k: "dur", v: R(mins), num: R(mins, 60), tu: "hours" });
       }
@@ -12085,7 +12089,8 @@
       if (!/\b(?:pennies|penny|nickels?|dimes?|quarters?|half[\s-]dollars?|bills?|coins?)\b/.test(L)) return null;
       // the question asks how much money: not how many coins, or how many of each
       if (!/\bhow much\b|\bhow many\s+(?:cents|dollars)\b|\bwhat\s+(?:is|was|are|were)\s+(?:the\s+)?(?:total|value|amount|sum|cost|change)\b|\bworth\b|\bvalue\b/.test(Q) ||
-        /\bhow many\s+(?:more\s+|fewer\s+)?(?:of\s+)?(?:each|coins?|pennies|penny|nickels?|dimes?|quarters?|half[\s-]dollars?|bills?|[a-z$\d-]+\s+bills?)\b/.test(Q)) return null;
+        /\bhow many\s+(?:more\s+|fewer\s+)?(?:of\s+)?(?:each|coins?|pennies|penny|nickels?|dimes?|quarters?|half[\s-]dollars?|bills?|[a-z$\d-]+\s+bills?)\b/.test(Q) ||
+        /\bhow much time\b|\bhow long\b|\bhow many\s+(?:minutes|hours|seconds)\b/.test(Q)) return null; // (a question about time: "the 4 quarters of a game")
       var sents = sentencesOf(D),
         facts = [],
         m;
@@ -12387,6 +12392,31 @@
     var UNIT_SHORT = { inches: "in", inch: "in", feet: "ft", foot: "ft", yards: "yd", yard: "yd", meters: "m", meter: "m", metres: "m", metre: "m", centimeters: "cm", centimeter: "cm", miles: "mi", mile: "mi", kilograms: "kg", kilogram: "kg", grams: "g", gram: "g", pounds: "lb", pound: "lb", lbs: "lb", liters: "L", liter: "L", l: "L" };
     // the money handed over: "pays with $20", "gave the cashier a $10 bill", "with $5"
     var PAYX = /\b(pays?|paid|paying)\s*(with\s*)?(a\s*)?$|\bgives?\s+(the\s+\w+\s+)?(a\s*)?$|\bgave\s+(the\s+\w+\s+)?(a\s*)?$|\bhands?\s+(the\s+\w+\s+)?(a\s*)?$|\bwith\s+(a\s*)?$/;
+    // "The game has 4 quarters. Each quarter is 12 minutes. How many minutes long is the game?": so many parts (the
+    // quarters, halves, periods or innings of a game), each one a length of time — equal groups, 4 × 12 minutes, and the
+    // answer is a length of time (the quarters aren't coins or fourths here)
+    var PARTW = { quarter: 1, half: 1, period: 1, inning: 1, round: 1, set: 1 };
+
+    function partsOfTime(A) {
+      var ns = A.use.filter(function(t) { return t.k === "n" || t.k === "$" || t.k === "f"; }),
+        ds = A.use.filter(function(t) { return t.k === "dur"; });
+      if (ns.length !== 1 || ds.length !== 1 || ns[0].k !== "n" || !isInt(ns[0].v) || ns[0].inQ || ds[0].inQ) return null;
+      if (!/\bhow long\b|\bhow many (?:minutes|hours|seconds)\b|\bhow much time\b/.test(A.Q)) return null;
+      var n = ns[0],
+        d = ds[0],
+        w = (n.unit || "").split(" ")[0];
+      if (!/^[a-z]+s$/.test(w) || d.tu === "mixed") return null;
+      var one = singular(w),
+        each = new RegExp("\\b(?:each|every|one|a)\\s+" + one + "\\s+(?:is|was|lasts|lasted|takes|took|runs|is played for)\\s+(?:for\\s+)?$").test(d.before) ||
+        new RegExp("\\b" + w + "\\s+(?:of|that are|that last|lasting)\\s+$").test(d.before) && /^\s+(?:each|apiece)\b/.test(d.after) ||
+        new RegExp("\\b" + w + ",?\\s+each\\s+(?:one\\s+)?(?:is\\s+|lasting\\s+)?$").test(d.before);
+      if (!each) return null;
+      var mins = d.tu === "minutes" || /\bminutes?\b/.test(A.Q),
+        P = base("groups", A, { kind: "count", a: n.v, b: mins ? d.v : d.num });
+      // (the parts' name in the language in use: a quarter of a game is a "cuarto", not a coin)
+      P.rw = { g: PARTW[one] ? tr("story-problems.groups.part." + one) : w, it: mins ? "minutes" : "hours", pr: "in" };
+      return P;
+    }
     var ASSIGN = {
       time: function(A) {
         var cs = A.use.filter(function(t) { return t.k === "t"; }),
@@ -12785,6 +12815,8 @@
         return P;
       },
       rate: function(A) {
+        var Pt = partsOfTime(A);
+        if (Pt) return Pt;
         var ms = A.use.filter(function(t) { return t.k === "$"; }),
           ns = A.use.filter(function(t) { return t.k === "n"; }),
           ds = A.use.filter(function(t) { return t.k === "dur"; });
@@ -12808,6 +12840,7 @@
             hr = rm0[3] || rm0[2] === "hour";
           var Pg = base("groups", A, { kind: rq[0].k === "$" ? "money" : "count", a: hr ? dq[0].num && dq[0].tu === "hours" ? dq[0].num : dvd(dq[0].v, R60) : dq[0].v, b: rq[0].v });
           Pg.rw = { g: hr ? "hours" : "minutes", it: rm0[3] ? (rm0[3] === "mph" ? "miles" : "kilometers") : (rm0[1] || "").trim() || (rq[0].k === "$" ? "" : "things"), pr: "in" };
+          if (rq[0].k === "$" && !Pg.rw.it) Pg.rw = { it: hr ? "hours" : "minutes", tw: true }; // "$8 an hour … 6 hours": money over time
           return Pg;
         }
         // per hour / per minute: an amount in a length of time
@@ -12830,6 +12863,8 @@
         return null;
       },
       groups: function(A) {
+        var Pt = partsOfTime(A);
+        if (Pt) return Pt;
         var ns = A.use.filter(function(t) { return t.k === "n" || t.k === "$"; });
         if (ns.length === 1 && ns[0].dz && /\bhow many\b/.test(A.Q)) { // "How many eggs are in 9 dozen?"
           var Pd = base("groups", A, { kind: "count", a: ns[0].dz, b: R(12) });
@@ -12874,7 +12909,7 @@
           }
           if (!cn) return null;
           var P1 = base("groups", A, { kind: "money" }),
-            each = /^\s*(each|apiece|a piece|per|for each|every)\b/.test(ms[0].after) || /\b(each|every|one)\s+(?:[a-z]+\s+){0,2}(costs?|is|was)\s*$/.test(ms[0].before) || /\bcosts?\s*$/.test(ms[0].before) && /\beach\b/.test(A.L) || oneCost(A);
+            each = /^\s*(each|apiece|a piece|per|for each|every|an?\s+(?:day|week|month|year|night|hour))\b/.test(ms[0].after) || /\b(each|every|one)\s+(?:[a-z]+\s+){0,2}(costs?|is|was)\s*$/.test(ms[0].before) || /\bcosts?\s*$/.test(ms[0].before) && /\beach\b/.test(A.L) || oneCost(A);
           if (/\bhow many\b/.test(A.Q)) {
             P1.b = ms[0].v;
             P1.c = null;
@@ -12890,6 +12925,12 @@
           }
           P1.rw = { it: cn.unit || itemOf(A) || "items" };
           if (P1.rw.it && !/s$/.test(P1.rw.it.split(" ")[0]) && !/ of /.test(P1.rw.it)) P1.rw.it = plural(P1.rw.it);
+          // money for each week, day, hour …: "$5 a week … in 4 weeks" is money over time, nothing bought
+          var tmw = /^\s*(?:a|an|per|each|every|for each)\s+(day|week|month|year|night|hour)\b/.exec(ms[0].after);
+          if (each && tmw && singular(P1.rw.it.split(" ")[0]) === tmw[1]) {
+            P1.rw.it = P1.rw.it.split(" ")[0];
+            P1.rw.tw = true;
+          }
           return P1;
         }
         var contT = ns.filter(function(t) { return CONT.test(t.head) && !(/^cups?$/.test(t.head) && /^\s*cups?\s+of\b/.test(t.after) && ns.some(function(o) { return o !== t && CONT.test(o.head); })) || /^(days?|weeks?|months?|years?)$/.test(t.head) && /\b(for|in|over)\s*$/.test(t.before); })[0];
@@ -14067,7 +14108,7 @@
       var priceN = cnt("$") === 1 && nums === 3 && u.filter(function(t) { return t.k === "$" && !t.inQ; }).length === 1 && u.filter(function(t) { return t.k === "n" && t.inQ; }).length === 1 && /\bhow much\b/.test(Q);
       if (unitAsk || priceN || (cnt("dur") && /\bhow (far|many|much)\b/.test(Q))) tries.push("rate");
       if (/\beach\b|\bevery\b|\bequal(ly)?\b|\bshare[sd]?\b|\bsplit\b|\bdivide[sd]?\b|\bper\b|\bapiece\b|\b(bags|boxes|packs|groups|teams|plates|baskets|jars|shelves|cartons|trays|cases|packages|bundles|sets|bunches|piles|stacks|vases) of (?!the\b|an?\b|this\b|that\b|their\b|his\b|her\b)/.test(L) ||
-        u.some(function(t) { return t.dz; }) || oneCost(A) || oneHolds(A) || ((/\b\d+\s+[a-z]+\s+(in|on)\s+(a|one|each|every)\s+[a-z]+/.test(A.NQ) || /\b(a|one)\s+[a-z]+\s+(holds|has|contains|fits|carries)\s+\d+/.test(A.NQ)) && /\b(in|on|for)\s+\d+\s+[a-z]+/.test(Q)) || /\b\d+\s+[a-z]+\s+(a|per|each|every) (day|week|month)\b/.test(L)) tries.push("groups");
+        u.some(function(t) { return t.dz; }) || oneCost(A) || oneHolds(A) || ((/\b\d+\s+[a-z]+\s+(in|on)\s+(a|one|each|every)\s+[a-z]+/.test(A.NQ) || /\b(a|one)\s+[a-z]+\s+(holds|has|contains|fits|carries)\s+\d+/.test(A.NQ)) && /\b(in|on|for)\s+\d+\s+[a-z]+/.test(Q)) || /\b\d+\s+[a-z]+\s+(a|per|each|every) (day|week|month)\b/.test(L) || /\$\s?\d+(?:\.\d+)?\s+(?:a|an|per)\s+(?:day|week|month|year|night|hour)\b/.test(L)) tries.push("groups");
       if (remCue && tries.indexOf("remainder") < 0 && two.length === 2) tries.push("groups");
       tries.push("additive");
       // an equation story that can't be read as one, or two speeds and a time to find: ask, don't guess
