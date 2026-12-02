@@ -72,7 +72,8 @@ def plural(n):
 
 
 def issue(hit, short, address, text, lang):
-    link = SITE_URL + address + "?" + urllib.parse.urlencode([("q", text)] + ([("lang", lang)] if lang else []))
+    # spaces as %20, not +: a page reading the raw address would take a + for plus ("y y=4" must not open as "y+y=4")
+    link = SITE_URL + address + "?" + urllib.parse.urlencode([("q", text)] + ([("lang", lang)] if lang else []), quote_via=urllib.parse.quote)
     f = fence(text)
     title = "Couldn't read on %s: %s" % (address.rsplit("/", 1)[-1] or "the home page", text if len(text) <= 70 else text[:69] + "…")
     body = "\n".join([
