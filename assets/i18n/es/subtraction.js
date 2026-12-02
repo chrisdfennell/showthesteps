@@ -50,6 +50,7 @@ HelperI18n.add("es", {
   // notices
   "subtraction.wholeInBox": "Esa casilla tiene un problema completo: presiona Enter para resolver <b>{q}</b>.",
   "subtraction.typeBoth": "Escribe un número en las dos casillas: solo dígitos y como mucho un punto decimal.",
+  "subtraction.commaRead": "Leí <b>{a}</b> como <b>{b}</b> (una coma usada como punto decimal).",
   "subtraction.tooLong": "Usa como máximo 12 dígitos en cada número para que las columnas se lean bien.",
   "subtraction.fillEvery": "Llena todas las casillas. Usa 0 como número entero si solo quieres una fracción.",
   "subtraction.denZero": "Un denominador no puede ser 0: no se puede cortar algo en cero partes.",

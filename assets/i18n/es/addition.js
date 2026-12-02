@@ -66,6 +66,7 @@ HelperI18n.add("es", {
   // ---- the work: decimals ----
   "addition.wholeInBox": "Esa casilla tiene un problema completo &mdash; presiona Enter para resolver <b>{p}</b>.",
   "addition.typeNumber": "Escribe un número en cada casilla &mdash; solo dígitos y como máximo un punto decimal.",
+  "addition.commaRead": "Leí <b>{a}</b> como <b>{b}</b> (una coma usada como punto decimal).",
   "addition.tooLong": "Usa 12 dígitos o menos en cada número para que las columnas se puedan leer bien.",
   "addition.estimate": "Estimación redondeada: {sum} = <b>{est}</b>",
   "addition.padded": "Se agregaron ceros para que cada número tenga <b>{n}</b> {n|lugar decimal|lugares decimales}.",

@@ -1477,7 +1477,11 @@
         ["q=" + encodeURIComponent("$12.50 + $3.75"), ["16.25"]],
         ["q=" + encodeURIComponent("3.5 kg plus 2.25 kg"), ["5.75"]],
         ["q=" + encodeURIComponent("is 47 + 38 = 85?"), ["85"]],
-        ["q=" + encodeURIComponent("can you please solve 2508 + 4796 step by step"), ["7304"]]
+        ["q=" + encodeURIComponent("can you please solve 2508 + 4796 step by step"), ["7304"]],
+        // a decimal comma reads as the point; a comma that groups thousands still does
+        ["q=" + encodeURIComponent("5,24+1,3"), ["6.54"]],
+        ["q=" + encodeURIComponent("5,24+1,3") + "&lang=es", ["6.54"]],
+        ["q=" + encodeURIComponent("1,234+2"), ["1236"]]
       ],
       "subtraction.html": [
         ["q=52-17", ["35"]],
@@ -1494,7 +1498,10 @@
         ["q=" + encodeURIComponent("what's 3 4/5 minus 1 2/3"), ["32/15"]],
         ["q=" + encodeURIComponent("five and one fourth minus two and three fourths"), ["5/2"]],
         ["q=" + encodeURIComponent("$20.00 − $7.35"), ["12.65"]],
-        ["q=" + encodeURIComponent("subtract 52 from 17"), ["-35"]]
+        ["q=" + encodeURIComponent("subtract 52 from 17"), ["-35"]],
+        // a decimal comma reads as the point; a comma that groups thousands still does
+        ["q=" + encodeURIComponent("5,24-1,3"), ["3.94"]],
+        ["q=" + encodeURIComponent("1,234-2"), ["1232"]]
       ],
       "multiplication.html": [
         ["q=23*14", ["322"]],
@@ -1510,7 +1517,12 @@
         ["q=" + encodeURIComponent("1/2 of 3/4"), ["3/8"]],
         ["q=" + encodeURIComponent("two thirds times three fourths"), ["1/2"]],
         ["q=" + encodeURIComponent("$4.25 x 3"), ["12.75"]],
-        ["q=" + encodeURIComponent("Exactly 12 x 3"), ["36"]]
+        ["q=" + encodeURIComponent("Exactly 12 x 3"), ["36"]],
+        // a decimal comma reads as the point (issue #15); a comma that groups thousands still does
+        ["q=" + encodeURIComponent("1.29*0,0072") + "&lang=es", ["0.009288"]],
+        ["q=" + encodeURIComponent("1.29*0,0072"), ["0.009288"]],
+        ["q=" + encodeURIComponent("3,5*2"), ["7"]],
+        ["q=" + encodeURIComponent("1,234*2"), ["2468"]]
       ],
       "division.html": [
         ["q=847%C3%B712&ans=remainder", ["70", "7"]],
@@ -1527,7 +1539,12 @@
         ["q=" + encodeURIComponent("$10 ÷ 4"), ["2.5"]],
         ["q=" + encodeURIComponent("three fourths divided by one half"), ["3/2"]],
         ["q=" + encodeURIComponent("2½ ÷ ½"), ["5"]],
-        ["q=" + encodeURIComponent("50 ÷ 2"), ["25"]]
+        ["q=" + encodeURIComponent("50 ÷ 2"), ["25"]],
+        // a decimal comma reads as the point, in Decimal (issue #21); a comma that groups thousands still does
+        ["q=" + encodeURIComponent("5,24÷5"), ["1.048"]],
+        ["q=" + encodeURIComponent("5,24÷5") + "&lang=es", ["1.048"]],
+        ["q=" + encodeURIComponent("3,5÷2"), ["1.75"]],
+        ["q=" + encodeURIComponent("1,234÷2"), ["617"]]
       ],
       "fractions.html": [
         ["mode=simplify&q=18/24", ["3/4"]],
@@ -2855,22 +2872,34 @@
         ["q=2 3/4%2B1 5/6", ["55/12"], "right"],
         ["q=2 3/4%2B1 5/6", ["4 7/12"], "right"],
         ["q=2 3/4%2B1 5/6", ["4 14/24"], "simplify"],
-        ["q=2 3/4%2B1 5/6", ["3 8/10"], "wrong"]
+        ["q=2 3/4%2B1 5/6", ["3 8/10"], "wrong"],
+        ["q=" + encodeURIComponent("5,24+1,3"), ["6.54"], "right"],
+        ["q=" + encodeURIComponent("5,24+1,3"), ["6,54"], "right"],
+        ["q=" + encodeURIComponent("5,24+1,3"), ["6.27"], "wrong"]
       ],
       "subtraction.html": [
         ["q=52-17", ["35"], "right"],
-        ["q=52-17", ["45"], "wrong"]
+        ["q=52-17", ["45"], "wrong"],
+        ["q=" + encodeURIComponent("5,24-1,3"), ["3.94"], "right"],
+        ["q=" + encodeURIComponent("5,24-1,3"), ["3,94"], "right"],
+        ["q=" + encodeURIComponent("5,24-1,3"), ["4.21"], "wrong"]
       ],
       "multiplication.html": [
         ["q=23*14", ["322"], "right"],
         ["q=23*14", ["115"], "wrong"],
-        ["q=2.4*1.3", ["3.12"], "right"]
+        ["q=2.4*1.3", ["3.12"], "right"],
+        ["q=" + encodeURIComponent("1.29*0,0072"), ["0.009288"], "right"],
+        ["q=" + encodeURIComponent("1.29*0,0072"), ["0,009288"], "right"],
+        ["q=" + encodeURIComponent("1.29*0,0072"), ["0.09288"], "wrong"],
+        ["q=" + encodeURIComponent("3,5*2"), ["7"], "right"]
       ],
       "division.html": [
         ["q=847%C3%B712&ans=remainder", ["70", "7"], "right"],
         ["q=847%C3%B712&ans=remainder", ["70", "17"], "wrong"],
         ["q=350%C3%B78&ans=fraction", ["43 3/4"], "right"],
-        ["q=350%C3%B78&ans=fraction", ["43 6/8"], "simplify"]
+        ["q=350%C3%B78&ans=fraction", ["43 6/8"], "simplify"],
+        ["q=" + encodeURIComponent("5,24÷5"), ["1.048"], "right"],
+        ["q=" + encodeURIComponent("5,24÷5"), ["1.48"], "wrong"]
       ],
       "fractions.html": [
         ["mode=simplify&q=18/24", ["3/4"], "right"],

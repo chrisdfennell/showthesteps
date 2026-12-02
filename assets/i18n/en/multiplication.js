@@ -28,6 +28,7 @@ HelperI18n.add("en", {
   // ---- decimals: notices ----
   "multiplication.boxWhole": "That box has a whole problem in it — press Enter to work out <b>{p}</b>.",
   "multiplication.typeBoth": "Type a number in both boxes — digits and at most one decimal point.",
+  "multiplication.commaRead": "I read <b>{a}</b> as <b>{b}</b> (a comma used as the decimal point).",
   "multiplication.tooLong": "Keep the first factor under 9 digits and the second under 6, so the ladder fits.",
   // a box holding another kind of problem
   "multiplication.otherLonger": "This page multiplies two numbers at a time. For a longer problem, try the Order Stack.",

@@ -178,6 +178,7 @@ HelperI18n.add("es", {
   // ---- notices ----
   "division.errWhole": "Esa casilla tiene un problema completo — presiona Enter para resolver <b>{p}</b>.",
   "division.errType": "Escribe un número en las dos casillas — dígitos y un solo punto decimal.",
+  "division.commaRead": "Leí <b>{a}</b> como <b>{b}</b> (una coma usada como punto decimal).",
   "division.errZero": "No se puede dividir entre cero. ¡Cualquier otro número sí funciona!",
   "division.errDigits": "Son muchos dígitos. Usa un dividendo de menos de 15 dígitos y un divisor de menos de 9.",
   "division.errFracWhole": "Las respuestas en fracción son para números enteros. Cambia a <b>Decimal</b> para dividir {a} entre {b}.",

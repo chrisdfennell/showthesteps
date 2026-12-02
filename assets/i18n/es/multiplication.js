@@ -27,6 +27,7 @@ HelperI18n.add("es", {
   // ---- decimals: notices ----
   "multiplication.boxWhole": "Esa casilla tiene un problema completo — presiona Enter para resolver <b>{p}</b>.",
   "multiplication.typeBoth": "Escribe un número en las dos casillas — solo cifras y como máximo un punto decimal.",
+  "multiplication.commaRead": "Leí <b>{a}</b> como <b>{b}</b> (una coma usada como punto decimal).",
   "multiplication.tooLong": "El primer factor debe tener menos de 9 cifras y el segundo menos de 6, para que quepa la escalera.",
   // a box holding another kind of problem
   "multiplication.otherLonger": "Esta página multiplica dos números a la vez. Para un problema más largo, prueba la página Order Stack.",

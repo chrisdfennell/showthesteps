@@ -179,6 +179,7 @@ HelperI18n.add("en", {
   // ---- notices ----
   "division.errWhole": "That box has a whole problem in it — press Enter to work out <b>{p}</b>.",
   "division.errType": "Type a number in both boxes — digits and one decimal point.",
+  "division.commaRead": "I read <b>{a}</b> as <b>{b}</b> (a comma used as the decimal point).",
   "division.errZero": "You can’t divide by zero. Every other number works!",
   "division.errDigits": "That’s a lot of digits. Keep the dividend under 15 digits and the divisor under 9.",
   "division.errFracWhole": "Fraction answers are for whole numbers. Switch to <b>Decimal</b> to divide {a} by {b}.",

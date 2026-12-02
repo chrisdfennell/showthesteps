@@ -51,6 +51,7 @@ HelperI18n.add("en", {
   // notices
   "subtraction.wholeInBox": "That box has a whole problem in it — press Enter to work out <b>{q}</b>.",
   "subtraction.typeBoth": "Type a number in both boxes — digits and at most one decimal point.",
+  "subtraction.commaRead": "I read <b>{a}</b> as <b>{b}</b> (a comma used as the decimal point).",
   "subtraction.tooLong": "Keep each number to 12 digits or fewer so the columns stay readable.",
   "subtraction.fillEvery": "Fill in every box. Use 0 for the whole number if you only want a fraction.",
   "subtraction.denZero": "A denominator can’t be 0 — you can’t cut something into zero pieces.",

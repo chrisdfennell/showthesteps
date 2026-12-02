@@ -67,6 +67,7 @@ HelperI18n.add("en", {
   // ---- the work: decimals ----
   "addition.wholeInBox": "That box has a whole problem in it &mdash; press Enter to work out <b>{p}</b>.",
   "addition.typeNumber": "Type a number in every box &mdash; digits and at most one decimal point.",
+  "addition.commaRead": "I read <b>{a}</b> as <b>{b}</b> (a comma used as the decimal point).",
   "addition.tooLong": "Keep each number to 12 digits or fewer so the columns stay readable.",
   "addition.estimate": "Rounded estimate: {sum} = <b>{est}</b>",
   "addition.padded": "Added zeros so every number has <b>{n}</b> decimal {n|place|places}.",
