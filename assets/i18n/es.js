@@ -1507,6 +1507,12 @@ HelperI18n.typed("es", {
     ["\\b(?:cual|que) (?:es|numero es) (?:mas grande|mayor)\\b,?", "which is bigger"],
     ["\\b(?:cual|que) (?:es|numero es) (?:mas pequeno|menor|mas chico)\\b,?", "which is smaller"],
     ["(\\d)\\s*,?\\s+o\\s+(?=\\d)", "$1 or "],
+    // percents asking "how many" or "how much" (cuántas personas, cuánto dinero), before "cuánto es" is dropped below:
+    // 296 personas es el 37% de cuántas personas → 296 personas is 37% of what
+    ["(\\S+) (?:es|son) (?:el )?(\\S+%) de cuant[oa]s?(?: (?!(?:es|son)\\b)[a-z]+)?(?![a-z])", "$1 is $2 of what"],
+    ["\\b(?:el )?(\\S+%) de cuant[oa]s?(?: (?!(?:es|son)\\b)[a-z]+)? (?:es|son) (?=\\S)", "$1 of what number is "],
+    ["(%.*?)\\s(?:es|son) cuant[oa]s?(?: [a-z]+)?\\s*\\??\\s*$", "$1"],
+    ["^\\s*cuant[oa]s?(?: (?!(?:es|son)\\b)[a-z]+)? (?:es|son) (?=.*%)", ""],
     // what's left over from the question
     ["^\\s*(?:por favor,?\\s*)?(?:me puedes |puedes |podrias )?(?:decir(?:me)?|dime|calcula(?:r)?|resuelve|resolver|encuentra|halla(?:r)?|haz|hacer)\\s+", ""],
     ["\\b(?:cuanto|cuanta|cual|que) (?:es|son|da|seria|sera|resulta)\\b", ""],
@@ -1535,7 +1541,7 @@ HelperI18n.typed("es", {
     ["\\b(?:es )?(\\d+/\\d+) equivalente a (\\d+/\\d+)", "is $1 equal to $2"],
     // percents
     ["(\\d)\\s+%", "$1%"],
-    ["\\b(?:que|cual) (?:porcentaje|%) de (\\S+) es (\\S+?)\\??$", "$2 is what % of $1"],
+    ["\\b(?:que|cual) (?:porcentaje|%) de (\\S+)(?: [a-z]+)? es (\\S+?)(?: [a-z]+)?\\??$", "$2 is what % of $1"],
     ["(\\S+) es (?:el )?(?:que|cual) (?:porcentaje|%) de (\\S+)", "$1 is what % of $2"],
     ["(\\S+) es (?:el )?(\\S+%) de (?:que|cual|cuanto)(?: numero| cantidad)?\\??", "$1 is $2 of what"],
     ["\\b(?:el )?(\\S+%) de (?:que|cual)(?: numero| cantidad)? es (\\S+)", "$1 of what number is $2"],

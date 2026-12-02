@@ -1550,7 +1550,15 @@
         ["q=" + encodeURIComponent("I = Prt with P = 2500, r = 4%, t = 3"), ["300", "2800"]],
         ["q=" + encodeURIComponent("Can you show me step by step: what is 25% of 60?"), ["15"]],
         ["q=" + encodeURIComponent("12½% of 80"), ["10"]],
-        ["q=" + encodeURIComponent("twenty percent of what number is fifteen"), ["75"]]
+        ["q=" + encodeURIComponent("twenty percent of what number is fifteen"), ["75"]],
+        // "how many people", "how much" and a word for what's counted (issue #20)
+        ["q=" + encodeURIComponent("296 people is 37% of how many people?"), ["800"]],
+        ["q=" + encodeURIComponent("$296 is 37% of how much?"), ["800"]],
+        ["q=" + encodeURIComponent("37% of how many people is 296 people?"), ["800"]],
+        ["q=" + encodeURIComponent("37% of 800 people is how many people?"), ["296"]],
+        ["q=" + encodeURIComponent("How many people is 37% of 800 people?"), ["296"]],
+        ["q=" + encodeURIComponent("What is 37% of 800 people?"), ["296"]],
+        ["q=" + encodeURIComponent("What percent of 800 people is 296 people?"), ["37"]]
       ],
       "factors.html": [
         ["q=gcf 12 18", ["6", "36"]],
@@ -2836,7 +2844,9 @@
       ],
       "percents.html": [
         ["q=15%25 of 80", ["12"], "right"],
-        ["q=15%25 of 80", ["1200"], "wrong"]
+        ["q=15%25 of 80", ["1200"], "wrong"],
+        ["q=" + encodeURIComponent("296 people is 37% of how many people?"), ["800"], "right"],
+        ["q=" + encodeURIComponent("296 people is 37% of how many people?"), ["109.52"], "wrong"]
       ],
       "factors.html": [
         ["q=gcf 12 18", ["6", "36"], "right"],
@@ -11866,6 +11876,9 @@
           ["percents", "propina del 15% sobre 40", "6"],
           ["percents", "interés de 500 al 4% por 3 años", "560"],
           ["percents", "veinte por ciento de qué número es quince", "75"],
+          ["percents", "296 personas es el 37% de cuántas personas?", "800"],
+          ["percents", "¿Qué porcentaje de 800 personas es 296 personas?", "37"],
+          ["percents", "El 37% de 800 personas es cuántas personas?", "296"],
           ["algebra", "resuelve 3x más 5 es igual a 20", "5"],
           ["order-of-operations", "tres más cuatro por dos", "11"],
           ["negative-numbers", "menos doce dividido entre menos tres", "4"],

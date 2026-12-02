@@ -3226,6 +3226,13 @@
       s = s.replace(/(?:\?|_+|\bx\b|\bn\b|\bblank\b)\s*%/g, "what %").replace(/\bof\s*(?:\?|_+|\bblank\b)/g, "of what");
       s = s.replace(/\s*(?:=|\bequals?\b)\s*(?:\?|_+|\bx\b|\bn\b|\bwhat\b)?\s*$/, "").replace(/\s*=\s*/g, " is ");
       s = s.replace(/[?!¿]+/g, " ").replace(/[“”"']/g, "").replace(/\s+/g, " ").trim().replace(/[.:;,]+$/, "").trim();
+      // "how many people", "how much (money)": the number asked for, maybe with a word for what's counted.
+      // "296 people is 37% of how many people" → "296 people is 37% of what"; "37% of 800 is how many" → "37% of 800";
+      // "how many people is 37% of 800" → "37% of 800"
+      var HM = "how (?:many|much)(?: (?!(?:is|are|was|were|equals?|makes?|does|do|did)\\b)[a-z]+)?";
+      s = s.replace(new RegExp("\\bof " + HM + "(?![a-z])", "g"), "of what")
+        .replace(new RegExp(" (?:is|are|was|were|equals?|makes?) " + HM + "$"), "")
+        .replace(new RegExp("^" + HM + " (?:is|are|was|were|equals?|makes?) (?=.*%)"), "");
       // "120% of the number 90": a number follows, so it's a percent OF it (not "of what")
       s = s.replace(/% of (?:the |a |an )?(?:number |total |amount |sum |value )?(?=(?:-\s?)?\$? ?\d)/g, "% of ");
       s = s.replace(/% commission (?:on|of)\b/g, "% of");
