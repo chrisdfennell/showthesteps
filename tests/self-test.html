@@ -1943,6 +1943,14 @@
         // several of each of two things at a price each (money, kind=each2): a visitor sent the first one (issue #9)
         ["q=" + encodeURIComponent("Marcus bought 2.5 pounds of apples for $1.80 per pound and 1.25 pounds of bananas for $0.60 per pound. How much money did Marcus spend in total?"), ["5.25"]],
         ["q=" + encodeURIComponent("Lena buys 3 notebooks at $2.50 each and 2 pens at $1.25 each. She pays with a $20 bill. How much change does she get?"), ["10"]],
+        // money in coins and bills, counted into amounts first (3 × $1 + 2 × $0.10 = $3.20): a visitor sent the first one (issue #22)
+        ["q=" + encodeURIComponent("Tara spends 3-dollar bills and 2 dimes on glitter glue.  she spends 6-dollar bills 4 dimes and 2 pennies on paper.  how much money does Tara spend altogether?"), ["9.62"]],
+        ["q=" + encodeURIComponent("Sam has 3 quarters and 4 dimes. How much money does he have?"), ["1.15"]],
+        ["q=" + encodeURIComponent("Ken has 2 five-dollar bills, 3 one-dollar bills and 4 quarters. He spends $7.50. How much money does he have left?"), ["6.50"]],
+        ["q=" + encodeURIComponent("Sam buys a pencil for 3 quarters and 2 dimes. He pays with a $1 bill. How much change does he get?"), ["0.05"]],
+        ["q=" + encodeURIComponent("Rosa has 4 quarters and 3 dimes. Her brother has 2 quarters and 6 nickels. How much more money does Rosa have?"), ["0.50"]],
+        ["q=" + encodeURIComponent("Kai has 6 dimes. Each dime is worth 10 cents. How many cents does Kai have?"), ["60"]],
+        ["q=" + encodeURIComponent("Luis tiene 2 billetes de 5 dólares y 3 monedas de 25 centavos. ¿Cuánto dinero tiene?") + "&lang=es", ["10.75"]],
         // "at each stop": how many stops divides, how many students multiplies (issue #10)
         ["q=" + encodeURIComponent("A school bus carries 48 students.  If 6 students get off at each stop, how many stops will it take for the bus to be completely empty?"), ["8"]],
         ["q=" + encodeURIComponent("A bus makes 8 stops. 6 students get off at each stop. How many students get off?"), ["48"]],
@@ -3045,6 +3053,10 @@
         ["type=money&kind=one&a=7.45&pay=10", ["2.65"], "wrong"],
         ["type=money&kind=each2&n=3&a=2&c=4&b=1", ["$10"], "right"],
         ["type=money&kind=each2&n=3&a=2&c=4&b=1", ["3"], "wrong"],
+        ["type=money&kind=coins&n=3&a=0.25&c=4&b=0.1", ["$1.15"], "right"],
+        ["type=money&kind=coins&n=3&a=0.25&c=4&b=0.1", ["7"], "wrong"],
+        ["q=" + encodeURIComponent("Tara spends 3-dollar bills and 2 dimes on glitter glue.  she spends 6-dollar bills 4 dimes and 2 pennies on paper.  how much money does Tara spend altogether?"), ["9.62"], "right"],
+        ["q=" + encodeURIComponent("Tara spends 3-dollar bills and 2 dimes on glitter glue.  she spends 6-dollar bills 4 dimes and 2 pennies on paper.  how much money does Tara spend altogether?"), ["17"], "wrong"],
         ["type=algebra&kind=percentback&c=36&p=20&form=off", ["45"], "right"],
         ["type=algebra&kind=percentback&c=36&p=20&form=off", ["43.20"], "wrong"],
         ["type=algebra&kind=number&a=2&b=5&c=23&form=more", ["9"], "right"],
@@ -12075,7 +12087,8 @@
           ["cooking", "2/3 de taza de azúcar por 3", "2"],
           ["business", "costo $12 precio $20", "8"],
           ["automotive", "mezcla 50:1 para 2 galones", "5.12"],
-          ["real-estate", "avaluada en $200,000 a 30 milésimas", "6,000"]
+          ["real-estate", "avaluada en $200,000 a 30 milésimas", "6,000"],
+          ["story-problems", "Tara gasta 3 billetes de un dólar y 2 monedas de 10 centavos en dulces. Gasta 6 billetes de un dólar, 4 monedas de 10 centavos y 2 monedas de 1 centavo en libros. ¿Cuánto dinero gasta Tara en total?", "9.62"]
         ];
         if (depth !== "thorough") TYPED = TYPED.filter(function(c, i) { return i % 8 === 0; });
         var chain = Promise.resolve();

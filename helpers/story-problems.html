@@ -2744,7 +2744,9 @@
     }
 
     // an amount in an answer: a fraction story (W.frac) keeps its fractions, "5/6 of a mile"
-    function qtyF(v, w, W) { return W && W.frac && !isInt(v) ? qPart(v, w) : qty(v, w); }
+    function qtyF(v, w, W) { return W && W.money ? fmtK(v, "$") : W && W.frac && !isInt(v) ? qPart(v, w) : qty(v, w); }
+    // a number in a story of money (W.money: "$4.75 … $2.50") is dollars, "$2.25"
+    function nW(v, W) { return W && W.money ? fmtK(v, "$") : nt(v); }
 
     function qText(v, w) { return isInt(v) ? qty(v, w) : qPart(v, w) + " (" + decT(v) + ")"; }
 
@@ -3152,18 +3154,19 @@
       return { u: u, V: V, other: other, calc: calc, op: u === rel.w ? "+" : "−", rel: rel };
     }
 
-    function back3(s) { // work backwards
+    function back3(s, W) { // work backwards
       var V = s.V,
-        rel = s.rel;
-      if (s.op === "+") return tr("story-problems.kinds.workBackwards", { x: Be(nt(V[rel.w]) + " − " + nt(V[rel.p[1]]) + " = " + nt(V[rel.p[0]])) });
-      return tr("story-problems.kinds.workBackwards", { x: Be(nt(V[s.u]) + " + " + nt(V[s.other]) + " = " + nt(V[rel.w])) });
+        rel = s.rel,
+        f = function(v) { return nW(v, W); };
+      if (s.op === "+") return tr("story-problems.kinds.workBackwards", { x: Be(f(V[rel.w]) + " − " + f(V[rel.p[1]]) + " = " + f(V[rel.p[0]])) });
+      return tr("story-problems.kinds.workBackwards", { x: Be(f(V[s.u]) + " + " + f(V[s.other]) + " = " + f(V[rel.w])) });
     }
 
     function oneBar(segs, top) { return { rows: [{ segs: segs }], tops: [{ row: 0, from: 0, to: segs.length - 1, lab: top, cls: "k" }] }; }
 
     function sg(v, lab, cls, sub, n) { return { v: toN(v), lab: lab, cls: cls, sub: sub, n: n }; }
 
-    function labOr(s, k, unknown, short) { return unknown ? "?" : short ? shortT(s.V[k]) : nt(s.V[k]); }
+    function labOr(s, k, unknown, short, W) { return unknown ? "?" : short ? shortT(s.V[k]) : nW(s.V[k], W); }
 
     TY.join = {
       label: tr("story-problems.join.addingTo"),
@@ -3195,28 +3198,28 @@
           Nc = cap1(N);
         var M = { s: s, unit: it };
         M.known = [];
-        if (u !== "a") M.known.push(KN(V.a, "n", it, tr("story-problems.join.whatHadAtThe", { N: N })));
-        if (u !== "b") M.known.push(KN(V.b, "n", it, tr("story-problems.join.theAddedOn", { x: (it || tr("story-problems.join.ones")), N: N, V: W.V })));
-        if (u !== "c") M.known.push(KN(V.c, "n", it, tr("story-problems.join.whatAtTheEnd", { N: N, hv: hv })));
+        if (u !== "a") M.known.push(KN(V.a, W.money ? "$" : "n", it, tr("story-problems.join.whatHadAtThe", { N: N })));
+        if (u !== "b") M.known.push(KN(V.b, W.money ? "$" : "n", it, tr("story-problems.join.theAddedOn", { x: (it || tr("story-problems.join.ones")), N: N, V: W.V })));
+        if (u !== "c") M.known.push(KN(V.c, W.money ? "$" : "n", it, tr("story-problems.join.whatAtTheEnd", { N: N, hv: hv })));
         M.ask = { c: tr("story-problems.join.howManyNow", { it: it, N: N, hv: hv }), b: tr("story-problems.join.howMany", { it: it, N: N, V: W.V }), a: tr("story-problems.join.howManyHadAt", { it: it, N: N }) } [u];
         M.idea = {
           tag: s.op === "+" ? tr("story-problems.join.add") : tr("story-problems.join.subtract"),
           sym: s.op,
-          h: u === "c" ? tr("story-problems.join.startsWithSomeAnd", { Nc: Nc, it: it }) : u === "b" ? tr("story-problems.join.weKnowTheStart", { a: Be(nt(V.a)), c: Be(nt(V.c)) }) : tr("story-problems.join.weKnowWhatWas", { b: Be(nt(V.b)), c: Be(nt(V.c)), b2: esc(nt(V.b)), c2: esc(nt(V.c)) }),
+          h: u === "c" ? tr("story-problems.join.startsWithSomeAnd", { Nc: Nc, it: it }) : u === "b" ? tr("story-problems.join.weKnowTheStart", { a: Be(nW(V.a, W)), c: Be(nW(V.c, W)) }) : tr("story-problems.join.weKnowWhatWas", { b: Be(nW(V.b, W)), c: Be(nW(V.c, W)), b2: esc(nW(V.b, W)), c2: esc(nW(V.c, W)) }),
           eq: u === "c" ? tr("story-problems.join.startAdded", { QM: QM }) : u === "b" ? tr("story-problems.join.startEnd", { QM: QM }) : tr("story-problems.join.addedEnd", { QM: QM }),
-          trap: u === "c" ? tr("story-problems.join.keyWordsAreClues", { N: N }) : u === "b" ? tr("story-problems.join.theStorySaysMore", { a: esc(nt(V.a)), c: esc(nt(V.c)), add: esc(nt(add(V.a, V.c))), N: N }) : tr("story-problems.join.gotMoreButWere", { N: cap1(N) })
+          trap: u === "c" ? tr("story-problems.join.keyWordsAreClues", { N: N }) : u === "b" ? tr("story-problems.join.theStorySaysMore", { a: esc(nW(V.a, W)), c: esc(nW(V.c, W)), add: esc(nW(add(V.a, V.c), W)), N: N }) : tr("story-problems.join.gotMoreButWere", { N: cap1(N) })
         };
         M.fig = {
-          svg: barsSVG(oneBar([sg(V.a, labOr(s, "a", u === "a"), u === "a" ? "q" : "k", tr("story-problems.join.start2")), sg(V.b, labOr(s, "b", u === "b"), u === "b" ? "q" : "b", tr("story-problems.join.added2"))],
-            u === "c" ? tr("story-problems.join.now") : tr("story-problems.join.now2", { c: nt(V.c) })), tr("story-problems.join.barModelTheStart")),
+          svg: barsSVG(oneBar([sg(V.a, labOr(s, "a", u === "a", false, W), u === "a" ? "q" : "k", tr("story-problems.join.start2")), sg(V.b, labOr(s, "b", u === "b", false, W), u === "b" ? "q" : "b", tr("story-problems.join.added2"))],
+            u === "c" ? tr("story-problems.join.now") : tr("story-problems.join.now2", { c: nW(V.c, W) })), tr("story-problems.join.barModelTheStart")),
           lead: tr("story-problems.join.oneBarForThe")
         };
-        M.calc = [s.calc];
-        M.ans = { v: V[u], k: W.frac && !isInt(V[u]) ? "q" : "n", w: it, say: u === "c" ? tr("story-problems.join.now3", { Nc: Nc, hv: hv, qty: B(esc(qtyF(V.c, it, W))) }) : u === "b" ? Nc + " " + W.V + " " + B(esc(qtyF(V.b, it, W))) + "." : tr("story-problems.join.hadAtTheStart", { Nc: Nc, qty: B(esc(qtyF(V.a, it, W))) }) };
-        M.sense = back3(s) + (u === "c" ? tr("story-problems.join.andIsMoreThan", { c: esc(nt(V.c)), a: esc(nt(V.a)), N: N }) : tr("story-problems.join.theAmountsWentUp"));
+        M.calc = [W.money ? cl(s.calc.a, s.calc.o, s.calc.b, s.calc.r, "$") : s.calc];
+        M.ans = { v: V[u], k: W.money ? "$" : W.frac && !isInt(V[u]) ? "q" : "n", w: W.money ? "" : it, say: u === "c" ? tr("story-problems.join.now3", { Nc: Nc, hv: hv, qty: B(esc(qtyF(V.c, it, W))) }) : u === "b" ? Nc + " " + W.V + " " + B(esc(qtyF(V.b, it, W))) + "." : tr("story-problems.join.hadAtTheStart", { Nc: Nc, qty: B(esc(qtyF(V.a, it, W))) }) };
+        M.sense = back3(s, W) + (u === "c" ? tr("story-problems.join.andIsMoreThan", { c: esc(nW(V.c, W)), a: esc(nW(V.a, W)), N: N }) : tr("story-problems.join.theAmountsWentUp"));
         M.diag = u === "c" ? [{ v: sub(V.a, V.b), msg: tr("story-problems.join.youSubtractedGotMore", { N: cap1(N) }) }, { v: mul(V.a, V.b), msg: tr("story-problems.join.thatsMultiplyingThereAre") }] :
-          u === "b" ? [{ v: add(V.a, V.c), msg: tr("story-problems.join.youAddedBecauseOf") }] : [{ v: add(V.b, V.c), msg: tr("story-problems.join.youAddedTheEnd", { c: esc(nt(V.c)) }) }];
-        M.hint = u === "c" ? tr("story-problems.join.startWhatWasAdded") : u === "b" ? tr("story-problems.join.startEndWhatGoes", { a: esc(nt(V.a)), c: esc(nt(V.c)) }) : tr("story-problems.join.theStartIsSmaller", { b: esc(nt(V.b)), c: esc(nt(V.c)) });
+          u === "b" ? [{ v: add(V.a, V.c), msg: tr("story-problems.join.youAddedBecauseOf") }] : [{ v: add(V.b, V.c), msg: tr("story-problems.join.youAddedTheEnd", { c: esc(nW(V.c, W)) }) }];
+        M.hint = u === "c" ? tr("story-problems.join.startWhatWasAdded") : u === "b" ? tr("story-problems.join.startEndWhatGoes", { a: esc(nW(V.a, W)), c: esc(nW(V.c, W)) }) : tr("story-problems.join.theStartIsSmaller", { b: esc(nW(V.b, W)), c: esc(nW(V.c, W)) });
         return M;
       }
     };
@@ -3251,27 +3254,27 @@
           Nc = cap1(N);
         var M = { s: s, unit: it };
         M.known = [];
-        if (u !== "a") M.known.push(KN(V.a, "n", it, tr("story-problems.separate.whatHadAtFirst", { N: N })));
-        if (u !== "b") M.known.push(KN(V.b, "n", it, tr("story-problems.separate.theTakenAway", { x: (it || tr("story-problems.separate.ones")), N: N, V: W.V })));
-        if (u !== "c") M.known.push(KN(V.c, "n", it, tr("story-problems.separate.whatLeft", { N: N, hv: hv })));
+        if (u !== "a") M.known.push(KN(V.a, W.money ? "$" : "n", it, tr("story-problems.separate.whatHadAtFirst", { N: N })));
+        if (u !== "b") M.known.push(KN(V.b, W.money ? "$" : "n", it, tr("story-problems.separate.theTakenAway", { x: (it || tr("story-problems.separate.ones")), N: N, V: W.V })));
+        if (u !== "c") M.known.push(KN(V.c, W.money ? "$" : "n", it, tr("story-problems.separate.whatLeft", { N: N, hv: hv })));
         M.ask = { c: tr("story-problems.separate.howManyLeft", { it: it, N: N, hv: hv }), b: tr("story-problems.separate.howMany", { it: it, N: N, V: W.V }), a: tr("story-problems.separate.howManyHadAt", { it: it, N: N }) } [u];
         M.idea = {
           tag: s.op === "+" ? tr("story-problems.separate.add") : tr("story-problems.separate.subtract"),
           sym: s.op,
-          h: u === "c" ? tr("story-problems.separate.someOfTheGo", { it: it }) : u === "b" ? tr("story-problems.separate.weKnowTheStart", { a: Be(nt(V.a)), c: Be(nt(V.c)) }) : tr("story-problems.separate.theStartIsMissing", { b: esc(nt(V.b)), c: esc(nt(V.c)) }),
+          h: u === "c" ? tr("story-problems.separate.someOfTheGo", { it: it }) : u === "b" ? tr("story-problems.separate.weKnowTheStart", { a: Be(nW(V.a, W)), c: Be(nW(V.c, W)) }) : tr("story-problems.separate.theStartIsMissing", { b: esc(nW(V.b, W)), c: esc(nW(V.c, W)) }),
           eq: u === "c" ? tr("story-problems.separate.startTaken", { QM: QM }) : u === "b" ? tr("story-problems.separate.startLeft", { QM: QM }) : tr("story-problems.separate.takenLeft", { QM: QM }),
-          trap: u === "a" ? tr("story-problems.separate.leftAndSoundLike", { V: esc(W.V) }) : u === "c" ? tr("story-problems.separate.theQuestionAsksWhats", { a: esc(nt(V.a)), N: N }) : tr("story-problems.separate.notTheOnesThat", { a: esc(nt(V.a)), c: esc(nt(V.c)) })
+          trap: u === "a" ? tr("story-problems.separate.leftAndSoundLike", { V: esc(W.V) }) : u === "c" ? tr("story-problems.separate.theQuestionAsksWhats", { a: esc(nW(V.a, W)), N: N }) : tr("story-problems.separate.notTheOnesThat", { a: esc(nW(V.a, W)), c: esc(nW(V.c, W)) })
         };
         M.fig = {
-          svg: barsSVG(oneBar([sg(V.c, labOr(s, "c", u === "c"), u === "c" ? "q" : "k", tr("story-problems.separate.left2")), sg(V.b, labOr(s, "b", u === "b"), u === "b" ? "q" : "x", tr("story-problems.separate.takenAway2"))],
-            u === "a" ? tr("story-problems.separate.atFirst") : tr("story-problems.separate.atFirst2", { a: nt(V.a) })), tr("story-problems.separate.barModelWhatWas")),
+          svg: barsSVG(oneBar([sg(V.c, labOr(s, "c", u === "c", false, W), u === "c" ? "q" : "k", tr("story-problems.separate.left2")), sg(V.b, labOr(s, "b", u === "b", false, W), u === "b" ? "q" : "x", tr("story-problems.separate.takenAway2"))],
+            u === "a" ? tr("story-problems.separate.atFirst") : tr("story-problems.separate.atFirst2", { a: nW(V.a, W) })), tr("story-problems.separate.barModelWhatWas")),
           lead: tr("story-problems.separate.theWholeBarIs", { N: N })
         };
-        M.calc = [s.calc];
-        M.ans = { v: V[u], k: W.frac && !isInt(V[u]) ? "q" : "n", w: it, say: u === "c" ? tr("story-problems.separate.left3", { Nc: Nc, hv: hv, qty: B(esc(qtyF(V.c, it, W))) }) : u === "b" ? Nc + " " + W.V + " " + B(esc(qtyF(V.b, it, W))) + "." : tr("story-problems.separate.hadAtFirst", { Nc: Nc, qty: B(esc(qtyF(V.a, it, W))) }) };
-        M.sense = back3(s) + (u === "a" ? tr("story-problems.separate.theStartIsThe") : tr("story-problems.separate.whatsLeftIsLess"));
+        M.calc = [W.money ? cl(s.calc.a, s.calc.o, s.calc.b, s.calc.r, "$") : s.calc];
+        M.ans = { v: V[u], k: W.money ? "$" : W.frac && !isInt(V[u]) ? "q" : "n", w: W.money ? "" : it, say: u === "c" ? tr("story-problems.separate.left3", { Nc: Nc, hv: hv, qty: B(esc(qtyF(V.c, it, W))) }) : u === "b" ? Nc + " " + W.V + " " + B(esc(qtyF(V.b, it, W))) + "." : tr("story-problems.separate.hadAtFirst", { Nc: Nc, qty: B(esc(qtyF(V.a, it, W))) }) };
+        M.sense = back3(s, W) + (u === "a" ? tr("story-problems.separate.theStartIsThe") : tr("story-problems.separate.whatsLeftIsLess"));
         M.diag = u === "c" ? [{ v: add(V.a, V.b), msg: tr("story-problems.separate.youAddedSomeWent", { it: it }) }] :
-          u === "b" ? [{ v: add(V.a, V.c), msg: tr("story-problems.separate.youAddedTheOnes", { a: esc(nt(V.a)) }) }] : [{ v: sub(V.c, V.b), msg: tr("story-problems.separate.youSubtractedBecauseOf") },
+          u === "b" ? [{ v: add(V.a, V.c), msg: tr("story-problems.separate.youAddedTheOnes", { a: esc(nW(V.a, W)) }) }] : [{ v: sub(V.c, V.b), msg: tr("story-problems.separate.youSubtractedBecauseOf") },
             { v: sub(V.b, V.c), msg: tr("story-problems.separate.youSubtractedTheStart") }
           ];
         M.hint = u === "c" ? tr("story-problems.separate.startWhatWasTaken") : u === "b" ? tr("story-problems.separate.startLeft2") : tr("story-problems.separate.whatWentAwayWhats");
@@ -3307,34 +3310,34 @@
         var k1 = W.k1 ? adjN(W.k1, it) : tr("story-problems.parts.firstPart2"),
           k2 = W.k2 ? adjN(W.k2, it) : tr("story-problems.parts.secondPart2"),
           M = { s: s, unit: it };
-        var q1 = W.k1 ? qty(V.a, adjN(W.k1, it)) : qty(V.a, it),
-          q2 = W.k2 ? qty(V.b, adjN(W.k2, it)) : qty(V.b, it);
+        var q1 = W.money ? nW(V.a, W) : W.k1 ? qty(V.a, adjN(W.k1, it)) : qty(V.a, it),
+          q2 = W.money ? nW(V.b, W) : W.k2 ? qty(V.b, adjN(W.k2, it)) : qty(V.b, it);
         M.known = [];
         if (u !== "a") M.known.push({ q: q1, w: W.k1 ? tr("story-problems.parts.the", { k1: k1 }) : tr("story-problems.parts.onePart") });
         if (u !== "b") M.known.push({ q: q2, w: W.k2 ? tr("story-problems.parts.the2", { k2: k2 }) : tr("story-problems.parts.theOtherPart") });
-        if (u !== "c") M.known.push(KN(V.c, "n", it, tr("story-problems.parts.allTheTogetherThe", { x: (it || tr("story-problems.parts.things")) })));
+        if (u !== "c") M.known.push(KN(V.c, W.money ? "$" : "n", it, tr("story-problems.parts.allTheTogetherThe", { x: (it || tr("story-problems.parts.things")) })));
         M.ask = { c: tr("story-problems.parts.howManyThereAre", { it: it }), b: W.k2 ? tr("story-problems.parts.howManyThereAre2", { k2: k2 }) : tr("story-problems.parts.howBigTheOther"), a: W.k1 ? tr("story-problems.parts.howManyThereAre3", { k1: k1 }) : tr("story-problems.parts.howBigTheOther") } [u];
         M.idea = {
           tag: s.op === "+" ? tr("story-problems.parts.add") : tr("story-problems.parts.subtract"),
           sym: s.op,
-          h: u === "c" ? tr("story-problems.parts.twoPartsMakeOne") : tr("story-problems.parts.weKnowTheWhole", { c: Be(nt(V.c)), V: Be(nt(V[s.other])) }),
+          h: u === "c" ? tr("story-problems.parts.twoPartsMakeOne") : tr("story-problems.parts.weKnowTheWhole", { c: Be(nW(V.c, W)), V: Be(nW(V[s.other], W)) }),
           eq: u === "c" ? tr("story-problems.parts.partPart", { QM: QM }) : u === "b" ? tr("story-problems.parts.partWhole", { QM: QM }) : tr("story-problems.parts.partWhole2", { QM: QM }),
-          trap: u === "c" ? tr("story-problems.parts.hereAltogetherDoesMean") : tr("story-problems.parts.theRestIsThe", { c: esc(nt(V.c)), V: esc(nt(V[s.other])) })
+          trap: u === "c" ? tr("story-problems.parts.hereAltogetherDoesMean") : tr("story-problems.parts.theRestIsThe", { c: esc(nW(V.c, W)), V: esc(nW(V[s.other], W)) })
         };
         M.fig = {
-          svg: barsSVG(oneBar([sg(V.a, labOr(s, "a", u === "a"), u === "a" ? "q" : "k", W.k1 || tr("story-problems.parts.part")), sg(V.b, labOr(s, "b", u === "b"), u === "b" ? "q" : "b", W.k2 || tr("story-problems.parts.part"))],
-            u === "c" ? tr("story-problems.parts.altogether") : tr("story-problems.parts.altogether2", { c: nt(V.c) })), tr("story-problems.parts.barModelTwoParts")),
+          svg: barsSVG(oneBar([sg(V.a, labOr(s, "a", u === "a", false, W), u === "a" ? "q" : "k", W.k1 || tr("story-problems.parts.part")), sg(V.b, labOr(s, "b", u === "b", false, W), u === "b" ? "q" : "b", W.k2 || tr("story-problems.parts.part"))],
+            u === "c" ? tr("story-problems.parts.altogether") : tr("story-problems.parts.altogether2", { c: nW(V.c, W) })), tr("story-problems.parts.barModelTwoParts")),
           lead: tr("story-problems.parts.oneBarIsThe")
         };
-        M.calc = [s.calc];
+        M.calc = [W.money ? cl(s.calc.a, s.calc.o, s.calc.b, s.calc.r, "$") : s.calc];
         M.ans = {
           v: V[u],
-          k: W.frac && !isInt(V[u]) ? "q" : "n",
-          w: it,
-          say: u === "c" ? tr("story-problems.parts.thereAreAltogether", { qty: B(esc(qtyF(V.c, it, W))) }) : u === "b" ? (W.k2 ? tr("story-problems.parts.thereAre2", { qty: B(esc(qtyF(V.b, k2, W))) }) : tr("story-problems.parts.theOtherPartIs", { qty: B(esc(qtyF(V.b, it, W))) })) : (W.k1 ? tr("story-problems.parts.thereAre2", { qty: B(esc(qtyF(V.a, k1, W))) }) : tr("story-problems.parts.theOtherPartIs", { qty: B(esc(qtyF(V.a, it, W))) }))
+          k: W.money ? "$" : W.frac && !isInt(V[u]) ? "q" : "n",
+          w: W.money ? "" : it,
+          say: u === "c" ? tr(W.money ? "story-problems.parts.moneyAltogether" : "story-problems.parts.thereAreAltogether", { qty: B(esc(qtyF(V.c, it, W))) }) : u === "b" ? (W.k2 ? tr("story-problems.parts.thereAre2", { qty: B(esc(qtyF(V.b, k2, W))) }) : tr("story-problems.parts.theOtherPartIs", { qty: B(esc(qtyF(V.b, it, W))) })) : (W.k1 ? tr("story-problems.parts.thereAre2", { qty: B(esc(qtyF(V.a, k1, W))) }) : tr("story-problems.parts.theOtherPartIs", { qty: B(esc(qtyF(V.a, it, W))) }))
         };
-        M.sense = back3(s) + (u === "c" ? tr("story-problems.parts.theWholeIsBigger") : tr("story-problems.parts.thePartIsSmaller"));
-        M.diag = u === "c" ? [{ v: absR(sub(V.a, V.b)), msg: tr("story-problems.parts.youSubtractedBothParts") }] : [{ v: add(V.c, V[s.other]), msg: tr("story-problems.parts.youAddedTheIs", { c: esc(nt(V.c)) }) }];
+        M.sense = back3(s, W) + (u === "c" ? tr("story-problems.parts.theWholeIsBigger") : tr("story-problems.parts.thePartIsSmaller"));
+        M.diag = u === "c" ? [{ v: absR(sub(V.a, V.b)), msg: tr("story-problems.parts.youSubtractedBothParts") }] : [{ v: add(V.c, V[s.other]), msg: tr("story-problems.parts.youAddedTheIs", { c: esc(nW(V.c, W)) }) }];
         M.hint = u === "c" ? tr("story-problems.parts.partPartWhole") : tr("story-problems.parts.wholeThePartYou");
         return M;
       }
@@ -3374,7 +3377,7 @@
           trick = !!P.v;
         var M = { s: s, unit: mz ? uu : it },
           wd = mz ? uu : it;
-        var amt = function(v) { return mz ? nt(v) + (uu ? " " + uu : "") : qty(v, it); };
+        var amt = function(v) { return W.money ? fmtK(v, "$") : mz ? nt(v) + (uu ? " " + uu : "") : qty(v, it); };
         M.known = [];
         if (u !== "a") M.known.push({ q: amt(V.a), w: mz ? tr("story-problems.compare.howTallIs3", { N: N }) : tr("story-problems.compare.s", { N: N, x: (it || tr("story-problems.compare.amount")) }) });
         if (u !== "b") M.known.push({ q: amt(V.b), w: mz ? tr("story-problems.compare.howTallIs4", { N2: N2 }) : tr("story-problems.compare.s2", { N2: N2, x: (it || tr("story-problems.compare.amount")) }) });
@@ -3384,28 +3387,28 @@
         M.idea = {
           tag: s.op === "+" ? tr("story-problems.compare.add") : tr("story-problems.compare.subtract"),
           sym: s.op,
-          h: u === "c" ? tr("story-problems.compare.wereComparingTwoAmounts") : u === "b" ? tr("story-problems.compare.hasTheSameAs", { N2: cap1(N2), N: N, c: esc(nt(V.c)), ex: ex }) : tr("story-problems.compare.hasThanTheSmaller", { N: cap1(N), c: esc(nt(V.c)), x: (mz ? tr("story-problems.compare.less") : tr("story-problems.compare.fewer")), N2: N2 }),
+          h: u === "c" ? tr("story-problems.compare.wereComparingTwoAmounts") : u === "b" ? tr("story-problems.compare.hasTheSameAs", { N2: cap1(N2), N: N, c: esc(nW(V.c, W)), ex: ex }) : tr("story-problems.compare.hasThanTheSmaller", { N: cap1(N), c: esc(nW(V.c, W)), x: (mz ? tr("story-problems.compare.less") : tr("story-problems.compare.fewer")), N2: N2 }),
           eq: u === "c" ? tr("story-problems.compare.biggerSmaller", { QM: QM }) : u === "b" ? tr("story-problems.compare.smallerDifference", { QM: QM }) : tr("story-problems.compare.biggerDifference", { QM: QM }),
-          trap: u === "c" ? tr("story-problems.compare.howManyAsksFor", { x: (mz ? tr("story-problems.compare.taller") : trick ? tr("story-problems.compare.fewer") : tr("story-problems.compare.more")), a: esc(nt(V.a)), b: esc(nt(V.b)) }) : u === "b" ? (trick ? tr("story-problems.compare.carefulTheStorySays", { x: (mz ? tr("story-problems.compare.shorter") : tr("story-problems.compare.fewer")), N: N, x2: (mz ? tr("story-problems.compare.less") : tr("story-problems.compare.fewer")), N2: cap1(N2) }) : tr("story-problems.compare.hereDoesMeanAdd", { ex: ex, N2: N2 })) : (trick ? tr("story-problems.compare.carefulTheStorySays2", { ex: ex, N2: N2, N: cap1(N), x: (mz ? tr("story-problems.compare.less") : tr("story-problems.compare.fewer")) }) : tr("story-problems.compare.hereGoesWithSubtracting", { x: (mz ? tr("story-problems.compare.shorter") : tr("story-problems.compare.fewer")), N: N }))
+          trap: u === "c" ? tr("story-problems.compare.howManyAsksFor", { x: (mz ? tr("story-problems.compare.taller") : trick ? tr("story-problems.compare.fewer") : tr("story-problems.compare.more")), a: esc(nW(V.a, W)), b: esc(nW(V.b, W)) }) : u === "b" ? (trick ? tr("story-problems.compare.carefulTheStorySays", { x: (mz ? tr("story-problems.compare.shorter") : tr("story-problems.compare.fewer")), N: N, x2: (mz ? tr("story-problems.compare.less") : tr("story-problems.compare.fewer")), N2: cap1(N2) }) : tr("story-problems.compare.hereDoesMeanAdd", { ex: ex, N2: N2 })) : (trick ? tr("story-problems.compare.carefulTheStorySays2", { ex: ex, N2: N2, N: cap1(N), x: (mz ? tr("story-problems.compare.less") : tr("story-problems.compare.fewer")) }) : tr("story-problems.compare.hereGoesWithSubtracting", { x: (mz ? tr("story-problems.compare.shorter") : tr("story-problems.compare.fewer")), N: N }))
         };
-        var lb = function(k) { return u === k ? "?" : nt(V[k]); };
+        var lb = function(k) { return u === k ? "?" : nW(V[k], W); };
         M.fig = {
           svg: barsSVG({
             rows: [{ name: N2, segs: [sg(V.b, lb("b"), u === "b" ? "q" : "b")] }, { name: N, segs: [sg(V.a, lb("a"), u === "a" ? "q" : "k"), sg(V.c, lb("c"), "d")] }],
-            bots: [{ row: 1, from: 1, to: 1, lab: (u === "c" ? "? " : nt(V.c) + " ") + (mz ? tr("story-problems.compare.difference2") : trick ? tr("story-problems.compare.fewer") : tr("story-problems.compare.more")), cls: "u" }]
+            bots: [{ row: 1, from: 1, to: 1, lab: (u === "c" ? "? " : nW(V.c, W) + " ") + (mz ? tr("story-problems.compare.difference2") : trick ? tr("story-problems.compare.fewer") : tr("story-problems.compare.more")), cls: "u" }]
           }, tr("story-problems.compare.comparisonBarsForAnd", { N2: N2, N: N })),
           lead: tr("story-problems.compare.twoBarsLinedUp", { N2: cap1(N2), N22: N2, hvW: hvW(W, N2) })
         };
-        M.calc = [s.calc];
+        M.calc = [W.money ? cl(s.calc.a, s.calc.o, s.calc.b, s.calc.r, "$") : s.calc];
         var sayAmt = function(v) { return B(esc(amt(v))); };
         M.ans = {
           v: V[u],
-          k: "n",
-          w: wd,
+          k: W.money ? "$" : "n",
+          w: W.money ? "" : wd,
           say: u === "c" ? (mz ? (trick ? tr("story-problems.compare.isShorterThan2", { N: cap1(N), sayAmt: sayAmt(V.c), N2: N2 }) : tr("story-problems.compare.isTallerThan2", { N2: cap1(N2), sayAmt: sayAmt(V.c), N: N })) :
-            trick ? tr("story-problems.compare.fewerThan", { N: cap1(N), hvW: hvW(W), c: B(esc(nt(V.c))), it: esc(it), N2: N2 }) : tr("story-problems.compare.moreThan", { N2: cap1(N2), hvW: hvW(W, N2), c: B(esc(nt(V.c))), it: esc(it), N: N })) : u === "b" ? (mz ? tr("story-problems.compare.isTall3", { N2: cap1(N2), sayAmt: sayAmt(V.b) }) : cap1(N2) + " " + hvW(W, N2) + " " + sayAmt(V.b) + ".") : (mz ? tr("story-problems.compare.isTall4", { N: cap1(N), sayAmt: sayAmt(V.a) }) : cap1(N) + " " + hvW(W) + " " + sayAmt(V.a) + ".")
+            trick ? tr(W.money ? "story-problems.compare.moneyFewer" : "story-problems.compare.fewerThan", { N: cap1(N), hvW: hvW(W), c: B(esc(nW(V.c, W))), it: esc(it), N2: N2 }) : tr(W.money ? "story-problems.compare.moneyMore" : "story-problems.compare.moreThan", { N2: cap1(N2), hvW: hvW(W, N2), c: B(esc(nW(V.c, W))), it: esc(it), N: N })) : u === "b" ? (mz ? tr("story-problems.compare.isTall3", { N2: cap1(N2), sayAmt: sayAmt(V.b) }) : cap1(N2) + " " + hvW(W, N2) + " " + sayAmt(V.b) + ".") : (mz ? tr("story-problems.compare.isTall4", { N: cap1(N), sayAmt: sayAmt(V.a) }) : cap1(N) + " " + hvW(W) + " " + sayAmt(V.a) + ".")
         };
-        M.sense = back3(s) + (u === "b" ? tr("story-problems.compare.hasTheBiggerAmount", { N2: cap1(N2) }) : u === "a" ? tr("story-problems.compare.hasTheSmallerAmount", { N: cap1(N) }) : ".");
+        M.sense = back3(s, W) + (u === "b" ? tr("story-problems.compare.hasTheBiggerAmount", { N2: cap1(N2) }) : u === "a" ? tr("story-problems.compare.hasTheSmallerAmount", { N: cap1(N) }) : ".");
         M.diag = u === "c" ? [{ v: add(V.a, V.b), msg: tr("story-problems.compare.youAddedThatsHow", { x: (trick ? tr("story-problems.compare.fewer") : tr("story-problems.compare.more")) }) }] :
           u === "b" ? [{ v: sub(V.a, V.c), msg: tr("story-problems.compare.youSubtractedButHas", { x: (trick ? tr("story-problems.compare.becauseOfTheWord") : ""), N2: N2, N: N }) }] : [{ v: add(V.b, V.c), msg: tr("story-problems.compare.youAddedButHas", { x: (trick ? tr("story-problems.compare.becauseOfTheWord2") : ""), N: N, N2: N2 }) }];
         M.hint = u === "c" ? tr("story-problems.compare.lineTheTwoAmounts") : u === "b" ? tr("story-problems.compare.whoHasMoreThe") : tr("story-problems.compare.whoHasLessThe");
@@ -3861,6 +3864,82 @@
       M.hint = tr("story-problems.money.e2.hint") + (pay ? " " + tr("story-problems.money.e2.hintChange") : "");
       return M;
     }
+    // coins and bills counted: each kind is how many × what one is worth, and the money is all of them together ("3
+    // quarters and 4 dimes": 3 × $0.25 + 4 × $0.10 = $0.75 + $0.40 = $1.15); money already in dollars ("2 dollars and 3
+    // quarters") is added as it is. W.k1 … say which are coins ("c"), bills ("b") or dollars ("m"); W.cents: the question
+    // asks how many cents
+    function coinItems(P, W) {
+      var its = [{ n: P.n, a: P.a, k: W.k1, cls: "k" }];
+      if (P.c || P.b) its.push({ n: P.c, a: P.b, k: W.k2, cls: "b" });
+      if (P.d || P.p) its.push({ n: P.d, a: P.p, k: W.k3, cls: "x" });
+      (P.more || []).forEach(function(m) { its.push({ n: m.n, a: m.a, k: m.k, cls: "u" }); });
+      return its;
+    }
+
+    function coinModel(P, W) {
+      var need = { n: tr("story-problems.coins.needCount"), a: tr("story-problems.coins.needWorth"), c: tr("story-problems.coins.needCount"), b: tr("story-problems.coins.needWorth"), d: tr("story-problems.coins.needCount"), p: tr("story-problems.coins.needWorth") };
+      needAll(P, ["n", "a"].concat(P.c || P.b ? ["c", "b"] : []).concat(P.d || P.p ? ["d", "p"] : []), need);
+      var its = coinItems(P, W);
+      its.forEach(function(t) {
+        t.m = t.k === "m";
+        t.one1 = !t.m && eqR(t.n, ONE); // "a $10 bill": nothing to multiply
+        if (!isInt(t.n) || sgn(t.n) <= 0 || sgn(t.a) <= 0) throw new UserErr(tr("story-problems.coins.wholeCount"));
+        t.cost = mul(t.n, t.a);
+        t.name = t.m ? "" : coinName(t.a, t.n, t.k);
+        t.one = t.m ? "" : coinName(t.a, ONE, t.k);
+        t.q = t.m ? usd(t.a) : nt(t.n) + " " + t.name;
+        var cv = mul(t.a, H100);
+        t.worth = isInt(cv) && cmpR(t.a, ONE) < 0 ? nt(cv) + "¢ = " + usd(t.a) : usd(t.a);
+      });
+      var tot = its.reduce(function(s, t) { return add(s, t.cost); }, ZERO),
+        mults = its.filter(function(t) { return !t.m && (!t.one1 || its.length === 1); }),
+        nSteps = mults.length + its.length - 1,
+        cents = !!W.cents;
+      var M = { unit: tr("story-problems.money.dollars") };
+      M.known = [];
+      its.forEach(function(t) {
+        if (t.m) { M.known.push({ q: t.q, w: tr("story-problems.coins.already") }); return; }
+        M.known.push({ q: t.q, w: tr("story-problems.coins.howMany", { it: coinName(t.a, R(2), t.k) }) });
+        M.known.push({ q: t.worth, w: tr("story-problems.coins.worthOne", { one: t.one }) });
+      });
+      M.ask = cents ? tr("story-problems.coins.askCents") : tr("story-problems.coins.ask");
+      var typo = (W.typo || []).map(function(v) { return tr("story-problems.coins.typo", { v: nt(v) }) + " "; }).join("");
+      M.idea = {
+        tag: nSteps > 1 ? tr("story-problems.money.e2.steps", { n: nSteps }) : mults.length ? tr("story-problems.groups.multiply") : tr("story-problems.join.add"),
+        sym: mults.length && its.length > 1 ? "× +" : mults.length ? "×" : "+",
+        h: typo + (its.length > 1 ? tr("story-problems.coins.idea") : tr("story-problems.coins.idea1", { one: its[0].one })),
+        eq: its.map(function(t) { return esc(mults.indexOf(t) < 0 ? usd(t.a) : nt(t.n) + " × " + usd(t.a)); }).join(" + ") + " = " + QM,
+        trap: tr("story-problems.coins.trap")
+      };
+      M.fig = {
+        svg: barsSVG({
+          rows: [{ segs: its.map(function(t) { return sg(t.cost, usd(t.cost), t.cls, t.m ? usd(t.a) : t.name); }) }],
+          tops: [{ row: 0, from: 0, to: its.length - 1, lab: tr("story-problems.money.e2.totalQ"), cls: "k" }]
+        }, tr("story-problems.coins.barModel")),
+        lead: tr("story-problems.coins.figLead")
+      };
+      M.calc = mults.map(function(t) { return cl(t.n, "×", t.a, t.cost, "n", "$", "$"); });
+      var run = its[0].cost;
+      for (var i = 1; i < its.length; i++) {
+        M.calc.push(cl(run, "+", its[i].cost, add(run, its[i].cost), "$"));
+        run = add(run, its[i].cost);
+      }
+      var c100 = mul(tot, H100);
+      if (cents) {
+        if (!isInt(c100)) throw new UserErr(tr("story-problems.coins.wholeCount"));
+        M.calc.push({ o: "=", h: esc(usd(tot) + " = " + nt(c100) + "¢"), say: tr("story-problems.coins.inCents", { usd: Be(usd(tot)), c: Be(nt(c100) + "¢") }) });
+        M.ans = { v: c100, k: "n", w: tr("story-problems.coins.centsW"), say: tr("story-problems.coins.sayCents", { c: Be(nt(c100) + "¢"), usd: usd(tot) }) };
+      } else M.ans = { v: tot, k: "$", w: "", say: tr("story-problems.coins.say", { usd: Be(usd(tot)) }) };
+      M.sense = mults.length ? tr("story-problems.coins.sense", { x: Be(mults.map(function(t) { return usd(t.cost) + " ÷ " + nt(t.n) + " = " + usd(t.a); }).join(", ")) }) :
+        tr("story-problems.kinds.workBackwards", { x: Be(usd(tot) + " − " + usd(its[its.length - 1].cost) + " = " + usd(sub(tot, its[its.length - 1].cost))) });
+      var nCoins = its.reduce(function(s, t) { return t.m ? s : add(s, t.n); }, ZERO),
+        oneEach = its.reduce(function(s, t) { return add(s, t.a); }, ZERO);
+      M.diag = [];
+      if (!cents && !eqR(nCoins, tot)) M.diag.push({ v: nCoins, msg: tr("story-problems.coins.diagCount", { n: esc(nt(nCoins)) }) });
+      if (its.length > 1 && !eqR(cents ? mul(oneEach, H100) : oneEach, cents ? c100 : tot)) M.diag.push({ v: cents ? mul(oneEach, H100) : oneEach, msg: tr("story-problems.coins.diagOneEach") });
+      M.hint = tr("story-problems.coins.hint");
+      return M;
+    }
 
     TY.money = {
       label: tr("story-problems.money.moneyAndChange"),
@@ -3869,9 +3948,22 @@
         ["one", tr("story-problems.money.oneItem")],
         ["two", tr("story-problems.money.twoItems")],
         ["many", tr("story-problems.money.severalOfOneItem")],
-        ["each2", tr("story-problems.money.e2.label")]
+        ["each2", tr("story-problems.money.e2.label")],
+        ["coins", tr("story-problems.coins.label")]
       ],
       fields: function(P) {
+        // coins and bills: how many and what one is worth, for each kind
+        if (P.kind === "coins")
+          return [
+            ["n", tr("story-problems.coins.howMany1"), "n"],
+            ["a", tr("story-problems.coins.worth1"), "$"]
+          ].concat(P.c || P.b ? [
+            ["c", tr("story-problems.coins.howMany2"), "n"],
+            ["b", tr("story-problems.coins.worth2"), "$"]
+          ] : []).concat(P.d || P.p ? [
+            ["d", tr("story-problems.coins.howMany3"), "n"],
+            ["p", tr("story-problems.coins.worth3"), "$"]
+          ] : []);
         // several of each of two (or three) things, each at its own price: the paid box only when the story pays
         if (P.kind === "each2")
           return [
@@ -3908,6 +4000,7 @@
       typed: { i1: tr("story-problems.money.firstItem"), i2: tr("story-problems.money.secondItem"), it: tr("story-problems.money.items") },
       story: function(P, W) {
         var last = [tr("story-problems.money.paysWith"), tr("story-problems.money.howMuchChangeDoes")];
+        if (P.kind === "coins") return [tr("story-problems.coins.has", { N: W.N, list: andList(coinItems(P, W).map(function(t) { return t.k === "m" ? mark(usd(t.a)) : t.n && t.a ? mark(nt(t.n)) + " " + coinName(t.a, t.n, t.k) : tr("story-problems.write.some"); })) }), tr("story-problems.coins.howMuch", { N: W.N })];
         if (P.kind === "each2") return [tr("story-problems.money.e2.buys")].concat(P.pay ? last : [tr("story-problems.money.e2.howMuchSpend")]);
         if (P.kind === "two") return [tr("story-problems.money.buysForAndFor")].concat(last);
         if (P.kind === "many") return [tr("story-problems.money.buysForEach")].concat(last);
@@ -3915,6 +4008,7 @@
       },
       model: function(P, W) {
         if (P.kind === "each2") return buyModel(P, W);
+        if (P.kind === "coins") return coinModel(P, W);
         var k = P.kind,
           N = W.N,
           Nc = cap1(N),
@@ -10756,7 +10850,7 @@
         else if (P.type === "groups" && M.ans.k === "q" && unkSafe(P) === "b") M.ans.say = tr("story-problems.work.thatsForEach", { ansText: Be(ansText(M.ans)), singular: esc(singular(W.g || tr("story-problems.work.group"))) });
         else if (P.type === "groups" || P.type === "twostep" || P.type === "remainder" && P.kind === "down") M.ans.say = tr("story-problems.work.thats", { ansText: Be(ansText(M.ans)), x: (P.type === "remainder" ? tr("story-problems.work.theLeftoverIsntEnough") : M.ans.k === "n" && P.type !== "twostep" && unkSafe(P) === "c" ? tr("story-problems.work.inAll") : ".") });
       }
-      if (P.text && !LOC && /^(groups|remainder|rate)$/.test(P.type) && P.rd) { var qs = P.rd.D.slice(P.rd.q[0], P.rd.q[1]).trim().replace(/[?.!]+$/, ""); if (/^(how|what|when)\b/i.test(qs)) M.ask = qs.charAt(0).toLowerCase() + qs.slice(1); }
+      if (P.text && !LOC && (/^(groups|remainder|rate)$/.test(P.type) || W.money && /^(join|separate|parts|compare)$/.test(P.type)) && P.rd) { var qs = P.rd.D.slice(P.rd.q[0], P.rd.q[1]).trim().replace(/[?.!]+$/, ""); if (/^(how|what|when)\b/i.test(qs)) M.ask = qs.charAt(0).toLowerCase() + qs.slice(1); }
       M.ans.say = M.ans.say.replace(/\.(<\/b>)?\.$/, ".$1");
       if (!M.other) { // the other things the story counts: "4 students" when it asks for buses
         var aw = M.ans.w ? singular(M.ans.w).split(" ").pop() : "";
@@ -10774,7 +10868,7 @@
           [tr("story-problems.work.readIt"), "p", '<div class="story">' + story + "</div>", true]
         ]);
       // 1½. amounts in different units: change them to one unit first
-      if (P.uc && P.text) unitStep(c, P);
+      if (P.uc && P.text)(P.uc.F === "money" ? moneyStep : unitStep)(c, P);
       // 2. what's being asked
       c.add([
           ["p", tr("story-problems.work.asked"), tr("story-problems.work.inAFewWords", { ask: esc(M.ask), whatKind: esc(whatKind(A, M)) })]
@@ -10875,7 +10969,7 @@
         },
         closer: tr("story-problems.work.answer2", {
           say: M.ans.say,
-          x: (M.eqn ? tr("story-problems.work.theSameStepsAs") : P.uc && P.text ? tr("story-problems.units.steps") :
+          x: (M.eqn ? tr("story-problems.work.theSameStepsAs") : P.uc && P.text ? tr(P.uc.F === "money" ? "story-problems.coins.steps" : "story-problems.units.steps") :
             tr("story-problems.work.theSameSevenSteps"))
         }),
         fields: [field],
@@ -11670,9 +11764,13 @@
 
     // a reading that adds, takes away or compares amounts that were changed into one unit must use only them: an
     // amount in quarts and a count of something else don't add up
-    function unitsUsed(U, P) {
+    // (counted money adds to the story's other money: "3 quarters … a pencil for 45 cents")
+    function unitsUsed(U, P, A) {
       if (!/^(?:join|separate|parts|compare)$/.test(P.type) && !(P.type === "twostep" && P.kind === "addsub")) return true;
-      return ["a", "b", "c", "d"].every(function(k) { return !P[k] || U.ms.some(function(m) { return eqR(m.v, P[k]); }); });
+      return ["a", "b", "c", "d"].every(function(k) {
+        return !P[k] || U.ms.some(function(m) { return eqR(m.v, P[k]); }) ||
+          U.F === "money" && A.use.some(function(t) { return t.k === "$" && eqR(t.v, P[k]); });
+      });
     }
 
     function umap(U, p, isEnd) { // a place in the story the reader read → the same place in the story as typed
@@ -11691,7 +11789,11 @@
         toks = [];
       A.toks.forEach(function(t) {
         var x = U.ms.filter(function(m) { return t.i >= m.j0 && t.i < m.j1; })[0];
-        if (x) x.parts.forEach(function(p) { toks.push({ i: p.ni, end: p.ne, extra: t.extra, raw: p.raw }); });
+        if (x) x.parts.forEach(function(p) {
+          (p.marks || [
+            [p.ni, p.ne]
+          ]).forEach(function(k) { toks.push({ i: k[0], end: k[1], extra: t.extra, raw: p.raw }); });
+        });
         else toks.push({ i: umap(U, t.i), end: umap(U, t.end, true), extra: t.extra, raw: t.raw });
       });
       toks.sort(function(a, b) { return a.i - b.i; });
@@ -11784,6 +11886,59 @@
         [tr("story-problems.units.row"), "u", kn + rows.join("") + '<div class="wtext">' + lead + "</div>"]
       ]);
     }
+    // step 2 of a story with coins and bills: count each amount of money, in dollars
+    function moneyStep(c, P) {
+      var U = P.uc,
+        lines = [],
+        rows = [],
+        seen = {},
+        facts = [];
+      U.ms.forEach(function(g) {
+        g.parts.forEach(function(p) {
+          var cc = p.plain || p.bill ? 0 : Number(mul(p.c, H100).n);
+          if (cc && !seen[cc]) {
+            seen[cc] = 1;
+            facts.push({ c: cc, f: tr("story-problems.coins.fact", { one: coinName(p.c, ONE, "c"), c: cc, usd: usd(p.c) }) });
+          }
+        });
+      });
+      facts.sort(function(a, b) { return b.c - a.c; });
+      facts = facts.map(function(f) { return f.f; });
+      var lead = tr("story-problems.coins.lead");
+      lines.push(["u", tr("story-problems.coins.tag"), lead + (facts.length ? " " + tr("story-problems.units.facts", { list: andList(facts.map(Be)) }) : "") +
+        (U.facts.length ? " " + tr("story-problems.units.storySays", { x: andList(U.facts.map(function(f) { return Be(f.raw); })) }) : "")
+      ]);
+      var typos = U.typos.map(function(p) { return tr("story-problems.coins.typo", { v: nt(p.n) }); });
+      typos.forEach(function(t) { lines.push(["u", "!", t]); });
+      U.ms.forEach(function(g) {
+        var w = coinWork(g.parts);
+        var same = w.calc === usd(g.v); // "1 $20 bill is $20"
+        lines.push(["u", "=", same ? tr("story-problems.coins.countOne", { from: Be(w.from), to: Be(usd(g.v)) }) : tr("story-problems.coins.count", { from: Be(w.from), calc: Be(w.calc), to: Be(usd(g.v)) })]);
+        rows.push('<div class="weq">' + esc(w.from + " = " + (same ? "" : w.calc + " = ") + usd(g.v)) + "</div>");
+      });
+      var kn = facts.length ? '<div class="kn">' + facts.map(function(f) { return '<span class="q">' + esc(f) + '</span><span class="w">' + esc(tr("story-problems.units.aFact")) + "</span>"; }).join("") + "</div>" : "";
+      c.add(lines, null, [
+        [tr("story-problems.coins.row"), "u", kn + rows.join("") + '<div class="wtext">' + lead + (typos.length ? " " + typos.join(" ") : "") + "</div>"]
+      ]);
+    }
+    // an amount of coins and bills in words, and its counting: "3 dimes and 2 pennies", "3 × $0.10 + 2 × $0.01 = $0.30 + $0.02"
+    function coinWork(parts) {
+      var from = andList(parts.map(function(p) { return p.plain ? usd(p.v) : nt(p.n) + " " + coinName(p.c, p.n, p.bill ? "b" : "c"); })),
+        calc = parts.map(function(p) { return p.plain || eqR(p.n, ONE) ? usd(p.plain ? p.v : p.c) : nt(p.n) + " × " + usd(p.c); }).join(" + ");
+      if (parts.length > 1 && parts.some(function(p) { return !p.plain && !eqR(p.n, ONE); })) calc += " = " + parts.map(function(p) { return usd(p.plain ? p.v : mul(p.n, p.c)); }).join(" + ");
+      return { from: from, calc: calc };
+    }
+    // a coin or bill's name, for how many there are: "quarters", "dime", "dollar bills", "$5 bills"; k: "c" a coin, "b" a
+    // bill (else by what it's worth: $1 or more is a bill)
+    function coinName(a, n, k) {
+      var cv = mul(a, H100),
+        o = { n: n && eqR(n, ONE) ? 1 : 2 };
+      if (!isInt(cv)) return tr("story-problems.coins.n.worth", { n: o.n, usd: usd(a) });
+      var c = Number(cv.n);
+      if (k === "b" || k !== "c" && c >= 100) return c === 100 ? tr("story-problems.coins.n.dollarBill", o) : tr("story-problems.coins.n.bill", { n: o.n, usd: usd(a) });
+      if (MCOINS.indexOf(c) >= 0) return tr("story-problems.coins.n.c" + c, o);
+      return tr("story-problems.coins.n.coin", { n: o.n, c: c });
+    }
     // an answer asked in a bigger unit, or in two or three units: changed back from the unit worked in
     function unitBack(c, P, M) {
       var U = P.uc,
@@ -11841,6 +11996,7 @@
     }
 
     function unitFailMsg(U) {
+      if (U.fail === "bills") return tr("story-problems.coins.failBills", { v: U.v });
       if (U.fail === "fact") return tr("story-problems.units.failFact", { said: Be("1 " + uName(U.big, ONE) + " = " + nt(U.said) + " " + uName(U.small, U.said)), want: Be("1 " + uName(U.big, ONE) + " = " + nt(U.want) + " " + uName(U.small, U.want)) });
       if (U.fail === "oz") return tr("story-problems.units.failOz");
       if (U.fail === "months") return tr("story-problems.units.failMonths");
@@ -11885,6 +12041,201 @@
       var same = got.length === f.cm.parts.length && got.every(function(g, i) { return g.k === f.cm.parts[i].k && eqR(g.v, f.cm.parts[i].v); });
       if (!same) return { st: "part", msg: tr("story-problems.ck.unitsRight", { u: esc(f.cm.u), x: esc(f.cm.ans) }) };
       return { st: "ok" };
+    }
+
+    /* ===================== stories with money in coins and bills ===================== */
+    // "Tara spends 3-dollar bills and 2 dimes on glitter glue. She spends 6-dollar bills, 4 dimes and 2 pennies on paper.
+    // How much money does Tara spend altogether?": the coins and bills are counted into amounts of money first, each kind
+    // how many × what one is worth (3 × $1 + 2 × $0.10 = $3.20), the way amounts in different units are changed to one
+    // unit (unitsOf), and the reader reads the story with those amounts ($3.20 … $6.42). The page still shows the story as
+    // it was typed; the counting is a step of its own. Pieces of money next to each other ("6 dollar bills, 4 dimes and 2
+    // pennies", "2 dollars and 3 quarters") are one amount. "6-dollar bills" with no count before it is 6 dollar bills
+    // (there's no $6 bill); "5-dollar bills" could be either, so it isn't guessed. A story whose only numbers are one
+    // amount of coins and bills ("Sam has 3 quarters and 4 dimes. How much money does he have?") is the Money kind
+    // "Counting coins and bills" (coinModel). A coin the story doesn't count ("some dimes", "a quarter of the pizza", a
+    // question "How many quarters …?", a coin worth something else) leaves the story as it was.
+    var MNUMW = "(?:" + NW10 + ")(?:[\\s-](?:one|two|three|four|five|six|seven|eight|nine))?|" + NW1,
+      MPIECE = new RegExp("\\b(\\d+|" + MNUMW + "|an?)(\\s+|-)(?:" +
+        "(\\d+|" + MNUMW + "|(?:a |one )?hundred)(?:\\s+|-)?dollar\\s+(bills?|coins?)" + // 3, 4: "five-dollar bills"
+        "|(\\$\\s?\\d+)\\s+(bills?|coins?)" + // 5, 6: "$5 bills"
+        "|dollar\\s+(bills?|coins?)" + // 7: "dollar bills"
+        "|(\\d+)\\s?-?\\s?(?:cents?|¢)\\s+coins?" + // 8: "25-cent coins"
+        "|(half[\\s-]dollars?)" + // 9
+        "|(pennies|penny|nickels?|dimes?|quarters?)" + // 10
+        ")(?![a-z])", "g"),
+      MPLAIN = new RegExp("\\$\\s?\\d+(?:\\.\\d+)?|\\b(?:\\d+(?:\\.\\d+)?|" + MNUMW + ")\\s?(?:dollars?|cents?)\\b|\\b\\d+\\s?¢", "g"),
+      MCOINW = /\b(?:pennies|penny|nickels?|dimes?|quarters?|half[\s-]dollars?)\b|\bdollar\s+(?:bills|coins?)\b/g,
+      MFACT = /\b(?:each|every|a|an|one|1)\s+(pennies|penny|nickels?|dimes?|quarters?|half[\s-]dollars?)\s+(?:is\s+worth|is\s+equal\s+to|equals|is|=|worth)\s+(\$\s?\d+(?:\.\d+)?|\d+\s?(?:cents?|¢))/g,
+      MCOINV = { penny: 1, pennies: 1, nickel: 5, nickels: 5, dime: 10, dimes: 10, quarter: 25, quarters: 25 },
+      MBILLS = [1, 2, 5, 10, 20, 50, 100], // the bills there are, in dollars
+      MCOINS = [1, 5, 10, 25, 50, 100]; // and the coins, in cents
+
+    function mCount(w) { // "3", "three", "twenty-five", "a", "one hundred" → a whole number, or null
+      if (/^an?$/.test(w)) return 1;
+      if (/^\d+$/.test(w)) return +w;
+      if (/hundred$/.test(w)) return 100;
+      var n = wordNum(w);
+      return n === undefined ? null : n;
+    }
+
+    function mCoinC(w) { return /^half/.test(w) ? 50 : MCOINV[w]; }
+
+    function moneyOf(D, Q, toks) {
+      var L = D.toLowerCase();
+      if (!/\b(?:pennies|penny|nickels?|dimes?|quarters?|half[\s-]dollars?|bills?|coins?)\b/.test(L)) return null;
+      // the question asks how much money: not how many coins, or how many of each
+      if (!/\bhow much\b|\bhow many\s+(?:cents|dollars)\b|\bwhat\s+(?:is|was|are|were)\s+(?:the\s+)?(?:total|value|amount|sum|cost|change)\b|\bworth\b|\bvalue\b/.test(Q) ||
+        /\bhow many\s+(?:more\s+|fewer\s+)?(?:of\s+)?(?:each|coins?|pennies|penny|nickels?|dimes?|quarters?|half[\s-]dollars?|bills?|[a-z$\d-]+\s+bills?)\b/.test(Q)) return null;
+      var sents = sentencesOf(D),
+        facts = [],
+        m;
+      // "Each dime is worth 10 cents.": a fact the story states, on its own (a sentence, or in brackets); a coin worth
+      // something else is the story's own coin, so it's left alone
+      MFACT.lastIndex = 0;
+      while ((m = MFACT.exec(L))) {
+        var fe = m.index + m[0].length,
+          fp = parseNum(m[2].replace(/^\$\s?|\s?(?:cents?|¢)$/g, "")),
+          fv = fp && fp.v ? (/^\$/.test(m[2]) ? fp.v : dvd(fp.v, H100)) : null;
+        if (!fv || !eqR(fv, R(mCoinC(m[1]), 100))) return null;
+        var s = sents.filter(function(x) { return m.index >= x.i && m.index < x.end; })[0],
+          st = s ? L.slice(s.i, s.end) : "";
+        if (/\(\s*$/.test(L.slice(0, m.index)) && /^\s*\)/.test(L.slice(fe))) {
+          var a0 = L.lastIndexOf("(", m.index),
+            a1 = L.indexOf(")", fe) + 1;
+          while (a0 > 0 && L.charAt(a0 - 1) === " ") a0--;
+          facts.push({ i: a0, end: a1, raw: D.slice(m.index, fe) });
+        } else if (s && /^(?:(?:remember|note|hint)(?: that)?[:,]?\s+)?$/.test(st.slice(0, m.index - s.i)) && /^\s*[.!]?\s*$/.test(st.slice(fe - s.i))) {
+          var e1 = s.end;
+          while (D.charAt(e1) === " ") e1++;
+          facts.push({ i: s.i, end: e1, raw: D.slice(m.index, fe) });
+        } else return null;
+      }
+      var inFact = function(i) { return facts.some(function(f) { return i >= f.i && i < f.end; }); };
+      // every count of coins or bills: how many, and what one is worth (in cents)
+      var ps = [];
+      MPIECE.lastIndex = 0;
+      while ((m = MPIECE.exec(L))) {
+        var i = m.index,
+          end = i + m[0].length,
+          aft = L.slice(end);
+        if (i && /[\w$.\/,-]/.test(L.charAt(i - 1)) || inFact(i)) continue;
+        if (/^\s*of\b/.test(aft) || m[10] && /^quarter/.test(m[10]) && /^\s*(?:miles?|hours?|inch|inches|cups?|pounds?|past|after|till|to\s+\d|notes?|tanks?|turns?|finals?)\b/.test(aft)) continue; // "3 quarters of an hour"
+        var cnt = mCount(m[1].replace(/-/g, " ")),
+          hy = m[2] === "-",
+          bill = !!(m[4] || m[6] || m[7]) && /^b/.test(m[4] || m[6] || m[7]),
+          c = m[3] ? mCount(m[3].replace(/-/g, " ")) * 100 : m[5] ? +m[5].replace(/^\$\s?/, "") * 100 : m[7] ? 100 : m[8] ? +m[8] : mCoinC(m[9] ? "half" : m[10]),
+          typo = false;
+        if (cnt === null || !c || isNaN(c)) return null;
+        if (hy) {
+          // "6-dollar bills": a count of dollar bills written as one word with them (there's no $6 bill); "5-dollar bills"
+          // could be $5 bills, so it isn't guessed
+          if (!m[7] || !bill || !/s$/.test(m[7]) || /\s|^an?$/.test(m[1])) return null;
+          if (cnt === 1) return null;
+          if (MBILLS.indexOf(cnt) >= 0) return { fail: "bills", v: cnt };
+          typo = true;
+        }
+        if (bill ? MBILLS.indexOf(c / 100) < 0 : MCOINS.indexOf(c) < 0) return null; // no such bill or coin
+        var marks = /^an?$/.test(m[1]) ? [] : [
+            [i, i + m[1].length]
+          ],
+          vw = m[3] || m[5] || m[8];
+        if (vw && /\d/.test(vw)) {
+          var vi = i + m[0].indexOf(vw, m[1].length + m[2].length);
+          marks.push([vi, vi + vw.length]);
+        }
+        ps.push({ i: i, end: end, n: R(cnt), c: R(c, 100), bill: bill, art: /^an?$/.test(m[1]) || cnt === 1 && !/\d/.test(m[1]), sign: !!m[5], typo: typo, raw: D.slice(i, end), marks: marks });
+      }
+      // money already in dollars and cents, next to the coins: "2 dollars and 3 quarters"
+      MPLAIN.lastIndex = 0;
+      while ((m = MPLAIN.exec(L))) {
+        var pi = m.index,
+          pe = pi + m[0].length;
+        if (/^\s*(?:bills?|coins?)\b/.test(L.slice(pe)) || inFact(pi) || ps.some(function(p) { return pi < p.end && pe > p.i; })) continue;
+        var cents = /cent|¢/.test(m[0]),
+          nw = m[0].replace(/^\$\s?/, "").replace(/\s?(?:dollars?|cents?|¢)$/, ""),
+          pv = /^\d/.test(nw) ? (parseNum(nw) || {}).v : (mCount(nw.replace(/-/g, " ")) === null ? null : R(mCount(nw.replace(/-/g, " "))));
+        if (!pv) continue;
+        ps.push({
+          i: pi,
+          end: pe,
+          plain: true,
+          v: cents ? dvd(pv, H100) : pv,
+          raw: D.slice(pi, pe),
+          marks: [
+            [pi, pe]
+          ]
+        });
+      }
+      ps.sort(function(a, b) { return a.i - b.i; });
+      var gs = [];
+      ps.forEach(function(p) {
+        var g = gs[gs.length - 1],
+          lp = g && g.parts[g.parts.length - 1];
+        if (lp && /^\s*,?\s*(?:(?:and|plus|&)\s+)?$/.test(L.slice(lp.end, p.i))) {
+          g.parts.push(p);
+          g.end = p.end;
+        } else gs.push({ i: p.i, end: p.end, parts: [p] });
+      });
+      // (money that's only dollars and cents is read as it is, and so is a lone "$20 bill")
+      gs = gs.filter(function(g) { return g.parts.some(function(p) { return !p.plain; }) && !(g.parts.length === 1 && g.parts[0].art && g.parts[0].sign); });
+      if (!gs.length) return null;
+      // every coin the story names is counted
+      MCOINW.lastIndex = 0;
+      while ((m = MCOINW.exec(L)))
+        if (!inFact(m.index) && !gs.some(function(g) { return m.index >= g.i && m.index < g.end; })) return null;
+      gs.forEach(function(g) { g.v = g.parts.reduce(function(s, p) { return add(s, p.plain ? p.v : mul(p.n, p.c)); }, ZERO); });
+      // the story with each amount counted
+      var reps = gs.map(function(g) { return { i: g.i, end: g.end, t: usd(g.v).replace(/,/g, ""), m: g }; });
+      facts.forEach(function(f) { reps.push({ i: f.i, end: f.end, t: "" }); });
+      reps.sort(function(a, b) { return a.i - b.i; });
+      for (var ri = 1; ri < reps.length; ri++)
+        if (reps[ri].i < reps[ri - 1].end) return null;
+      var out = "",
+        pos = 0,
+        map = [];
+      reps.forEach(function(r) {
+        out += D.slice(pos, r.i);
+        var j0 = out.length;
+        out += r.t;
+        map.push({ i0: r.i, i1: r.end, j0: j0, j1: out.length });
+        if (r.m) {
+          r.m.j0 = j0;
+          r.m.j1 = out.length;
+        }
+        pos = r.end;
+      });
+      out = (out + D.slice(pos)).replace(/\s+$/, "");
+      if (cleanStory(out) !== out) return null;
+      // one amount, and no other number: the counting is the whole story
+      var one = gs.length === 1 && (toks || []).every(function(t) { return t.i < gs[0].end && t.end > gs[0].i || inFact(t.i); });
+      return { D0: D, D: out, F: "money", W: "$", q: null, mode: "same", back: null, ms: gs, facts: facts, map: map, one: one, typos: ps.filter(function(p) { return p.typo; }) };
+    }
+    // one amount of coins and bills, and the question asks how much money it is: the Money kind "coins", one count and
+    // value for each kind of coin or bill (n × a, c × b, d × p, then the rest in P.more)
+    function coinsP(A, C) {
+      var g = C.ms[0],
+        P = base("money", A, { kind: "coins" }),
+        keys = [
+          ["n", "a"],
+          ["c", "b"],
+          ["d", "p"]
+        ];
+      P.rw = { cents: /\bhow many cents\b|\bin cents\b/.test(A.Q) };
+      P.more = [];
+      g.parts.forEach(function(p, i) {
+        var n = p.plain ? ONE : p.n,
+          a = p.plain ? p.v : p.c,
+          k = p.plain ? "m" : p.bill ? "b" : "c";
+        if (i < 3) {
+          P[keys[i][0]] = n;
+          P[keys[i][1]] = a;
+          P.rw["k" + (i + 1)] = k;
+        } else P.more.push({ n: n, a: a, k: k });
+      });
+      if (C.typos.length) P.rw.typo = C.typos.map(function(p) { return p.n; });
+      P.mspan = [g.i, g.end];
+      P.how = "coins";
+      return P;
     }
 
     function analyze(raw, U) {
@@ -12746,6 +13097,8 @@
         var NQ = plusPassive(A.NQ).replace(/\b(?:took|takes|take)\s+(?:(?:him|her|them|me|us|it)\s+)?(?:about\s+|only\s+|just\s+)?(?=\d+(?:\.\d+)?\s+(?:hours?|minutes?|seconds?|days?|weeks?)\b)/g, "lasted ")
           // "takes a break before he walks another 1/6 mile": a rest, nothing taken away
           .replace(/\b(?:took|takes|take|taking)\s+(?:a|an)\s+(?:short\s+|quick\s+|little\s+|long\s+)?(?:break|rest|nap|breather|breath|seat|pause)\b/g, "rested");
+        // money: buying something for $2.50 spends it ("had $4.75. He bought a pen for $2.50. How much money is left?")
+        if (ns.every(function(t) { return t.k === "$"; }) && /\b(?:left|remain|remaining|now|still)\b/.test(A.Q)) NQ = NQ.replace(/\b(?:buys?|bought|buying|purchases?|purchased)\b(?=[^.?!]*?\bfor\s+(?:\$|\d))/g, "spent");
         var sep = MINUSV.test(NQ) || /\b(left|remain|remaining)\b/.test(A.Q) && !PLUSV.test(NQ);
         var moreJoin = (/\b(some|a few|several)\s+more\b/.test(NQ) || ns.some(function(t) { return !t.inQ && /^\s*more\b/.test(t.after); })) && !/\bmore\s+(?:[a-z]+\s+)?than\b/.test(NQ);
         if (moreJoin) sep = false;
@@ -12830,10 +13183,29 @@
     };
     // a story told in fractions of a measure ("2/3 mile … another 1/6 mile"): its answer is a fraction of that measure too,
     // "5/6 of a mile", not 0.83333
+    // comparing amounts of money ("How much more money does Rosa have?"): the answer is money, "$0.50"
+    var compare0 = ASSIGN.compare;
+    ASSIGN.compare = function(A, total) {
+      var P = compare0(A, total);
+      if (!P || P.type !== "compare" || !P.rw || P.rw.measure) return P;
+      var ns = A.use.filter(function(t) { return t.k === "n" || t.k === "$"; });
+      if (ns.length && ns.every(function(t) { return t.k === "$"; })) {
+        P.rw.money = true;
+        if (!P.rw.it || /^(?:money|dollars?|cents?)$/.test(P.rw.it)) P.rw.it = "dollars";
+      }
+      return P;
+    };
     var additive0 = ASSIGN.additive;
     ASSIGN.additive = function(A) {
       var P = additive0(A);
       if (!P || !P.rw) return P;
+      // amounts of money ("$4.75 … $2.50"): the answer is money too, "$2.25", and so is every step
+      var ms = A.use.filter(function(t) { return t.k === "n" || t.k === "$" || t.k === "f" && t.unit && !/^\s*of\b/.test(t.after); });
+      if (ms.length && ms.every(function(t) { return t.k === "$"; })) {
+        P.rw.money = true;
+        if (!P.rw.it || /^(?:money|dollars?|cents?)$/.test(P.rw.it)) P.rw.it = "dollars";
+        return P;
+      }
       // fractions of a measure, and mixed numbers written with a fraction bar ("1 1/2 miles")
       var ts = A.use.filter(function(t) { return t.k === "f" && t.unit && !/^\s*of\b/.test(t.after) || t.k === "n" && !isInt(t.v) && /\//.test(A.L.slice(t.i, t.end)); });
       if (!ts.length) return P;
@@ -13798,14 +14170,28 @@
       // amounts in different units: changed to one unit, then read (see unitsOf)
       var U = unitsOf(A.D0 || A.D);
       if (U && U.fail) return { fail: "units", A: A, U: U };
-      if (U) {
-        var A0 = A;
-        A = analyze(U.D, U);
-        A.U = U;
+      // money in coins and bills: counted into amounts first (see moneyOf); one amount and nothing else is the counting
+      // itself ("Sam has 3 quarters and 4 dimes. How much money does he have?")
+      var C = U ? null : moneyOf(A.D0 || A.D, A.Q, A.toks);
+      if (C && C.fail) return { fail: "units", A: A, U: C };
+      if (C && C.one && !/\b(?:more|less|fewer|left|remain|remaining|change|need|needs|each|per|average|save|saves)\b/.test(A.Q)) {
+        var Pc = coinsP(A, C);
+        markExtras(A, Pc);
+        return { P: Pc, A: A };
+      }
+      var A0 = A;
+      if (U || C) {
+        A = analyze((U || C).D, U || C);
+        A.U = U || C;
         A.A0 = A0;
       }
       var P = classify(A);
-      if (P && U && (/^(?:time|motion|array)$/.test(P.type) || !unitsUsed(U, P))) P = null;
+      if (P && A.U && (/^(?:time|motion|array)$/.test(P.type) || !unitsUsed(A.U, P, A))) P = null;
+      // a counted story that still doesn't read is read as it was typed
+      if (!P && C) {
+        A = A0;
+        P = classify(A);
+      }
       if (!P) return { fail: A.way ? "way" : "kind", A: A };
       // a plain joining/taking-away reading can't answer "what fraction is left?" or "how much money are 3 quarters and
       // 4 dimes?": say so rather than answer in slices or coins
@@ -13824,7 +14210,8 @@
       ["a", "b", "c", "d", "n", "pay", "p"].forEach(function(k) { if (P[k]) used.push(P[k]); });
       A.toks.forEach(function(t) {
         var hit = !t.x0 && (used.some(function(v) { return eqR(v, t.v) || (t.num && eqR(v, t.num)) || (t.k === "t" && isInt(v) && Number(v.n) % 720 === Number(t.v.n) % 720); }) ||
-          (t.k === "f" && P.fn && t.fn === P.fn && t.fd === P.fd) || (t.twice && used.some(function(v) { return eqR(v, R(2)); })));
+          (t.k === "f" && P.fn && t.fn === P.fn && t.fd === P.fd) || (t.twice && used.some(function(v) { return eqR(v, R(2)); })) ||
+          (P.mspan && t.i >= P.mspan[0] && t.i < P.mspan[1])); // (the coins counted: "3 25-cent coins")
         t.extra = !hit;
         t.what = t.x0 ? t.what0 : tr("story-problems.read.theStoryDoesntNeed");
       });
