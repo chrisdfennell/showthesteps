@@ -1622,7 +1622,18 @@
         ["q=" + encodeURIComponent("what is 5 + 3 × 2 = "), ["11"]],
         ["q=" + encodeURIComponent("$5 + $3 × 2"), ["11"]],
         ["q=" + encodeURIComponent("10 divided by 2 plus 3"), ["8"]],
-        ["q=" + encodeURIComponent("{2 + [3 × 2]} − 1"), ["7"]]
+        ["q=" + encodeURIComponent("{2 + [3 × 2]} − 1"), ["7"]],
+        // mixed numbers, x for times, a number before "(" and a trailing "=" (issue #14)
+        ["q=" + encodeURIComponent("2 2/3 x 8(4 7/8-3/4) ="), ["88"]],
+        ["q=" + encodeURIComponent("2 1/2 x 4"), ["10"]],
+        ["q=" + encodeURIComponent("6 ÷ 2 1/2"), ["12/5"]],
+        ["q=" + encodeURIComponent("3 4"), ["!Two numbers in a row"]],
+        ["q=" + encodeURIComponent("1/2 3/4"), ["!Two numbers in a row"]],
+        // a bracket left open: closed before the ] that ends it (issue #18), or at the end (issue #19)
+        ["q=" + encodeURIComponent("2+[3+(2*40-6]"), ["79"]],
+        ["q=" + encodeURIComponent("3*[32/(4+4)*6"), ["72"]],
+        ["q=" + encodeURIComponent("[2+(3*4"), ["14"]],
+        ["q=" + encodeURIComponent("2+3]"), ["!There’s a ] with no [ to match it"]]
       ],
       "algebra.html": [
         ["mode=solve&q=" + encodeURIComponent("5x - 4 = 2x + 8"), ["4"]],
@@ -2884,7 +2895,13 @@
       "pemdas.html": [
         ["q=" + encodeURIComponent("20 − 12 ÷ 4 × 2 + 1"), ["15"], "right"],
         ["q=" + encodeURIComponent("20 − 12 ÷ 4 × 2 + 1"), ["30/2"], "right"],
-        ["q=" + encodeURIComponent("20 − 12 ÷ 4 × 2 + 1"), ["5"], "wrong"]
+        ["q=" + encodeURIComponent("20 − 12 ÷ 4 × 2 + 1"), ["5"], "wrong"],
+        ["q=" + encodeURIComponent("2 2/3 x 8(4 7/8-3/4) ="), ["88"], "right"],
+        ["q=" + encodeURIComponent("2 2/3 x 8(4 7/8-3/4) ="), ["96"], "wrong"],
+        ["q=" + encodeURIComponent("2+[3+(2*40-6]"), ["79"], "right"],
+        ["q=" + encodeURIComponent("2+[3+(2*40-6]"), ["75"], "wrong"],
+        ["q=" + encodeURIComponent("3*[32/(4+4)*6"), ["72"], "right"],
+        ["q=" + encodeURIComponent("3*[32/(4+4)*6"), ["2"], "wrong"]
       ],
       "algebra.html": [
         ["mode=solve&q=" + encodeURIComponent("5x - 4 = 2x + 8"), ["x = 4"], "right"],
@@ -10778,6 +10795,22 @@
                 } else f++;
                 score(T.page, "known", p, f);
               });
+            }
+            if (c[1].length === 1 && /^!/.test(c[1][0])) { // ["!words"]: the page can't read it, and its notice says those words
+              var nd = docOf(fr),
+                none = !nd.querySelector(".answer"),
+                note = [].filter.call(nd.querySelectorAll(".notice"), function(e) { return e.offsetParent !== null; })
+                .map(function(e) { return e.textContent; }).join(" ").replace(/\s+/g, " ").trim();
+              drop(fr);
+              if (none && note.toLowerCase().indexOf(c[1][0].slice(1).toLowerCase()) >= 0) {
+                p++;
+                pass();
+              } else {
+                f++;
+                fail(T.page, "known answer", decodeURIComponent(c[0]) + ": expected the notice “" + c[1][0].slice(1) + "”, page shows " + (none ? "“" + note.slice(0, 160) + "”" : "an answer"), link);
+              }
+              score(T.page, "known", p, f);
+              return;
             }
             var text = answerText(docOf(fr), true),
               toks = tokens(text);

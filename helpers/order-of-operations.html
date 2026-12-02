@@ -289,6 +289,22 @@
     border-radius: 4px;
     padding: 0 4px
   }
+  /* how the problem was read, when a bracket had to be added */
+  .reads {
+    margin: 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--key-line);
+    border-radius: 4px 8px 8px 4px;
+    background: var(--surface-2);
+    font-size: 14px;
+    color: var(--ink-2);
+    overflow-wrap: anywhere
+  }
+  .reads b {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    color: var(--ink)
+  }
 
   /* ---- the problem maker ---- */
   .maker {
@@ -1357,6 +1373,7 @@
     </div>
     <p class="hint" data-i18n="order-of-operations.hint">Type <code>*</code> or <code>x</code> for &times;, <code>/</code> for &divide;,
       <code>^</code> for a power. <code>[ ]</code> and <code>{ }</code> work as parentheses.</p>
+    <p class="reads" id="readNote" hidden></p>
 
     <details class="maker" id="maker">
       <summary data-i18n="common.maker">Make a problem for me <span>&mdash; pick what goes in it</span></summary>
@@ -1644,6 +1661,7 @@
     }
 
     function nodeParts(n) { // typed numbers keep the way they were typed
+      if (n.mix) return { neg: n.v.n < 0n, frac: true, text: n.raw, html: (n.v.n < 0n ? "<span>−</span>" : "") + esc(commas(n.mix.w.toString())) + frHTML(n.mix.n.toString(), n.mix.d.toString()) };
       if (n.raw) return { neg: n.v.n < 0n, frac: false, text: n.raw, html: esc(n.raw) };
       return numParts(n.v);
     }
@@ -1984,6 +2002,16 @@
         var c = s[i],
           rest = s.slice(i);
         if (/\s/.test(c)) { i++; continue; }
+        /* a mixed number, the way school writes it: a whole number, a space, then a fraction a/b with no spaces
+           around the "/" — 2 2/3 is 2 and 2/3, which is 8/3. Not when the whole number is the bottom of a fraction
+           or a power (1/2 3/4, 2^3 1/2), and not when digits, a point, another "/" or a power follow the fraction
+           (2 2/3/4, 2 2/3²): those stay two numbers in a row, like 3 4 or 3 4 / 5. */
+        if ((m = /^(\d+)[ \t\u00a0]+(\d+)\/(\d+)(?![\d.\/]|\s*(?:\^|\*\*|[⁰¹²³⁴⁵⁶⁷⁸⁹]))/.exec(rest)) && !/\/$/.test(s.slice(0, i)) &&
+          !(out.length && out[out.length - 1].k === "op" && out[out.length - 1].s === "^") && !/^0+$/.test(m[3])) {
+          out.push({ k: "num", s: m[1] + " " + m[2] + "/" + m[3], mix: { w: m[1], n: m[2], d: m[3] } });
+          i += m[0].length;
+          continue;
+        }
         if ((m = /^\d{1,3}(?:,\d{3})+(?:\.\d*)?/.exec(rest)) || (m = /^(?:\d+(?:\.\d*)?|\.\d+)/.exec(rest))) {
           out.push({ k: "num", s: m[0].replace(/,/g, "") });
           i += m[0].length;
@@ -2012,12 +2040,12 @@
           continue;
         }
         if ("([{".indexOf(c) >= 0) {
-          out.push({ k: "(" });
+          out.push({ k: "(", b: c });
           i++;
           continue;
         }
         if (")]}".indexOf(c) >= 0) {
-          out.push({ k: ")" });
+          out.push({ k: ")", b: c });
           i++;
           continue;
         }
@@ -2029,7 +2057,59 @@
       return out;
     }
 
-    function tokText(t) { return t.k === "num" ? t.s : t.k === "op" ? t.s : t.k; }
+    function tokText(t) { return t.k === "num" ? t.s : t.k === "op" ? t.s : t.b || t.k; }
+
+    function mixV(m) { return R(BigInt(m.w) * BigInt(m.d) + BigInt(m.n), BigInt(m.d)); } // 2 2/3 → 8/3
+    var CLOSE = { "(": ")", "[": "]", "{": "}" },
+      OPEN = { ")": "(", "]": "[", "}": "{" };
+    /* a bracket left open, closed where it has to be. When a ] (or }) comes while a ( opened inside its [ is still open,
+       the missing ) goes right before the ]: 2+[3+(2*40-6] is 2+[3+(2*40-6)]. A bracket still open at the end is closed
+       at the end: 3*[32/(4+4)*6 is 3*[32/(4+4)*6]. A closer whose own kind isn't open closes the nearest open bracket,
+       as it always has (( ) [ ] { } are all parentheses here), and a closer with nothing open is left for the reader to
+       report. fixes: [{ add: ")", c: "]" }] (added before that closer) or [{ add: "]" }] (added at the end). */
+    function mend(tk) {
+      var out = [],
+        open = [],
+        fixes = [];
+
+      function shut(o) {
+        var c = { k: ")", b: CLOSE[o.b] || ")" };
+        out.push(c);
+        return c.b;
+      }
+      tk.forEach(function(t) {
+        if (t.k === "(") open.push(t);
+        else if (t.k === ")" && open.length) {
+          var j = open.length - 1;
+          while (j >= 0 && CLOSE[open[j].b] !== t.b) j--;
+          if (j >= 0 && j < open.length - 1) {
+            var add = "";
+            while (open.length - 1 > j) add += shut(open.pop());
+            fixes.push({ add: add, c: t.b });
+          }
+          open.pop();
+        }
+        out.push(t);
+      });
+      if (open.length) {
+        var end = "";
+        while (open.length) end += shut(open.pop());
+        fixes.push({ add: end });
+      }
+      return { tk: out, fixes: fixes };
+    }
+    // the tokens written out as a problem: 2 + [3 + (2 × 40 − 6)]
+    function tkText(tk) {
+      var s = "";
+      tk.forEach(function(t, i) {
+        var pv = tk[i - 1];
+        if (t.k === "op") {
+          var un = (t.s === "−" || t.s === "+") && (!pv || pv.k === "op" || pv.k === "(");
+          s += un || t.s === "^" ? t.s : " " + t.s + " ";
+        } else s += t.k === "num" ? (t.mix ? t.s : commas(t.s)) : t.b || t.k;
+      });
+      return s;
+    }
     /* an x is a times sign only between a number (or ")") and a number (or "("): 4x2, (3)x(5), 2 x -3 — not 2x + 3 */
     function timesX(s, i, out) {
       var last = out[out.length - 1],
@@ -2058,8 +2138,22 @@
     function parse(src, flat) {
       if (/^\s*\d{1,2}:[0-5]\d\s*$/.test(src))
         throw new UserErr(tx("order-of-operations.err.time", { s: esc(String(src).trim()), d: esc(String(src).trim().replace(":", " ÷ ")) }));
-      var tk = lex(src),
-        p = 0,
+      var raw = lex(src),
+        md = mend(raw);
+      if (!md.fixes.length) return parseTk(raw, flat);
+      try {
+        var r = parseTk(md.tk, flat);
+        r.fixes = md.fixes;
+        r.read = tkText(md.tk);
+        return r;
+      } catch (e) {
+        if (!e || !e.user) throw e;
+        return parseTk(raw, flat); // closed, it still isn't a problem (2+(3+ ): say what's wrong with it as typed
+      }
+    }
+
+    function parseTk(tk, flat) {
+      var p = 0,
         uid = 0,
         dec = false;
       if (!tk.length) throw new UserErr(tx("order-of-operations.err.empty"));
@@ -2103,7 +2197,7 @@
           var sign = tk[p++].s,
             a = unary();
           if (sign === "+") return a;
-          if (a.t === "num" && a.raw && a.v.n > 0n) return { t: "num", id: ++uid, v: R(-a.v.n, a.v.d), raw: "−" + a.raw };
+          if (a.t === "num" && a.raw && a.v.n > 0n) return { t: "num", id: ++uid, v: R(-a.v.n, a.v.d), raw: "−" + a.raw, mix: a.mix };
           return { t: "neg", id: ++uid, a: a };
         }
         return power();
@@ -2121,6 +2215,13 @@
         if (!t) {
           throw new UserErr(prev ? tx("order-of-operations.err.endsWith", { t: esc(tokText(prev)) }) : tx("order-of-operations.err.empty"));
         }
+        if (t.k === "num" && t.mix) {
+          p++;
+          var mx = t.mix;
+          [mx.w, mx.n, mx.d].forEach(function(x) { if (x.replace(/^0+(?=\d)/, "").length > 12) throw new UserErr(tx("order-of-operations.err.digits", { s: esc(t.s) })); });
+          var mw = BigInt(mx.w);
+          return { t: "num", id: ++uid, v: mixV(mx), raw: commas(mw.toString()) + " " + BigInt(mx.n) + "/" + BigInt(mx.d), mix: { w: mw, n: BigInt(mx.n), d: BigInt(mx.d) } };
+        }
         if (t.k === "num") {
           p++;
           var q = t.s.split("."),
@@ -2132,20 +2233,20 @@
         }
         if (t.k === "(") {
           p++;
-          if (peek() && peek().k === ")") throw new UserErr(tx("order-of-operations.err.emptyParens"));
+          if (peek() && peek().k === ")") throw new UserErr(tx("order-of-operations.err.emptyParens", { o: esc(t.b), c: esc(peek().b) }));
           var inner = expr();
-          if (!peek() || peek().k !== ")") throw new UserErr(peek() ? tx("order-of-operations.err.missingBefore", { t: esc(tokText(peek())) }) : tx("order-of-operations.err.notClosed"));
+          if (!peek() || peek().k !== ")") throw new UserErr(peek() ? tx("order-of-operations.err.missingBefore", { t: esc(tokText(peek())) }) : tx("order-of-operations.err.notClosed", { o: esc(t.b), c: esc(CLOSE[t.b]) }));
           p++;
           if (inner.t === "num" || inner.t === "par") return inner; // (5) is just 5; ((x)) is just (x)
           return { t: "par", id: ++uid, a: inner };
         }
-        if (t.k === ")") throw new UserErr(prev && prev.k !== "(" && prev.k !== "op" ? tx("order-of-operations.err.noOpen") : tx("order-of-operations.err.missingBeforeClose"));
+        if (t.k === ")") throw new UserErr(prev && prev.k !== "(" && prev.k !== "op" ? tx("order-of-operations.err.noOpen", { c: esc(t.b), o: esc(OPEN[t.b]) }) : tx("order-of-operations.err.missingBeforeClose", { c: esc(t.b) }));
         throw new UserErr(prev ? tx("order-of-operations.err.between", { t: esc(t.s), p: esc(tokText(prev)) }) : tx("order-of-operations.err.startsWith", { t: esc(t.s) }));
       }
       var root = expr();
       if (p < tk.length) {
         var t = tk[p];
-        if (t.k === ")") throw new UserErr(tx("order-of-operations.err.noOpen"));
+        if (t.k === ")") throw new UserErr(tx("order-of-operations.err.noOpen", { c: esc(t.b), o: esc(OPEN[t.b]) }));
         throw new UserErr(tx("order-of-operations.err.twoNumbers", { a: esc(tokText(tk[p - 1])), b: esc(tokText(t)) }));
       }
       var count = 0;
@@ -2156,7 +2257,7 @@
         if (n.b) walk(n.b);
       })(root);
       if (count > MAX_OPS) throw new UserErr(tx("order-of-operations.err.tooMany", { n: count, max: MAX_OPS }));
-      return { tree: root, dec: dec, ops: count };
+      return { tree: root, dec: dec, ops: count, fixes: [], read: "" };
     }
 
     /* ===================== solving, one operation at a time ===================== */
@@ -2384,11 +2485,17 @@
 
     function fracLines(st) {
       var p = st.pick;
-      if (p.t === "neg" || !OPPAGE[p.op] || S.as === "dec" || HASDEC || !p.a.v || !p.b.v) return [];
+      if (S.as === "dec" || HASDEC) return [];
+      // a mixed number this step uses is first written as an improper fraction: 2 2/3 = (2 × 3 + 2)/3 = 8/3
+      var out = [p.a, p.b].filter(function(x) { return x && x.mix; }).map(function(x) {
+        var m = x.mix,
+          t = m.w * m.d + m.n;
+        return tx("order-of-operations.fr.mixed", { m: nodeParts(x).html, w: commas(m.w.toString()), d: commas(m.d.toString()), n: commas(m.n.toString()), t: commas(t.toString()), f: frRaw(x.v.n < 0n ? -t : t, m.d) });
+      });
+      if (p.t === "neg" || !OPPAGE[p.op] || !p.a.v || !p.b.v) return out;
       var a = p.a.v,
         b = p.b.v,
         v = st.value,
-        out = [],
         s;
       if (a.d === 1n && b.d === 1n) { // whole numbers: only ÷ can leave a fraction to simplify
         if (p.op === "÷" && v.d !== 1n && b.n !== 0n) { // 4 ÷ 6 is 4/6, which simplifies to 2/3
@@ -2490,8 +2597,10 @@
     function draw() {
       var parsed, sol;
       CUR = null;
+      readNote(null);
       try {
         parsed = parse(exprOf());
+        readNote(parsed);
         HASDEC = parsed.dec;
         sol = solve(parsed.tree);
       } catch (e) {
@@ -2614,6 +2723,18 @@
       $("closer").innerHTML = closer;
       CUR = { value: sol.value, ltr: ltr, tree: parsed.tree, text: fin.text, steps: steps };
       return n;
+    }
+
+    /* the problem was read with a bracket added (a ( or [ left open): say which and where, and how it was read. It's not
+       a .notice: the page did read the problem, so there's nothing to send in */
+    function readNote(parsed) {
+      var el = $("readNote"),
+        f = parsed ? parsed.fixes : [];
+      el.hidden = !f.length;
+      el.innerHTML = f.length ? tx("order-of-operations.fix.note", {
+        list: f.map(function(x) { return tx(x.c ? "order-of-operations.fix.before" : "order-of-operations.fix.end", { add: esc(x.add), c: esc(x.c || ""), n: x.add.length }); }).join(tx("order-of-operations.fr.and")),
+        q: esc(parsed.read)
+      }) : "";
     }
 
     function hasParAround(root, id) { // is parentheses `id` inside other parentheses?
@@ -2774,7 +2895,7 @@
     // "negSq" (−3² read as (−3)²). null if it can't be worked.
     function misEval(src, variant) {
       var tk, p = 0;
-      try { tk = lex(src); } catch (e) { return null; }
+      try { tk = mend(lex(src)).tk; } catch (e) { return null; }
       var PREC = variant === "addFirst" ? { "+": 2, "−": 2, "×": 1, "÷": 1 } :
         variant === "mulFirst" ? { "+": 1, "−": 1, "÷": 2, "×": 3 } : { "+": 1, "−": 1, "×": 2, "÷": 2 };
 
@@ -2821,7 +2942,7 @@
       function primary() {
         var t = tk[p++];
         if (!t) throw new UserErr("end");
-        if (t.k === "num") return decR(t.s);
+        if (t.k === "num") return t.mix ? mixV(t.mix) : decR(t.s);
         if (t.k === "(") {
           var v = expr(1);
           if (!tk[p] || tk[p].k !== ")") throw new UserErr("paren");
