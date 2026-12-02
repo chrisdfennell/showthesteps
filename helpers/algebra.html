@@ -618,10 +618,23 @@
     padding: 14px 18px;
     font-size: 15px
   }
-  .notice b {
+  .readnote {
+    border-left: 5px solid var(--m);
+    background: var(--m-bg);
+    color: var(--ink);
+    border-radius: 6px 12px 12px 6px;
+    padding: 14px 18px;
+    font-size: 15px
+  }
+  .readnote .meant {
+    margin-top: 8px
+  }
+  .notice b,
+  .readnote b {
     font-family: var(--f-mono)
   }
-  .notice a {
+  .notice a,
+  .readnote a {
     color: var(--key);
     font-weight: 600
   }
@@ -793,7 +806,8 @@
   .log .aside .sx,
   .closer .sx,
   .ck-msg .sx,
-  .notice .sx {
+  .notice .sx,
+  .readnote .sx {
     display: inline;
     vertical-align: super;
     font-size: .7em
@@ -2078,7 +2092,10 @@
       return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (p.length > 1 ? "." + p[1] : "");
     }
 
-    function UserErr(msg) { this.user = msg; }
+    function UserErr(msg, note) { // note: the page did read the problem and says something about it (not a "couldn't read" notice)
+      this.user = msg;
+      this.note = !!note;
+    }
 
     /* ===================== exact fractions ===================== */
     function bgcd(a, b) {
@@ -2255,70 +2272,81 @@
       var s = String(src),
         out = [],
         i = 0,
+        gap = false,
         m;
+
+      function put(t) { // sp: a space before it (2 x is 2x, but y 2 has nothing between)
+        t.sp = gap;
+        gap = false;
+        out.push(t);
+      }
       while (i < s.length) {
         var c = s[i],
           rest = s.slice(i),
           two = rest.slice(0, 2);
-        if (/\s/.test(c)) { i++; continue; }
+        if (/\s/.test(c)) {
+          gap = out.length > 0;
+          i++;
+          continue;
+        }
         if ((m = /^\d{1,3}(?:,\d{3})+(?:\.\d*)?/.exec(rest)) || (m = /^(?:\d+(?:\.\d*)?|\.\d+)/.exec(rest))) {
-          out.push({ k: "num", s: m[0].replace(/,/g, "") });
+          put({ k: "num", s: m[0].replace(/,/g, "") });
           i += m[0].length;
           continue;
         }
         if (VULG[c]) {
-          out.push({ k: "num", s: String(VULG[c][0]), den: VULG[c][1], sym: c });
+          put({ k: "num", s: String(VULG[c][0]), den: VULG[c][1], sym: c });
           i++;
           continue;
         }
         if (/[A-Za-z]/.test(c)) {
-          out.push({ k: "var", s: c });
+          put({ k: "var", s: c });
           i++;
           continue;
         }
         if (two === "<=" || two === "=<") {
-          out.push({ k: "rel", s: "≤" });
+          put({ k: "rel", s: "≤" });
           i += 2;
           continue;
         }
         if (two === ">=" || two === "=>") {
-          out.push({ k: "rel", s: "≥" });
+          put({ k: "rel", s: "≥" });
           i += 2;
           continue;
         }
         if (two === "==") {
-          out.push({ k: "rel", s: "=" });
+          put({ k: "rel", s: "=" });
           i += 2;
           continue;
         }
         if (two === "**") {
-          out.push({ k: "pow", s: "^" });
+          put({ k: "pow", s: "^" });
           i += 2;
           continue;
         }
         if ("=<>≤≥⩽⩾".indexOf(c) >= 0) {
-          out.push({ k: "rel", s: c === "⩽" ? "≤" : c === "⩾" ? "≥" : c });
+          put({ k: "rel", s: c === "⩽" ? "≤" : c === "⩾" ? "≥" : c });
           i++;
           continue;
         }
         if (c === "≠") throw new UserErr(tx("algebra.err.notEqual"));
         if ("^²³".indexOf(c) >= 0) {
-          out.push({ k: "pow", s: c });
+          put({ k: "pow", s: c });
           i++;
           continue;
         }
         if (OPS[c]) {
-          out.push({ k: "op", s: OPS[c], slash: c === "/" });
+          put({ k: "op", s: OPS[c], slash: c === "/" });
           i++;
           continue;
         }
         if ("([{".indexOf(c) >= 0) {
-          out.push({ k: "(" });
+          put({ k: "(" });
           i++;
           continue;
         }
         if (")]}".indexOf(c) >= 0) {
-          out.push({ k: ")" });
+          put({ k: ")" });
           i++;
           continue;
         }
@@ -2359,6 +2387,9 @@
         if (!t) return false;
         if (t.k === "(" || t.k === "var") return true;
         if (t.k === "num" && pr && pr.k === ")") return true;
+        // y 2 or 2x 3x: a space and then a number, with no sign between: ask, never guess + or ×
+        if (t.k === "num" && pr && pr.k === "var" && t.sp)
+          throw new UserErr(tx("algebra.err.twoThings", { a: esc(tokText(pr)), b: esc(tokText(t)) }));
         if (t.k === "num" && pr && pr.k === "var")
           throw new UserErr(tx("algebra.err.numFirst", { good: esc(t.s + pr.s), bad: esc(pr.s + t.s) }));
         return false;
@@ -2615,6 +2646,7 @@
       ESQ = { src: s0, out: s };
       return s;
     }
+    var DBL = /(^|[^A-Za-z])([A-Za-z])[ \t]+\2(?![A-Za-z])/; // y y: one letter, a space, the same letter
     var CURSRC = ""; // the problem being read, for links to the page that does it
     function seeAlso(page, name) {
       return tx("algebra.seeAlso", { href: page + "?q=" + esc(encodeURIComponent(CURSRC)), name: name });
@@ -2652,6 +2684,25 @@
         else if (/^(?:sum|more|less|twice|double|triple|half|number|total|product|difference|quotient|age|years?$|has|had|have|costs?$|how)/.test(w))
           to = ["story-problems.html", "The Story Problem"];
         return to;
+      }
+      // the same letter twice with a space (y y = −10 + 6): side by side means y × y = y², a squared equation. Most likely
+      // a slip, so say what it means and offer the problem without the second letter. The page did read it: a note, not
+      // a "couldn't read" notice
+      var dbl = DBL.exec(src);
+      if (dbl) {
+        var meant = "";
+        try {
+          var FP = parseInput(src.replace(DBL, "$1$2"), kind, name),
+            whole = String(urlQ() || ""),
+            wfix = whole.replace(DBL, "$1$2");
+          if (wfix !== whole)
+            meant = tx("algebra.note.meant", {
+              href: esc("?" + paramsFor(S.mode, wfix, S.method, S.inputs.fvar) + (S.practice !== "all" ? "&practice=" + S.practice : "")),
+              p: FP.E ? astH(FP.E) : eqH(FP)
+            });
+        } catch (e) { if (!(e && e.user)) throw e; }
+        CURSRC = src;
+        throw new UserErr(tx("algebra.note.twice", { v: vH(dbl[2]), sq: vH(dbl[2]) + "²", see: seeAlso("quadratics.html", "The Area Box") }) + meant, true);
       }
       if (src.indexOf(";") >= 0 && kind !== "sys")
         throw new UserErr(tx("algebra.err.twoEq"));
@@ -6917,7 +6968,7 @@
       } catch (e) {
         if (e && e.user) {
           CUR = null;
-          total = fail(e.user === "zero" ? tx("algebra.rn.zero") : e.user);
+          total = fail(e.user === "zero" ? tx("algebra.rn.zero") : e.user, e.note);
         } else throw e;
       }
       if (!total) { applyCheck(0); return; }
@@ -6937,7 +6988,7 @@
 
     /* ===================== shared shell ===================== */
     function band(inner, facts, cls) {
-      var old = document.querySelector(".answer, .notice");
+      var old = document.querySelector(".answer, .notice, .readnote");
       if (old) old.parentNode.removeChild(old);
       var el = document.createElement("div");
       el.className = cls;
@@ -6961,15 +7012,15 @@
       $("log").innerHTML = html;
     }
 
-    function fail(msg) {
+    function fail(msg, note) { // note: a .readnote (the problem was read), else a .notice (it couldn't be)
       $("workHost").innerHTML = "";
       $("log").innerHTML = "";
       $("closer").textContent = "";
       $("stepper").hidden = true;
-      var old = document.querySelector(".answer, .notice");
+      var old = document.querySelector(".answer, .notice, .readnote");
       if (old) old.parentNode.removeChild(old);
       var el = document.createElement("div");
-      el.className = "notice";
+      el.className = note ? "readnote" : "notice";
       el.innerHTML = msg;
       $("board").parentNode.insertBefore(el, $("board"));
       $("statusLine").textContent = el.textContent;
@@ -8790,6 +8841,9 @@
     function rawParam(name) { // the value with a "+" kept as a plus sign
       var m = new RegExp("(?:^|[?&])" + name + "=([^&]*)").exec(location.search);
       if (!m) return null;
+      // a link that escapes + = / ; , ( ) (%2B, %3D …) was written by a program, and those write a space as "+": there
+      // a "+" is a space (y+y%3D-10%2B6 is "y y=-10+6", not y + y). Only an address typed by hand keeps + for plus
+      if (/%(?:2B|3D|2F|3B|2C|28|29)/i.test(m[1])) return null;
       try { return decodeURIComponent(m[1]); } catch (e) { return null; }
     }
 

@@ -46,6 +46,8 @@ HelperI18n.add("en", {
   "algebra.err.nothingLeft": "There’s nothing on the left of the <b>{r}</b> sign.",
   "algebra.err.nothingRight": "There’s nothing on the right of the <b>{r}</b> sign.",
   "algebra.err.letterTimes": "<b>{e}</b> multiplies a letter by a letter. That would make {sq}, and this page only does <b>linear</b> algebra — letters to the first power, no letter times letter.{see}",
+  "algebra.note.twice": "<b>{v} {v}</b> is {v} written twice, and two letters side by side multiply: {v} {v} means {v} × {v} = {sq}. That makes a squared equation, and this page only does <b>linear</b> algebra — letters to the first power.{see}",
+  "algebra.note.meant": "<div class=\"meant\">Did you mean <a href=\"{href}\">{p}</a>?</div>",
   "algebra.err.divLetter": "<b>{e}</b> divides by something with a letter in it. That isn’t linear, so this page can’t work it — only divide by plain numbers.",
   "algebra.err.divZero": "<b>{e}</b> divides by zero — that can’t be done. Change the 0.",
 

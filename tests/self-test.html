@@ -608,7 +608,8 @@
       { page: "play.html", name: "Play (play.js)", kind: "tool" }
     ];
 
-    /* problems with known answers: open the link, and every value must show in the answer */
+    /* problems with known answers: open the link, and every value must show in the answer ("~words" in its text);
+       a third item "notice" or "note" expects a message instead of an answer (see said() in known()) */
     var KNOWN = {
       "counting.html": [
         ["mode=comb&kind=ncr&n=10&r=3&ctx=committee", ["120"]],
@@ -1644,7 +1645,18 @@
         ["q=" + encodeURIComponent("|2x - 3| < 5"), ["-1", "4"]],
         ["q=" + encodeURIComponent("|x + 1| >= 2"), ["-3", "1", "~or"]],
         ["mode=ineq&q=" + encodeURIComponent("x < 1 and x > 3"), ["~no solution"]],
-        ["mode=ineq&q=" + encodeURIComponent("x < 3 or x > 1"), ["~all real numbers"]]
+        ["mode=ineq&q=" + encodeURIComponent("x < 3 or x > 1"), ["~all real numbers"]],
+        // two things side by side are never added (issue #17): the issue's own link writes the space as "+", and y y is
+        // y × y, so it says so and offers y = −10 + 6, which is y = −4
+        ["q=y+y%3D-10%2B6", ["~y × y = y²", "~did you mean", "@?mode=solve&q=y%3D-10%2B6"], "note"],
+        ["mode=solve&q=y%3D-10%2B6", ["-4"]],
+        ["q=" + encodeURIComponent("y y + 3"), ["~y × y = y²", "@?mode=simplify&q=y%20%2B%203"], "note"],
+        ["q=2x+3x%3D10", ["~x 3", "~operation missing"], "notice"],
+        ["q=" + encodeURIComponent("y 2 = 6"), ["~y 2", "~operation missing"], "notice"],
+        ["q=" + encodeURIComponent("3 4x = 6"), ["~3 4", "~operation missing"], "notice"],
+        ["q=" + encodeURIComponent("y*y = 4"), ["~multiplies a letter by a letter"], "notice"],
+        ["q=" + encodeURIComponent("2 x = 8"), ["4"]],
+        ["q=2x+3=7", ["2"]] // typed by hand, a "+" in the address is still a plus sign
       ],
       "ratios.html": [
         ["mode=simplify&q=12:18", ["2", "3"]],
@@ -10711,6 +10723,7 @@
         return chain.then(function() {
           var link = T.page + "?" + withPractice(c[0], "all");
           return load(link).then(function(fr) {
+            if (c[2] === "note" || c[2] === "notice") return said(fr, c, link);
             var text = answerText(docOf(fr), true),
               toks = tokens(text);
             var miss = c[1].filter(function(w) {
@@ -10735,6 +10748,32 @@
           });
         });
       }, Promise.resolve());
+
+      // a problem the page answers with a message, not an answer: "notice" (.notice: it couldn't read it) or "note"
+      // (.readnote: it read it, and says something about it); "~words" must be in the message, "@href" one of its links
+      function said(fr, c, link) {
+        var d = docOf(fr),
+          sel = c[2] === "note" ? ".readnote" : ".notice",
+          box = d.querySelector(sel),
+          other = d.querySelector(c[2] === "note" ? ".notice, .answer" : ".readnote, .answer"),
+          text = box ? box.textContent.replace(/\s+/g, " ").trim() : "",
+          hrefs = box ? [].map.call(box.querySelectorAll("a[href]"), function(a) { return a.getAttribute("href"); }) : [];
+        var miss = c[1].filter(function(w) {
+          if (w.charAt(0) === "@") return hrefs.indexOf(w.slice(1)) < 0;
+          return text.toLowerCase().indexOf(w.replace(/^~/, "").toLowerCase()) < 0;
+        });
+        drop(fr);
+        if (!box || other || miss.length) {
+          f++;
+          fail(T.page, "known answer", decodeURIComponent(c[0]) + ": expected a " + sel + (miss.length ? " with " + miss.join(", ") : "") +
+            (other ? ", but it shows " + (other.className || "") + " “" + other.textContent.replace(/\s+/g, " ").trim().slice(0, 100) + "”" : "") +
+            (box ? "; it says “" + text.slice(0, 160) + "”" + (hrefs.length ? " (links: " + hrefs.join(", ") + ")" : "") : ""), link);
+        } else {
+          p++;
+          pass();
+        }
+        score(T.page, "known", p, f);
+      }
     }
 
     function verdict(msg) {
