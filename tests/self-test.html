@@ -1961,6 +1961,14 @@
         ["q=" + encodeURIComponent("A basketball game has 4 quarters of 8 minutes each. How long is the game in minutes?"), ["32"]],
         ["q=" + encodeURIComponent("A soccer game has 2 halves. Each half is 45 minutes. How many minutes is the game?"), ["90"]],
         ["q=" + encodeURIComponent("El partido tiene 4 cuartos. Cada cuarto dura 12 minutos. ¿Cuántos minutos dura el partido?") + "&lang=es", ["48"]],
+        // a game's parts counted in words ("four quarters", "two halves" aren't fractions here), and its periods without "each"
+        ["q=" + encodeURIComponent("A basketball game has four quarters. Each quarter is 12 minutes. How long is the game?"), ["48"]],
+        ["q=" + encodeURIComponent("A soccer game has two halves of 45 minutes each. How many minutes is the game?"), ["90"]],
+        ["q=" + encodeURIComponent("A hockey game has 3 periods of 20 minutes. How long is the game?"), ["60"]],
+        ["q=" + encodeURIComponent("Mia ate three quarters of the 12 cookies. How many cookies did she eat?"), ["9"]],
+        ["q=" + encodeURIComponent("El partido tiene dos tiempos. Cada tiempo dura 45 minutos. ¿Cuántos minutos dura el partido?") + "&lang=es", ["90"]],
+        ["q=" + encodeURIComponent("El partido tiene 3 periodos de 20 minutos. ¿Cuántos minutos dura el partido?") + "&lang=es", ["60"]],
+        ["q=" + encodeURIComponent("El partido tiene cuatro cuartos. Cada cuarto dura 12 minutos. ¿Cuántos minutos dura el partido?") + "&lang=es", ["48"]],
         // "at each stop": how many stops divides, how many students multiplies (issue #10)
         ["q=" + encodeURIComponent("A school bus carries 48 students.  If 6 students get off at each stop, how many stops will it take for the bus to be completely empty?"), ["8"]],
         ["q=" + encodeURIComponent("A bus makes 8 stops. 6 students get off at each stop. How many students get off?"), ["48"]],
@@ -3065,6 +3073,8 @@
         ["type=money&kind=each2&n=3&a=2&c=4&b=1", ["3"], "wrong"],
         ["type=money&kind=coins&n=3&a=0.25&c=4&b=0.1", ["$1.15"], "right"],
         ["type=money&kind=coins&n=3&a=0.25&c=4&b=0.1", ["7"], "wrong"],
+        ["q=" + encodeURIComponent("A basketball game has four quarters. Each quarter is 12 minutes. How long is the game?"), ["48"], "right"],
+        ["q=" + encodeURIComponent("A basketball game has four quarters. Each quarter is 12 minutes. How long is the game?"), ["3"], "wrong"],
         ["q=" + encodeURIComponent("Max gets $5 a week for allowance. How much money does he get in 4 weeks?"), ["$20"], "right"],
         ["q=" + encodeURIComponent("Max gets $5 a week for allowance. How much money does he get in 4 weeks?"), ["9"], "wrong"],
         ["q=" + encodeURIComponent("The game has 4 quarters. Each quarter is 12 minutes. How many minutes long is the game?"), ["48"], "right"],
@@ -12103,6 +12113,7 @@
           ["automotive", "mezcla 50:1 para 2 galones", "5.12"],
           ["real-estate", "avaluada en $200,000 a 30 milésimas", "6,000"],
           ["story-problems", "Max recibe $5 a la semana. ¿Cuánto dinero recibe en 4 semanas?", "20"],
+          ["story-problems", "El partido tiene 2 mitades de 45 minutos. ¿Cuántos minutos dura el partido?", "90"],
           ["story-problems", "Tara gasta 3 billetes de un dólar y 2 monedas de 10 centavos en dulces. Gasta 6 billetes de un dólar, 4 monedas de 10 centavos y 2 monedas de 1 centavo en libros. ¿Cuánto dinero gasta Tara en total?", "9.62"]
         ];
         if (depth !== "thorough") TYPED = TYPED.filter(function(c, i) { return i % 8 === 0; });

@@ -486,6 +486,7 @@ HelperI18n.add("en", {
   "story-problems.groups.timeIdea": "Every {singular} brings the same money, {Bb}, so the money is {A} equal amounts of {Bb} → <strong>multiply</strong>: how many {it} × the money for each.",
   "story-problems.groups.timeEq": "how many {it} × money for each {singular} = {QM}",
   "story-problems.groups.timeSays": "That’s {usd} in {qty}.",
+  "story-problems.groups.howLongWhole": "how many {it} the {whole} lasts",
   "story-problems.groups.part.quarter": "quarters",
   "story-problems.groups.part.half": "halves",
   "story-problems.groups.part.period": "periods",

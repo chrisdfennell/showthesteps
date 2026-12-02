@@ -3488,7 +3488,7 @@
           if (u !== "b") M.known.push({ q: isInt(V.b) ? qty(V.b, it) : qPart(V.b, it), w: tr("story-problems.groups.howMuchEach", { pr: W.pr, g1: g1 }) });
           if (u !== "c") M.known.push(KN(V.c, "n", it, tr("story-problems.groups.allTheTogether", { it: it })));
         }
-        M.ask = $m ? { c: tw ? tr("story-problems.groups.timeAsk") : tr("story-problems.groups.howMuchSpends", { N: N }), b: tr("story-problems.groups.thePriceOfOne", { singular: singular(it) }), a: tr("story-problems.groups.howManyBuys", { it: it, N: N }) } [u] : { c: tr("story-problems.groups.howManyInAll", { it: it, N: N, hv: hv }), b: tr("story-problems.groups.howManyGoEach2", { it: it, pr: W.pr, g1: g1 }), a: tr("story-problems.groups.howManyFills", { g: g, N: N }) } [u];
+        M.ask = $m ? { c: tw ? tr("story-problems.groups.timeAsk") : tr("story-problems.groups.howMuchSpends", { N: N }), b: tr("story-problems.groups.thePriceOfOne", { singular: singular(it) }), a: tr("story-problems.groups.howManyBuys", { it: it, N: N }) } [u] : { c: W.whole ? tr("story-problems.groups.howLongWhole", { it: it, whole: W.whole }) : tr("story-problems.groups.howManyInAll", { it: it, N: N, hv: hv }), b: tr("story-problems.groups.howManyGoEach2", { it: it, pr: W.pr, g1: g1 }), a: tr("story-problems.groups.howManyFills", { g: g, N: N }) } [u];
         var A = esc(nt(V.a)),
           Bb = $m ? esc(usd(V.b)) : esc(isInt(V.b) ? nt(V.b) : mixT(V.b)),
           C = $m ? esc(usd(V.c)) : esc(nt(V.c));
@@ -12400,21 +12400,31 @@
     function partsOfTime(A) {
       var ns = A.use.filter(function(t) { return t.k === "n" || t.k === "$" || t.k === "f"; }),
         ds = A.use.filter(function(t) { return t.k === "dur"; });
-      if (ns.length !== 1 || ds.length !== 1 || ns[0].k !== "n" || !isInt(ns[0].v) || ns[0].inQ || ds[0].inQ) return null;
+      if (ns.length !== 1 || ds.length !== 1 || ns[0].inQ || ds[0].inQ) return null;
       if (!/\bhow long\b|\bhow many (?:minutes|hours|seconds)\b|\bhow much time\b/.test(A.Q)) return null;
       var n = ns[0],
         d = ds[0],
         w = (n.unit || "").split(" ")[0];
+      // the parts' count in words: "four quarters", "two halves" read as a fraction (4/4), but not "of" something
+      var fw = n.k === "f" && /^[a-z]+[\s-](quarters|halves|thirds)$/i.exec(n.raw);
+      if (fw && n.fn && !/^\s*of\s+(?!\d)/.test(n.after)) {
+        n = { v: R(Number(n.fn)), span: [n.i, n.end] };
+        w = fw[1].toLowerCase();
+      } else if (n.k !== "n" || !isInt(n.v)) return null;
       if (!/^[a-z]+s$/.test(w) || d.tu === "mixed") return null;
       var one = singular(w),
         each = new RegExp("\\b(?:each|every|one|a)\\s+" + one + "\\s+(?:is|was|lasts|lasted|takes|took|runs|is played for)\\s+(?:for\\s+)?$").test(d.before) ||
-        new RegExp("\\b" + w + "\\s+(?:of|that are|that last|lasting)\\s+$").test(d.before) && /^\s+(?:each|apiece)\b/.test(d.after) ||
+        // ("4 quarters of 8 minutes each"; a game's parts need no "each": "3 periods of 20 minutes")
+        new RegExp("\\b" + w + "\\s+(?:of|that are|that last|lasting)\\s+$").test(d.before) && (PARTW[one] || /^\s+(?:each|apiece)\b/.test(d.after)) ||
         new RegExp("\\b" + w + ",?\\s+each\\s+(?:one\\s+)?(?:is\\s+|lasting\\s+)?$").test(d.before);
       if (!each) return null;
       var mins = d.tu === "minutes" || /\bminutes?\b/.test(A.Q),
         P = base("groups", A, { kind: "count", a: n.v, b: mins ? d.v : d.num });
       // (the parts' name in the language in use: a quarter of a game is a "cuarto", not a coin)
       P.rw = { g: PARTW[one] ? tr("story-problems.groups.part." + one) : w, it: mins ? "minutes" : "hours", pr: "in" };
+      var wm = /\b(game|match)\b/.exec(A.L);
+      if (wm) P.rw.whole = wm[1]; // "how many minutes the game lasts"
+      if (n.span) P.mspan = n.span; // ("four quarters" is the count, not a number left over)
       return P;
     }
     var ASSIGN = {
@@ -14075,6 +14085,11 @@
       var Q = A.Q,
         L = A.L,
         tries = [];
+      var Pt = partsOfTime(A); // a game's quarters, halves or periods, each so many minutes
+      if (Pt) {
+        Pt.how = "groups";
+        return Pt;
+      }
       // several things at a price each ("3 pens for $2 each and 4 pencils for $1 each"): its reader reads only that
       if (cnt("$") >= 2 && cnt("n") >= 2) tries.push("buy");
       var alg = algCue(A);
