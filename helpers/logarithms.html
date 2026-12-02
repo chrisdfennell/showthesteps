@@ -784,6 +784,30 @@
     color: var(--key);
     font-weight: 600
   }
+  .topic {
+    border-left: 5px solid var(--key);
+    background: var(--key-bg);
+    color: var(--ink);
+    border-radius: 6px 12px 12px 6px;
+    padding: 14px 18px;
+    font-size: 15px;
+    overflow-wrap: anywhere
+  }
+  .topic p {
+    margin: 0
+  }
+  .topic ul {
+    margin: 8px 0 0;
+    padding-left: 22px
+  }
+  .topic li {
+    margin: 4px 0
+  }
+  .topic a {
+    color: var(--key);
+    font-family: var(--f-mono);
+    font-weight: 600
+  }
 
   .board {
     display: grid;
@@ -6372,6 +6396,145 @@
       return P;
     }
 
+    /* ===================== a kind of problem typed instead of a problem =====================
+       "log equations: combine then solve" is the name of a kind of problem (a textbook heading): there's nothing in it to
+       work out. Text with no numbers and no math signs that names one of the kinds below gets a short answer instead of a
+       notice: which kind it is, and one or two problems of that kind to open. The words are matched in lower case without
+       accents, English and Spanish alike; the first kind that matches wins, so the narrower kinds come first. A text the
+       reader can read is still worked out, unless it has a word no problem uses ("condense logs" isn't log s). */
+    var TP_LOG = "(?:logs?|ln|logarithm\\w*|logaritm\\w*)",
+      TP_EQ = "(?:equations?|solv\\w*|ecuacion\\w*|resolv\\w*|resuelv\\w*)";
+
+    function tpRe() { return new RegExp("^" + [].map.call(arguments, function(w) { return "(?=.*\\b(?:" + w + ")\\b)"; }).join("")); }
+    var TOPICS = [{
+      k: "logCombine",
+      re: tpRe(TP_LOG, TP_EQ, "(?:combin\\w*|sums?|add\\w*|products?|condens\\w*|suma\\w*|junt\\w*|producto\\w*)"),
+      ex: [
+        ["logeq", "log x + log(x-3) = 1"],
+        ["logeq", "log_6 x + log_6(x - 5) = 2"]
+      ]
+    }, {
+      k: "logBoth",
+      re: tpRe(TP_LOG, "(?:both\\s+sides|each\\s+side|log\\s+equals?\\s+log|one\\s+to\\s+one|ambos\\s+lados|cada\\s+lado|uno\\s+a\\s+uno)"),
+      ex: [
+        ["logeq", "2 ln x = ln(x + 6)"],
+        ["logeq", "log_2(x + 5) = log_2(3x - 1)"]
+      ]
+    }, {
+      k: "logOne",
+      re: tpRe(TP_LOG, TP_EQ, "(?:one|single|un|una|solo)\\s+(?:log|logarithm|logaritmo)"),
+      ex: [
+        ["logeq", "log2(x+3) = 5"],
+        ["logeq", "ln(x + 1) = 2"]
+      ]
+    }, {
+      k: "expEq",
+      re: tpRe("(?:exponential\\w*|exponencial\\w*|exponents?|exponentes?)", TP_EQ),
+      ex: [
+        ["expeq", "3^(2x-1) = 27"],
+        ["expeq", "5^x = 12"]
+      ]
+    }, {
+      k: "logEq",
+      re: tpRe(TP_LOG, TP_EQ),
+      ex: [
+        ["logeq", "log2(x+3) = 5"],
+        ["logeq", "log x + log(x-3) = 1"]
+      ]
+    }, {
+      k: "condense",
+      re: tpRe("(?:condens\\w*|(?:combin\\w*|junt\\w*)\\s+(?:the\\s+|los\\s+)?" + TP_LOG + "|(?:single|one|un\\s+solo|una\\s+sola)\\s+(?:log|logarithm|logaritmo|expression|expresion))"),
+      ex: [
+        ["laws", "condense 2ln x + ln 5 - ln 3"],
+        ["laws", "condense log x - 2log y + 3log z"]
+      ]
+    }, {
+      k: "expand",
+      re: tpRe("(?:expand\\w*|expansion|desarroll\\w*)"),
+      ex: [
+        ["laws", "expand log_3(9x^2/y)"],
+        ["laws", "expand ln(x^3 √y / e^2)"]
+      ]
+    }, {
+      k: "laws",
+      re: tpRe(TP_LOG, "(?:laws?|rules?|propert\\w*|leyes|reglas?|propiedad\\w*)"),
+      ex: [
+        ["laws", "expand log_3(9x^2/y)"],
+        ["laws", "condense 2ln x + ln 5 - ln 3"]
+      ]
+    }, {
+      k: "change",
+      re: tpRe("(?:change\\s+(?:of\\s+|the\\s+)?base|cambio\\s+de\\s+base|cambiar\\s+(?:de\\s+|la\\s+)?base)"),
+      ex: [
+        ["change", "log_3 20"],
+        ["change", "log_2 10 using common logs"]
+      ]
+    }, {
+      k: "convert",
+      re: tpRe("(?:log\\w*|exponential|exponencial|power|potencia)\\s+(?:form|forma)|(?:form|forma)\\s+(?:log\\w*|exponencial)"),
+      ex: [
+        ["meaning", "2^5 = 32 as a log"],
+        ["meaning", "log_3 81 = 4 as an exponential"]
+      ]
+    }, {
+      k: "graph",
+      re: tpRe("(?:graph\\w*|plot\\w*|grafic\\w*|grafica\\w*|inverse\\w*|inversa\\w*)"),
+      ex: [
+        ["graph", "y = log_2 x"],
+        ["graph", "y = 2^x"]
+      ]
+    }, {
+      k: "interest",
+      re: tpRe("(?:interest|interes|compound\\w*|compuest\\w*|invest\\w*|inversion\\w*)"),
+      ex: [
+        ["growth", "$1000 at 5% compounded monthly for 10 years"],
+        ["growth", "How long until $500 at 4% compounded quarterly doubles?"]
+      ]
+    }, {
+      k: "half",
+      re: tpRe("(?:half\\s+li(?:fe|ves)|vida\\s+media|semivida|radioactiv\\w*|radiactiv\\w*)"),
+      ex: [
+        ["growth", "Half-life 5730 years: how much of 200 is left after 1000 years?"],
+        ["growth", "half-life 5 years, how long to 10%"]
+      ]
+    }, {
+      k: "growth",
+      re: tpRe("(?:growth|grow\\w*|decay\\w*|crecimiento|crec\\w*|decaimiento|decrecimiento|population\\w*|poblacion\\w*|doubl\\w*|duplic\\w*|bacteri\\w*)"),
+      ex: [
+        ["growth", "5000 grows by 3% per year: how long until it reaches 8000?"],
+        ["growth", "Doubles every 3 hours: how long until it is 10 times as big?"]
+      ]
+    }, {
+      k: "ph",
+      re: tpRe("(?:ph|acidity|acidez|hydrogen|hidrogeno)"),
+      ex: [
+        ["growth", "pH when [H+] = 3.2 × 10^-5"]
+      ]
+    }, {
+      k: "db",
+      re: tpRe("(?:decibels?|decibel(?:io)?s?|db|loudness|sound)"),
+      ex: [
+        ["growth", "How many times more intense is 80 dB than 60 dB?"]
+      ]
+    }, {
+      k: "eval",
+      re: /^(?=.*\b(?:logs?|ln|logarithm\w*|logaritm\w*)\b)(?:.*\b(?:evaluat\w*|evalua\w*|value|valor|calculat\w*|calcul\w*|definition|definicion|meaning|significado)\b|.*\bwhat\s+(?:is\s+)?an?\s+log|.*\bque\s+es\s+un\s+log|(?:(?:intro(?:duction)?\s+to|introduccion\s+a|basics\s+of|the|los)\s+)?(?:(?:natural|common)\s+logs?|logs|logarithms?|logaritmos?)(?:\s+(?:basics|naturales|comunes))?$)/,
+      ex: [
+        ["meaning", "log_2 32"],
+        ["meaning", "log base 9 of 27"]
+      ]
+    }];
+    // a word no problem has in it: with one, the text is a kind of problem even when the reader can make something of it
+    var TP_STRONG = /\b(?:logs|logarithms|logarithmic|logaritmos|logaritmicas?|equations?|ecuacion(?:es)?|exponentials|laws|rules|properties|leyes|reglas|propiedades|form|forma)\b/;
+
+    function topicOf(text) {
+      var s = foldL(String(text == null ? "" : text)).replace(/([a-z])-(?=[a-z])/g, "$1 ").replace(/\s+/g, " ").trim();
+      if (!s || /[^a-z\s:;,.!?¿¡'"“”‘’&–—]/.test(s)) return null; // a number or a math sign: a problem, for the reader
+      for (var i = 0; i < TOPICS.length; i++)
+        if (TOPICS[i].re.test(s)) return { k: TOPICS[i].k, ex: TOPICS[i].ex, strong: TP_STRONG.test(s) };
+      return null;
+    }
+
     function enc(v) { return encodeURIComponent(v).replace(/%2F/gi, "/").replace(/%2C/gi, ",").replace(/%5E/gi, "^").replace(/%28/gi, "(").replace(/%29/gi, ")"); }
 
     function argP(A) { return IN(argTree(A)); }
@@ -7469,6 +7632,9 @@
         if (e && e.user) err = e.user;
         else { err = tr("logarithms.err.wrongRead"); try { console.error(e); } catch (e3) {} }
       }
+      var topic = S.inputs[S.mode] === "\u0000link" ? null : topicOf(S.inputs[S.mode]);
+      if (topic && P && !topic.strong) topic = null;
+      if (topic) P = null;
       var sig = P ? paramsOf(P) : null;
       if (sig !== CK.sig) CK = freshCK(sig);
       CUR = P;
@@ -7483,7 +7649,7 @@
           if (e2 && e2.user) total = fail(e2.user);
           else { try { console.error(e2); } catch (e4) {} total = fail(tr("logarithms.err.wrongWork")); }
         }
-      } else total = fail(err);
+      } else total = topic ? showTopic(topic) : fail(err);
       $("reads").innerHTML = CUR ? '<span class="nm">' + tr("common.readsAs") + "</span>" + readsH(CUR) : "";
       LASTW = plotW();
       $("legend").innerHTML = LEGEND[S.mode];
@@ -7531,7 +7697,7 @@
 
     /* ===================== shared shell ===================== */
     function band(inner, facts, cls) {
-      var old = document.querySelector(".answer, .notice");
+      var old = document.querySelector(".answer, .notice, .topic");
       if (old) old.parentNode.removeChild(old);
       var el = document.createElement("div");
       el.className = cls;
@@ -7558,19 +7724,51 @@
       $("log").innerHTML = html;
     }
 
-    function fail(msg) {
+    // no work to show: an empty board, and msg above it in a box of class cls
+    function noWork(cls, msg) {
       $("workHost").innerHTML = "";
       $("log").innerHTML = "";
       $("workHost").removeAttribute("data-sols");
       $("closer").textContent = "";
       $("stepper").hidden = true;
-      var old = document.querySelector(".answer, .notice");
+      var old = document.querySelector(".answer, .notice, .topic");
       if (old) old.parentNode.removeChild(old);
       var el = document.createElement("div");
-      el.className = "notice";
+      el.className = cls;
       el.innerHTML = msg;
       $("board").parentNode.insertBefore(el, $("board"));
       $("statusLine").textContent = el.textContent;
+      return el;
+    }
+
+    // the page couldn't read the problem (tools.js offers to send it in)
+    function fail(msg) {
+      noWork("notice", msg);
+      return 0;
+    }
+
+    // a kind of problem was typed (topicOf): name it, and link one or two problems of that kind, which open here
+    function showTopic(T) {
+      var Ps = T.ex.map(function(x) { try { return readProblem0(x[0], x[1]); } catch (e) { return null; } }).filter(Boolean);
+      var el = noWork("topic", "<p>" + tr("logarithms.topic.say", { a: tr("logarithms.topic.k." + T.k), n: Ps.length }) + "</p><ul>" + Ps.map(function(P) {
+        var href = location.pathname + "?" + paramsOf(P);
+        if (window.HelperI18n && HelperI18n.link) href = HelperI18n.link(href);
+        return '<li><a href="' + esc(href) + '">' + esc(qText(P)) + "</a></li>";
+      }).join("") + "</ul>");
+      $("statusLine").textContent = Array.prototype.map.call(el.querySelectorAll("p, li"), function(n) { return n.textContent; }).join(" ");
+      Array.prototype.forEach.call(el.querySelectorAll("a"), function(a, i) {
+        a.addEventListener("click", function(e) {
+          if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          LINKERR = null;
+          S.mode = Ps[i].mode;
+          S.inputs[S.mode] = qText(Ps[i]);
+          S.step = 1;
+          paintMode();
+          render();
+          save();
+        });
+      });
       return 0;
     }
 

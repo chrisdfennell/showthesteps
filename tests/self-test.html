@@ -1398,7 +1398,19 @@
         ["q=" + encodeURIComponent("log base 3 of (x + 2) equals 2"), ["7"]],
         ["q=" + encodeURIComponent("use change of base to find log base 6 of 100"), [{ f: Math.log(100) / Math.log(6), loose: 0.001 }]],
         ["q=" + encodeURIComponent("between which two whole numbers is log_2 100"), ["6", "7"]],
-        ["q=" + encodeURIComponent("evaluate log base 5 of 125 please"), ["3"]]
+        ["q=" + encodeURIComponent("evaluate log base 5 of 125 please"), ["3"]],
+        // a kind of problem typed instead of a problem (issue #16): the page names it and links problems of that kind
+        ["q=" + encodeURIComponent("log equations: combine then solve"), ["~combine the logs", "~log x + log(x − 3) = 1"], ".topic"],
+        ["q=" + encodeURIComponent("condense logs"), ["~condensing logs", "~condense 2 ln x + ln 5 − ln 3"], ".topic"],
+        ["q=" + encodeURIComponent("Exponential Equations"), ["~exponential equations"], ".topic"],
+        ["q=" + encodeURIComponent("change of base"), ["~change of base"], ".topic"],
+        ["q=" + encodeURIComponent("compound interest"), ["~compound interest"], ".topic"],
+        ["q=" + encodeURIComponent("half-life"), ["~half-life"], ".topic"],
+        ["q=" + encodeURIComponent("ecuaciones logarítmicas: juntar y resolver") + "&lang=es", ["~primero juntas los logs", "~log x + log(x − 3) = 1"], ".topic"],
+        ["q=" + encodeURIComponent("propiedades de los logaritmos") + "&lang=es", ["~leyes de los logs"], ".topic"],
+        // ... while a problem with its numbers is still worked out
+        ["q=" + encodeURIComponent("log x + log(x - 3) = 1"), ["5"]],
+        ["q=" + encodeURIComponent("expand log x"), ["~log x"]]
       ],
       "quadratics.html": [
         ["mode=expand&ex=" + encodeURIComponent("(x+3)(x-5)"), ["2", "15"]],
@@ -10715,6 +10727,40 @@
       });
     }
 
+    // a page that answers with a message of its own instead of working a problem out (c[2] is its selector, e.g. The Log
+    // Ladder's .topic when a kind of problem is typed instead of a problem): the message shows every "~word" of c[1], no
+    // "couldn't read it" .notice shows, and each link in the message opens a problem the page works out
+    function knownNote(T, c, fr, link) {
+      var d = docOf(fr),
+        el = d.querySelector(c[2]),
+        text = el && el.offsetParent !== null ? el.innerText.replace(/\s+/g, " ").trim() : "",
+        note = [].filter.call(d.querySelectorAll(".notice"), function(n) { return n.offsetParent !== null && n.textContent.trim(); })[0],
+        hrefs = el ? [].map.call(el.querySelectorAll("a[href]"), function(a) { return a.getAttribute("href"); }) : [],
+        miss = c[1].filter(function(w) { return text.toLowerCase().indexOf(String(w).replace(/^~/, "").toLowerCase()) < 0; }),
+        what = decodeURIComponent(c[0]);
+      drop(fr);
+      if (!text || note || miss.length || !hrefs.length) {
+        fail(T.page, "known answer", what + ": expected the " + c[2] + " message" + (miss.length ? " with " + miss.join(", ") : "") + (hrefs.length ? "" : " and links") +
+          ", page shows “" + (note ? note.textContent : text).slice(0, 160) + "”", link);
+        return Promise.resolve(false);
+      }
+      return hrefs.reduce(function(chain, h) {
+        return chain.then(function(ok) {
+          var q = h.indexOf("?"),
+            ex = T.page + h.slice(q) + "&practice=all";
+          return load(ex).then(function(fr2) {
+            var d2 = docOf(fr2),
+              ans = answerText(d2, true),
+              bad = [].filter.call(d2.querySelectorAll(".notice"), function(n) { return n.offsetParent !== null && n.textContent.trim(); })[0];
+            drop(fr2);
+            if (ans && !bad) return ok;
+            fail(T.page, "known answer", what + ": the message’s link " + decodeURIComponent(h.slice(q)) + " shows " + (bad ? "“" + bad.textContent.slice(0, 120) + "”" : "no answer"), ex);
+            return false;
+          });
+        });
+      }, Promise.resolve(true));
+    }
+
     function known(T) {
       var list = KNOWN[T.page] || [],
         p = 0,
@@ -10724,6 +10770,15 @@
           var link = T.page + "?" + withPractice(c[0], "all");
           return load(link).then(function(fr) {
             if (c[2] === "note" || c[2] === "notice") return said(fr, c, link);
+            if (c[2]) {
+              return knownNote(T, c, fr, link).then(function(ok) {
+                if (ok) {
+                  p++;
+                  pass();
+                } else f++;
+                score(T.page, "known", p, f);
+              });
+            }
             var text = answerText(docOf(fr), true),
               toks = tokens(text);
             var miss = c[1].filter(function(w) {
