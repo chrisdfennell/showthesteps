@@ -1762,7 +1762,9 @@
         ["q=" + encodeURIComponent("Ana (Science Teacher) asks: what is -7 + 12?"), ["5"]],
         // fractions: a mixed number was "two numbers in a row", and -1/2 + 3/4 was said to mix × or ÷ with + or −
         ["q=" + encodeURIComponent("-2 1/3 × 3/7"), ["~has fractions", "~work it out there"], "notice"],
-        ["q=" + encodeURIComponent("-1/2 + 3/4"), ["~has fractions"], "notice"]
+        ["q=" + encodeURIComponent("-1/2 + 3/4"), ["~has fractions"], "notice"],
+        // ... but a / between whole numbers that the page can work as division is still worked here
+        ["q=" + encodeURIComponent("3*6/6*(-7)"), ["-21"]]
       ],
       "pemdas.html": [
         ["q=" + encodeURIComponent("20 − 12 ÷ 4 × 2 + 1"), ["15"]],

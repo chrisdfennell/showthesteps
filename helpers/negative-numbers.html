@@ -2482,13 +2482,23 @@
       return s;
     }
 
+    // fractions typed with a bar, with another operation or as a mixed number (−1/2 + 3/4, −2 1/3 × 3/7) go to the Order Stack
+    // with the fractions message, but only when they can't be worked here as division: 3*6/6*(-7) is −21
     function parseQ(src) {
+      var raw = String(src),
+        frac = /\d\s*\/\s*\d/.test(raw) && (/\d\s+\d+\s*\/\s*\d/.test(raw) || /\d\s*\/\s*\d+\s*[-+−–×*÷·]|[\d)]\s*[-+−–×*÷·]\s*\(?\s*[-−–]?\s*\d+\s*\/\s*\d/.test(raw)),
+        P;
+      try { P = parseQ0(src); } catch (e) {
+        if (frac && e instanceof UserErr) return { kind: "pemdas", src: raw, why: "frac" };
+        throw e;
+      }
+      if (frac && P.kind === "pemdas") P.why = "frac";
+      return P;
+    }
+
+    function parseQ0(src) {
       var s = normalize(src);
       if (!s) throw new UserErr(tr("negative-numbers.err.typeAny"));
-      // fractions typed with a bar, with another operation or as a mixed number (−1/2 + 3/4, −2 1/3 × 3/7): the Order Stack
-      var raw = String(src);
-      if (/\d\s*\/\s*\d/.test(raw) && (/\d\s+\d+\s*\/\s*\d/.test(raw) || /\d\s*\/\s*\d+\s*[-+−–×*÷·]|[\d)]\s*[-+−–×*÷·]\s*\(?\s*[-−–]?\s*\d+\s*\/\s*\d/.test(raw)))
-        return { kind: "pemdas", src: raw, why: "frac" };
       var tk = lex(s);
       if (!tk.length) throw new UserErr(tr("negative-numbers.err.typeOne"));
       var depth = 0,
