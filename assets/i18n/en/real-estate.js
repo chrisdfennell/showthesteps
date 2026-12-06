@@ -1195,6 +1195,7 @@ HelperI18n.add("en", {
   "real-estate.val.altAcc": "That’s the depreciation so far. Take it off the building’s cost.",
   "real-estate.val.hintBldg": "Building = {v} − {l}; ",
   "real-estate.val.hintLife": "a year = building ÷ {n}; left = building − a year × {a}.",
+  "real-estate.val.errSalvage": "This tab works a building’s straight-line depreciation with no salvage value, the way the tax rules do. With a salvage value, the yearly amount is (cost − salvage) ÷ life: ($12,000 − $2,000) ÷ 5 = $2,000 a year.",
   "real-estate.val.needLife": "Give the cost and the life, like <b>building $300,000 39-year life after 10 years</b>.",
   "real-estate.val.needNow": "What is it worth now? Add it, like <b>worth $260,000 after a 30% gain</b>.",
   "real-estate.val.needGrow": "Type a value, a rate and the years — like <b>$250,000 appreciates 4% a year for 5 years</b> — or two prices, like <b>bought $200,000 sold $260,000 percent</b>.",
@@ -1256,6 +1257,7 @@ HelperI18n.add("en", {
   "real-estate.modeLabel.value": "Appreciation and depreciation",
 
   // ---- the page around the work ----
+  "real-estate.err.metric": "Hectares and square meters are metric units: {a}the Measuring Tape changes them{ea} (1 hectare ≈ 2.471 acres, 1 m² ≈ 10.764 sq ft). This page works in acres and square feet.",
   "real-estate.belongs": "That reads as a {kind} problem, so it belongs on the <b>{tab}</b> tab.",
   "real-estate.step": "Step&nbsp;{n}",
   "real-estate.workOn": "Work it on the {tab} tab",

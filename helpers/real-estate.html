@@ -4477,6 +4477,8 @@
         var ltvP = T.near("%", /\bltv\b|\bloan[-\s]to[-\s]value\b/i),
           loanL = T.near("$", /\b(?:loan|mortgage|borrow(?:ed|s|ing)?|owe[ds]?|balance)\b/i),
           val = T.near("$", /\b(?:value[ds]?|worth|apprais(?:al|ed)|price|home|house|on|of)\b/i) || T.any("$");
+        // "$450,000 house $90,000 down": the loan is what the down payment leaves
+        if (!loanL && !ltvP && val && (downD || downP)) loanL = qs(val, downD || ofP(val, downP));
         if (!loanL && !ltvP) loanL = T.any("$");
         need(val, tx("real-estate.mo.needVal"));
         return { task: "ltv", loan: ltvP ? null : loanL, value: val, ltv: ltvP };
@@ -5006,14 +5008,14 @@
         lines.push(["v", "−", tx("real-estate.inv.sayVac", { v: mT(R.vac), e: mT(R.egi) })]);
       }
       h += eqL(mT(R.egi) + " − " + mT(R.exp) + tx("real-estate.inv.eqExp") + " = " + res(mT(R.noi)), "NOI");
-      lines.push(["v", "−", tx("real-estate.inv.sayExp", { v: mT(R.exp) }) + (P.expP ? tx("real-estate.inv.ofEgi", { p: pT(P.expP), v: mT(R.egi) }) : "") + ": " + B("NOI " + mT(R.noi)) + "."]);
+      lines.push(["v", "−", tx("real-estate.inv.sayExp", { v: mT(R.exp) }) + (P.expPer === "m" && P.exp ? " (" + mT(P.exp) + " × 12)" : "") + (P.expP ? tx("real-estate.inv.ofEgi", { p: pT(P.expP), v: mT(R.egi) }) : "") + ": " + B("NOI " + mT(R.noi)) + "."]);
       W.add(tx("real-estate.inv.noiCap"), h, lines);
     }
     INV.cap = {
-      fromSp: function(sp) { return { noi: pq(sp, "noi", true), gross: pq(sp, "gross", true), grossPer: sp.get("gper") === "m" ? "m" : "y", vac: pq(sp, "vac", true), exp: pq(sp, "exp", true), expPer: "y", expP: pq(sp, "expp", true), price: pq(sp, "price", true), cap: pq(sp, "cap", true) }; },
-      params: function(P) { return (P.noi ? "&noi=" + mA(P.noi) : "&gross=" + mA(P.gross) + (P.grossPer === "m" ? "&gper=m" : "") + (P.vac ? "&vac=" + nA(P.vac) : "") + (P.exp ? "&exp=" + mA(P.exp) : P.expP ? "&expp=" + nA(P.expP) : "")) + (P.price ? "&price=" + mA(P.price) : "") + (P.cap ? "&cap=" + nA(P.cap) : ""); },
-      text: function(P) { return (P.noi ? "NOI " + mT(P.noi) : tx("real-estate.inv.tGross", { v: mT(P.gross) }) + (P.grossPer === "m" ? A_MONTH : A_YEAR) + (P.vac ? tx("real-estate.inv.tVac", { p: pT(P.vac) }) : "") + (P.exp ? tx("real-estate.inv.tExp", { v: mT(P.exp) }) : P.expP ? tx("real-estate.inv.tExp", { v: pT(P.expP) }) : "")) + (P.price ? tx("real-estate.inv.tPrice", { v: mT(P.price) }) : "") + (P.cap ? tx("real-estate.inv.tAtCap", { p: pT(P.cap) }) : "") + (P.price && !P.cap ? tx("real-estate.inv.tCapRate") : P.cap && !P.price ? tx("real-estate.inv.tValue") : ""); },
-      reads: function(P) { return (P.noi ? "NOI " + mT(P.noi) : tx("real-estate.inv.rdGross", { v: mT(P.gross) }) + (P.grossPer === "m" ? PER_MO : PER_YR) + (P.vac ? dot() + tx("real-estate.inv.rdVac", { p: pT(P.vac) }) : "") + (P.exp ? dot() + tx("real-estate.inv.rdExp", { v: mT(P.exp) }) : P.expP ? dot() + tx("real-estate.inv.rdExp", { v: pT(P.expP) }) : "")) + (P.price ? dot() + tx("real-estate.inv.rdPrice", { v: mT(P.price) }) : "") + (P.cap ? dot() + tx("real-estate.inv.rdCap", { p: pT(P.cap) }) : ""); },
+      fromSp: function(sp) { return { noi: pq(sp, "noi", true), gross: pq(sp, "gross", true), grossPer: sp.get("gper") === "m" ? "m" : "y", vac: pq(sp, "vac", true), exp: pq(sp, "exp", true), expPer: sp.get("eper") === "m" ? "m" : "y", expP: pq(sp, "expp", true), price: pq(sp, "price", true), cap: pq(sp, "cap", true) }; },
+      params: function(P) { return (P.noi ? "&noi=" + mA(P.noi) : "&gross=" + mA(P.gross) + (P.grossPer === "m" ? "&gper=m" : "") + (P.vac ? "&vac=" + nA(P.vac) : "") + (P.exp ? "&exp=" + mA(P.exp) + (P.expPer === "m" ? "&eper=m" : "") : P.expP ? "&expp=" + nA(P.expP) : "")) + (P.price ? "&price=" + mA(P.price) : "") + (P.cap ? "&cap=" + nA(P.cap) : ""); },
+      text: function(P) { return (P.noi ? "NOI " + mT(P.noi) : tx("real-estate.inv.tGross", { v: mT(P.gross) }) + (P.grossPer === "m" ? A_MONTH : A_YEAR) + (P.vac ? tx("real-estate.inv.tVac", { p: pT(P.vac) }) : "") + (P.exp ? tx("real-estate.inv.tExp", { v: mT(P.exp) }) + (P.expPer === "m" ? A_MONTH : "") : P.expP ? tx("real-estate.inv.tExp", { v: pT(P.expP) }) : "")) + (P.price ? tx("real-estate.inv.tPrice", { v: mT(P.price) }) : "") + (P.cap ? tx("real-estate.inv.tAtCap", { p: pT(P.cap) }) : "") + (P.price && !P.cap ? tx("real-estate.inv.tCapRate") : P.cap && !P.price ? tx("real-estate.inv.tValue") : ""); },
+      reads: function(P) { return (P.noi ? "NOI " + mT(P.noi) : tx("real-estate.inv.rdGross", { v: mT(P.gross) }) + (P.grossPer === "m" ? PER_MO : PER_YR) + (P.vac ? dot() + tx("real-estate.inv.rdVac", { p: pT(P.vac) }) : "") + (P.exp ? dot() + tx("real-estate.inv.rdExp", { v: mT(P.exp) }) + (P.expPer === "m" ? PER_MO : "") : P.expP ? dot() + tx("real-estate.inv.rdExp", { v: pT(P.expP) }) : "")) + (P.price ? dot() + tx("real-estate.inv.rdPrice", { v: mT(P.price) }) : "") + (P.cap ? dot() + tx("real-estate.inv.rdCap", { p: pT(P.cap) }) : ""); },
       compute: function(P) {
         var R = {};
         noiFrom(P, R);
@@ -5051,7 +5053,7 @@
         return finish(W, '<div class="ck">' + esc(INV.cap.text(P)) + ": <b>" + (P.price ? pT(R.cap, 2) : mT(R.value)) + "</b>.</div>");
       },
       record: function(P, R) {
-        var inc = P.noi ? tx("real-estate.inv.recNoi", { v: mT(P.noi) }) : tx("real-estate.inv.recRents", { v: mT(P.gross), per: P.grossPer === "m" ? A_MONTH : A_YEAR }) + (P.vac ? tx("real-estate.inv.recVac", { p: pT(P.vac) }) : "") + tx("real-estate.inv.recExp", { e: P.exp ? mT(P.exp) : tx("real-estate.inv.ofIncome", { p: pT(P.expP) }) });
+        var inc = P.noi ? tx("real-estate.inv.recNoi", { v: mT(P.noi) }) : tx("real-estate.inv.recRents", { v: mT(P.gross), per: P.grossPer === "m" ? A_MONTH : A_YEAR }) + (P.vac ? tx("real-estate.inv.recVac", { p: pT(P.vac) }) : "") + tx("real-estate.inv.recExp", { e: P.exp ? mT(P.exp) + (P.expPer === "m" ? A_MONTH : "") : tx("real-estate.inv.ofIncome", { p: pT(P.expP) }) });
         var q = inc + (P.price ? tx("real-estate.inv.recAskCap", { v: mT(P.price) }) : tx("real-estate.inv.recAskValue", { p: pT(P.cap) }));
         var a = (R.gross ? "NOI " + mT(R.noi) + ", " : "") + (P.price ? tx("real-estate.inv.ansCap", { p: pT(R.cap, 2) }) : mT(R.value));
         return rec(q, q.replace(/(\$[\d,.]+|\d+(?:\.\d+)?%)/g, "<b>$1</b>"), INV.cap.text(P), a);
@@ -5278,14 +5280,15 @@
       var capR = T.near("%", /\bcap(?:italization)?(?:\s+rate)?\b/i),
         noiV = T.near("$", /\bnoi\b|\bnet\s+operating\s+income\b|\bnet\s+income\b/i),
         gross = noiV ? null : T.near("$", /\b(?:gross(?:\s+(?:rent|income|scheduled\s+income))?|rents?|rental\s+income|potential\s+income)\b/i),
-        grossM = gross && monthly(),
+        grossM = gross && (monthly() || /\bmonthly\s+(?:gross\s+)?(?:rents?|rental\s+income|income)\b/i.test(low)),
         vac = T.near("%", /\bvacan(?:cy|t)\b|\bcredit\s+loss\b/i),
         expP = T.near("%", /\b(?:operating\s+)?expenses?\b/i),
         exp = expP ? null : T.near("$", /\b(?:operating\s+)?expenses?\b|\bcosts?\b/i),
+        expM = exp && (monthly() || /\bmonthly\s+(?:operating\s+)?expenses\b/i.test(low)),
         pr = T.near("$", /\b(?:price[ds]?|sells?|sold|for|value|costs?|listed|purchase|bought)\b/i) || T.any("$");
       need(noiV || gross, tx("real-estate.inv.needNoi"));
       if (!capR && !pr) capR = T.any("%");
-      return { task: "cap", noi: noiV, gross: gross, grossPer: grossM ? "m" : "y", vac: vac, exp: exp, expPer: "y", expP: expP, price: capR ? null : pr, cap: capR };
+      return { task: "cap", noi: noiV, gross: gross, grossPer: grossM ? "m" : "y", vac: vac, exp: exp, expPer: expM ? "m" : "y", expP: expP, price: capR ? null : pr, cap: capR };
     }, function(G) { return G.task === "any" ? pickOf(["cap", "cap", "grm", "coc", "yield"]) : G.task; });
 
     /* ---------- appreciation and depreciation: value after n years, percent change, the original price, straight-line ---------- */
@@ -5538,6 +5541,8 @@
         low = T.s.toLowerCase(),
         m;
       var years = function() { return T.near("n", /\b(?:years?|yrs?)\b/i, "before"); };
+      // a salvage value isn't part of a building's straight line here: said so, not left out of the answer
+      if (/\bsalvage\b|\bresidual\s+value\b|\bscrap\s+value\b|\bvalor\s+(?:de\s+)?(?:rescate|residual|salvamento)\b/i.test(low)) throw new UserErr(tx("real-estate.val.errSalvage"));
       if (/\b(?:economic|useful|remaining|tax)\s+life\b|\b\d+(?:\.\d+)?\s*-?\s*years?\s+life\b|\blife\s+(?:of\s+)?\d|\bstraight[-\s]line\s+depreciation\b|\bdepreciat\w*\s+(?:over|for\s+tax)\b|\bbook\s+value\b|\bimprovements?\b/i.test(low) && !/\b\d+(?:\.\d+)?\s*%/.test(low)) {
         var land = T.near("$", /\bland\b|\blot\b/i),
           cost = T.near("$", /\b(?:building|improvements?|structure|property|bought|cost|paid|price|for)\b/i) || T.any("$"),
@@ -5624,7 +5629,13 @@
     }
 
     // the problem typed: read in the visitor's language, else as it was typed (English on a Spanish page)
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var n = i18nQ(text);
       if (n === text) return readProblem0(mode, text);
       try { return readProblem0(mode, n); } catch (e) {
@@ -5636,6 +5647,8 @@
     function readProblem0(mode, text) {
       var t = clean(text);
       if (!t) throw new UserErr(EMPTY[mode]);
+      // hectares and square meters aren't this page's units: sent on, not misread as acres or square feet
+      if (/\bhect[aá]reas?\b|\bhectares?\b|\bsq(?:uare)?\.?\s*met(?:er|re)s?\b|\bmetros?\s+cuadrados?\b|\bm2\b|m²|\bkm2\b|km²/i.test(t)) throw new UserErr(tx("real-estate.err.metric", { a: '<a href="' + esc(siteUrl("unit-conversions", "q=" + encodeURIComponent(t))) + '">', ea: "</a>" }));
       var k = kindOf(t);
       if (k && k !== mode) throw new UserErr(tx("real-estate.belongs", { kind: esc(TITLES[k].toLowerCase()), tab: esc(TITLES[k]) }), k);
       return M[mode].read(t);

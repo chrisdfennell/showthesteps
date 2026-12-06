@@ -1195,7 +1195,15 @@
         ["q=" + encodeURIComponent("$250,000 appreciates 4% a year for 5 years"), ["304163.23", "54163.23"]],
         ["mode=value&task=grow&p=180000&r=2&t=10&dir=down&how=simple", ["144000"]],
         ["q=" + encodeURIComponent("worth $260,000 after a 30% gain original price"), ["200000"]],
-        ["q=" + encodeURIComponent("building $300,000 39-year life after 10 years"), ["7692.31", "223076.92"]]
+        ["q=" + encodeURIComponent("building $300,000 39-year life after 10 years"), ["7692.31", "223076.92"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("2,5 acres to square feet"), ["108900"]],
+        // monthly rent and expenses used to be taken as yearly (NOI $1,700); hectares were read as acres; "$90,000 down" gave a negative LTV
+        ["q=" + encodeURIComponent("monthly rent $2,500 expenses $800 per month price $350,000 cap rate"), ["20400", "5.83"]],
+        ["q=" + encodeURIComponent("1 hectare to acres"), ["~metric"], "notice"],
+        ["q=" + encodeURIComponent("$450,000 house $90,000 down LTV"), ["80"]],
+        // a salvage value used to be left out of the straight line
+        ["q=" + encodeURIComponent("$12,000 equipment 5 year life $2,000 salvage depreciation"), ["~salvage"], "notice"]
       ],
       "money-math.html": [
         ["mode=compound&task=amount&p=5000&r=4&n=12&t=10", ["7454.16", "2454.16"]],

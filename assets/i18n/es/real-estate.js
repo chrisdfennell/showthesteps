@@ -1194,6 +1194,7 @@ HelperI18n.add("es", {
   "real-estate.val.altAcc": "Esa es la depreciación hasta ahora. Réstala del costo del edificio.",
   "real-estate.val.hintBldg": "Edificio = {v} − {l}; ",
   "real-estate.val.hintLife": "por año = edificio ÷ {n}; queda = edificio − por año × {a}.",
+  "real-estate.val.errSalvage": "Esta pestaña calcula la depreciación en línea recta de un edificio sin valor de rescate, como lo hacen las reglas de impuestos. Con un valor de rescate, la cantidad de cada año es (costo − rescate) ÷ vida útil: ($12,000 − $2,000) ÷ 5 = $2,000 al año.",
   "real-estate.val.needLife": "Da el costo y la vida útil, por ejemplo <b>edificio $300,000 vida útil de 39 años después de 10 años</b>.",
   "real-estate.val.needNow": "¿Cuánto vale ahora? Agrégalo, por ejemplo <b>vale $260,000 después de una ganancia de 30%</b>.",
   "real-estate.val.needGrow": "Escribe un valor, una tasa y los años, por ejemplo <b>$250,000 se aprecia 4% al año durante 5 años</b>, o dos precios, por ejemplo <b>comprada en $200,000 vendida en $260,000 porcentaje</b>.",
@@ -1255,6 +1256,7 @@ HelperI18n.add("es", {
   "real-estate.modeLabel.value": "Plusvalía y depreciación",
 
   // ---- the page around the work ----
+  "real-estate.err.metric": "Las hectáreas y los metros cuadrados son unidades métricas: {a}The Measuring Tape las cambia{ea} (1 hectárea ≈ 2.471 acres, 1 m² ≈ 10.764 pies²). Esta página trabaja en acres y pies cuadrados.",
   "real-estate.belongs": "Eso se lee como un problema de {kind}, así que va en la pestaña <b>{tab}</b>.",
   "real-estate.step": "Paso&nbsp;{n}",
   "real-estate.workOn": "Resolverlo en la pestaña {tab}",
