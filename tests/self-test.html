@@ -1595,7 +1595,10 @@
         ["q=" + encodeURIComponent("1,234*2"), ["2468"]],
         // the rough size check rounds each factor to its first digit: it said "about 1 × 0 = 0" for 0.6 × 0.25 and just repeated 47 × 38 = 1786
         ["q=0.6*0.25", ["0.15", "^about 0.6 × 0.3 = 0.18"]],
-        ["q=" + encodeURIComponent("47 x 38"), ["1786", "^about 50 × 40 = 2,000"]]
+        ["q=" + encodeURIComponent("47 x 38"), ["1786", "^about 50 × 40 = 2,000"]],
+        // a number next to parentheses: "Type a number in both boxes"
+        ["q=" + encodeURIComponent("3(4)"), ["12"]],
+        ["q=" + encodeURIComponent("(2.5)(4)"), ["10"]]
       ],
       "division.html": [
         ["q=847%C3%B712&ans=remainder", ["70", "7"]],

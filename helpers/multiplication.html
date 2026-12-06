@@ -3555,6 +3555,9 @@
 
     function readQ1(q) { // anything that isn't two fractions goes in as typed
       q = String(q).trim();
+      // a number next to parentheses multiplies: 3(4), (2.5)(4)
+      var im = /^\(?\s*(\d[\d.,\/ ]*?)\s*\)?\s*\(\s*(\d[\d.,\/ ]*?)\s*\)$/.exec(q);
+      if (im) q = im[1] + " × " + im[2];
       if (/^\([^()]*\)$/.test(q)) q = q.slice(1, -1).trim();
       var m = /^(.*?)\s*[*×xX·⋅]\s*(.*)$/.exec(q);
       var L = m ? m[1] : q,
