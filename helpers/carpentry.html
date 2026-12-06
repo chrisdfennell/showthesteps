@@ -4374,7 +4374,8 @@
           m;
         var waste = T.num(/(\d+(?:\.\d+)?)\s*%/i);
         var box = T.num(/\b(?:box(?:es)?|cartons?|bundles?)\s*(?:of|cover(?:s|ing)?|at|that\s+cover)?\s*(\d+(?:\.\d+)?)\s*(?:sq\.?\s*(?:ft|feet)|square\s+(?:ft|feet)|ft2|ft²)?/i) || T.num(/(\d+(?:\.\d+)?)\s*(?:sq\.?\s*(?:ft|feet)|square\s+(?:ft|feet)|ft2|ft²)\s*(?:per|a|each|\/|in\s+a)\s*(?:box|carton|bundle)/i);
-        var cov = T.num(/(\d+(?:\.\d+)?)\s*(?:sq\.?\s*(?:ft|feet)|square\s+(?:ft|feet)|ft2|ft²)\s*(?:per|a|each|\/)\s*gal(?:lon)?/i);
+        var cov = T.num(/(\d+(?:\.\d+)?)\s*(?:sq\.?\s*(?:ft|feet)|square\s+(?:ft|feet)|ft2|ft²)\s*(?:per|a|each|\/)\s*gal(?:lon)?/i) ||
+          T.num(/\b(?:(?:1|one|a|each|per)\s+)?gal(?:lon)?s?\s+(?:covers?|will\s+cover|does)\s+(?:about\s+)?(\d+(?:\.\d+)?)\s*(?:sq\.?\s*(?:ft|feet)|square\s+(?:ft|feet)|ft2|ft²)?/i);
         var coats = T.num(/(\d+)\s*coats?\b/i);
         var doors = T.num(/(\d+)\s*doors?\b/i),
           windows = T.num(/(\d+)\s*windows?\b/i);
@@ -5240,7 +5241,13 @@
     var EMPTY = {};
     MODES.forEach(function(m) { EMPTY[m] = tx("carpentry.empty." + m); });
 
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var t = clean(i18nQ(text));
       if (!t) throw new UserErr(EMPTY[mode]);
       var k = kindOf(t);
