@@ -418,6 +418,7 @@ HelperI18n.add("en", {
   "sequences.k.yesIts": "Yes — <span class=\"word\">it’s</span> {a}",
   "sequences.k.no": "No",
   "sequences.f.count": "So the list has {n} terms",
+  "sequences.err.ruleKind": "The rule <b>{f}</b> doesn’t give an arithmetic or a geometric sequence. Type its first few terms instead, like 1, 4, 9, 16.",
   "sequences.f.nWhole": "n = {n} (a whole number)",
   "sequences.f.nLess": "n would be {n}, less than 1",
   "sequences.f.nNot": "n would be {n}, not a whole number",

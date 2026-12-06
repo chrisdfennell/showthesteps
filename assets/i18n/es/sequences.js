@@ -418,6 +418,7 @@ HelperI18n.add("es", {
   "sequences.k.yesIts": "Sí — <span class=\"word\">es</span> {a}",
   "sequences.k.no": "No",
   "sequences.f.count": "Así que la lista tiene {n} términos",
+  "sequences.err.ruleKind": "La regla <b>{f}</b> no da una sucesión aritmética ni geométrica. Escribe sus primeros términos, como 1, 4, 9, 16.",
   "sequences.f.nWhole": "n = {n} (un número entero)",
   "sequences.f.nLess": "n sería {n}, menor que 1",
   "sequences.f.nNot": "n sería {n}, que no es un número entero",

@@ -1447,7 +1447,13 @@
         ["q=" + encodeURIComponent("what number comes next 2, 4, 8, 16"), ["32"]],
         // a list with its last term after the dots: the 99 used to be dropped, showing the next terms 15, 19, 23
         ["q=" + encodeURIComponent("how many terms are in 3, 7, 11, ..., 99?"), ["~a25"]],
-        ["q=" + encodeURIComponent("sum of 3, 7, 11, ..., 99"), ["1275"]]
+        ["q=" + encodeURIComponent("sum of 3, 7, 11, ..., 99"), ["1275"]],
+        // terms given in words, and the nth-term rule given: not read
+        ["q=" + encodeURIComponent("the 3rd term is 10 and the 7th term is 22. find the first term"), ["4", "3"]],
+        ["q=" + encodeURIComponent("the 1st term is 4 and the 10th term is 31"), ["4", "3"]],
+        ["q=" + encodeURIComponent("a_n = 3n + 2 find a_10"), ["32"]],
+        // "an = 5 − 2n" was read as the series 5 − 2 (sum 3)
+        ["q=" + encodeURIComponent("an = 5 - 2n. what is a20?"), ["-35"]]
       ],
       "logarithms.html": [
         ["mode=meaning&task=eval&b=2&a=32", ["5"]],

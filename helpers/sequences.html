@@ -3265,6 +3265,9 @@
       var re = new RegExp("\\b[at]\\s*_?\\s*[({]?\\s*(\\d+)\\s*[)}]?\\s*=\\s*(" + NUM + ")", "gi"),
         m, out = [];
       while ((m = re.exec(s))) out.push({ i: RI(m[1]), v: readNum(m[2]) });
+      // "the 3rd term is 10", "the seventh term equals 22"
+      var re2 = new RegExp("\\b(\\d+)\\s*(?:st|nd|rd|th)\\s+term\\s+(?:is|=|equals|of\\s+(?:an?|the)\\s+(?:arithmetic\\s+|geometric\\s+)?(?:sequence|progression)\\s+is)\\s+(" + NUM + ")(?![\\d/]|\\.\\d|\\s*[,;]\\s*\\d)", "gi");
+      while ((m = re2.exec(s))) out.push({ i: RI(m[1]), v: readNum(m[2]) });
       return out;
     }
     var NUMG = "(" + NUM + ")";
@@ -3280,12 +3283,29 @@
       if (!a1) a1 = grabNum(new RegExp("\\b(?:first\\s+term|a1|start(?:s|ing)?(?:\\s+(?:at|with))?)\\s*(?:=|is|of)?\\s*" + NUMG, "i"), low);
       var others = refs.filter(function(x) { return !eqR(x.i, ONE); });
       var nAsk = grabNum(/\bn\s*=\s*(\d+)/, low) || grabNum(/\bfind\s+(?:the\s+)?[at]\s*_?\s*[({]?\s*(\d+)/, low) || grabNum(/[at]\s*_?\s*[({]?\s*(\d+)\s*[)}]?\s*=\s*\?/, low) ||
-        grabNum(/(\d+)\s*(?:st|nd|rd|th)\s+term/, low) || grabNum(/\bterm\s+(?:number\s+)?(\d+)(?![\d.]*\s*[,;])/, low) ||
+        grabNum(/(\d+)\s*(?:st|nd|rd|th)\s+term(?!\s+(?:is|equals|=)\s*[+-]?[\d.])/, low) || grabNum(/\b(?:what\s+is|what's|whats|calculate|compute|give)\s+(?:the\s+)?[at]\s*_?\s*[({]?\s*(\d+)\b/, low) || grabNum(/\bterm\s+(?:number\s+)?(\d+)(?![\d.]*\s*[,;])/, low) ||
         grabNum(/\b[at]\s*_?\s*[({]?\s*(\d+)\s*[)}]?\s+(?:of|for|in)\b/, low);
       var which = grabNum(new RegExp("\\b(?:is|does)\\s+" + NUMG + "\\s+(?:in|a\\s+term|one\\s+of|part\\s+of|on|appear|show\\s+up|belong)", "i"), low) ||
         grabNum(new RegExp("\\bwhich\\s+term\\b[^?]*?\\b(?:is|equals|=)\\s+" + NUMG + "(?![\\d.]*\\s*[,;])", "i"), low) || grabNum(new RegExp("\\bfind\\s+n\\s+(?:when|if|so\\s+that)\\s+[at]\\s*_?\\s*n\\s*=\\s*" + NUMG, "i"), low) ||
         grabNum(new RegExp("\\b[at]\\s*_\\s*n\\s*=\\s*" + NUMG, "i"), low);
       var list = findList(s.replace(new RegExp("\\b(?:is|does)\\s+" + NUM + "\\s+(?:in|a\\s+term|one\\s+of|part\\s+of|on)", "i"), " ").replace(/\b[at]\s*_?\s*[({]?\s*\d+\s*[)}]?\s*=\s*[+-]?[\d./]+/gi, " "));
+      // the nth-term rule given, "a_n = 3n + 2, find a_10": its first terms say arithmetic (or geometric), a1 and d (or r)
+      var fm = /\b[at]\s*_?\s*[({]?\s*n\s*[)}]?\s*=\s*(.+?)\s*(?:[,;.]\s*|\s+(?=find\b|what\b|and\b|list\b|write\b|give\b)|$)/i.exec(s);
+      if (fm && !/\d\s*,\s*\d/.test(fm[1])) {
+        var fx = parseE(fm[1]),
+          ft = [1, 2, 3, 4].map(function(k) { return evalE(fx, { n: RI(k) }); }),
+          fd = diffsOf(ft),
+          fr = ratiosOf(ft);
+        if (same(fd) && !(kind === "geom")) {
+          kind = "arith";
+          d = fd[0];
+        } else if (fr && same(fr) && kind !== "arith") {
+          kind = "geom";
+          r = fr[0];
+        } else throw new UserErr(tr("sequences.err.ruleKind", { f: esc(fm[1]) }));
+        a1 = ft[0];
+        which = null;
+      }
       if (list && list.last && !which && !nAsk) { // "3, 7, 11, ..., 99": which term is the last one, so how many terms
         which = list.last;
         o.count = true;
@@ -3673,11 +3693,11 @@
       if (/\bnext\b|\bcomes\s+(?:after|next)\b|\bcontinue\b|,\s*(?:\?|_+)\s*$/.test(low) && !/\bsum\b|\bseries\b|\bnth\b|\d+\s*(?:st|nd|rd|th)\s+term/.test(low)) return "pattern";
       if (/\bsigma\b|\bsum(?:mation)?\s+(?:from\s+|for\s+)?\(?[a-z]\s*=/.test(low)) return "sum";
       if (/infinit|to\s+infinity|\bseries\b|\bsum\b|\btotal\b|\badd\b|\bs\s*_?\s*\{?\d+\b|\bs_n\b/.test(low)) return "sum";
-      if (findSeries(s) && !findList(s)) return "sum";
+      if (findSeries(s) && !findList(s) && !/\b[at]\s*_?\s*[({]?\s*n\s*[)}]?\s*=/.test(low)) return "sum"; // not the rule a_n = 5 − 2n
       if (/\br\s*=|\bratio\b|geometric|\bfind\b[^.?]*\br\b/.test(low)) return "geom";
       if (/\bd\s*=|difference|arithmetic/.test(low)) return "arith";
       var refs = termRefs(low);
-      var task = refs.length >= 1 || !!(findList(s) || {}).last || /\b[at]\s*_?\s*\{?\d+\b|\bterm\b|\bnth\b|\bn\s*=|\bis\s+[+-]?[\d.\/]+\s+(?:in|a\s+term|one\s+of|part)|\bwhich\s+term\b|\bformula\b|\brule\b/.test(low);
+      var task = refs.length >= 1 || !!(findList(s) || {}).last || /\b[at]\s*_?\s*[({]?\s*n\s*[)}]?\s*=/.test(low) || /\b[at]\s*_?\s*\{?\d+\b|\bterm\b|\bnth\b|\bn\s*=|\bis\s+[+-]?[\d.\/]+\s+(?:in|a\s+term|one\s+of|part)|\bwhich\s+term\b|\bformula\b|\brule\b/.test(low);
       if (!task) return "pattern";
       try { var P = readSeqTask(null, s); if (P && P !== "empty") return P.mode; if (P === null) return "pattern"; } catch (e) { if (!(e && e.user)) throw e; }
       if (/\bnth\b|\bformula\b|\brule\b|general\s+term/.test(low)) return "pattern";
