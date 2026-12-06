@@ -1627,6 +1627,7 @@ HelperI18n.add("es", {
   "calculus.kind.minCap": "Mínimo",
   // ---- typed problems and answers in Spanish: [pattern, replacement] (regular expressions, case-insensitive), in order ----
   "calculus.typedWords": [
+    ["(^|[^A-Za-zÀ-ÿ])sen(?=[xt]?(?![A-Za-zÀ-ÿ]))", "$1sin"],
     ["(^|[^A-Za-zÀ-ÿ])(?:segunda\\s+derivada\\s+de)(?![A-Za-zÀ-ÿ])", "$1second derivative of"],
     ["(^|[^A-Za-zÀ-ÿ])(?:derivada\\s+de)(?![A-Za-zÀ-ÿ])", "$1derivative of"],
     ["(^|[^A-Za-zÀ-ÿ])(?:derivada)(?![A-Za-zÀ-ÿ])", "$1derivative"],
