@@ -938,7 +938,11 @@
         ["q=" + encodeURIComponent("40 °F to °C"), ["4.4"]],
         ["q=" + encodeURIComponent("store at 2-8 °C in °F"), ["35.6", "46.4"]],
         ["q=" + encodeURIComponent("the fridge reads 40 °F, is it in the 2-8 °C range?"), ["4.4", "~yes"]],
-        ["mode=temp&v=10&vu=f&rng=freezer", ["-12.2", "~yes"]]
+        ["mode=temp&v=10&vu=f&rng=freezer", ["-12.2", "~yes"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("0,5 tab PO daily x 10 days"), ["0.5", "5"]],
+        // "cost $25 selling price $40": the words after $25 used to make it the price, so the profit came out −$15
+        ["q=" + encodeURIComponent("cost $25 selling price $40 markup percent"), ["15", "60", "37.5"]]
       ],
       "hvac-plumbing.html": [
         ["q=" + encodeURIComponent("36000 BTU to tons"), ["3"]],

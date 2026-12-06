@@ -4435,8 +4435,11 @@
       return out;
     }
 
-    function roleOf(tk) {
-      var w = function(re) { return re.test(tk.pre) || re.test(" " + tk.post); };
+    // the words just before an amount, in its own clause, name it ("cost $25 selling price $40"); the words after only when none do ("$25 cost")
+    function roleOf(tk) { return roleIn(tk.pre.split(",").pop()) || roleIn(" " + tk.post); }
+
+    function roleIn(s) {
+      var w = function(re) { return re.test(s); };
       if (w(/\bawp\b|\baverage\s+wholesale\b/)) return "awp";
       if (w(/\bdispensing\s+fee\b|\bfee\b/)) return "fee";
       if (w(/\bco-?\s*pay(?:ment)?\b/)) return "copay";
@@ -5067,7 +5070,13 @@
       return run(W.after, HelperI18n.normalize(run(W.before, s)));
     }
     // the problem the visitor typed: read in their language, else as it was typed (English on a Spanish page)
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var n = i18nQ(text);
       if (n === text) return readProblem0(mode, text);
       try { return readProblem0(mode, n); } catch (e) {
