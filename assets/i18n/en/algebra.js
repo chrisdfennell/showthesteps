@@ -29,6 +29,7 @@ HelperI18n.add("en", {
   "algebra.err.evaluating": "That plugs a number in for a letter — that’s evaluating, not solving.{see}",
   "algebra.err.word": "I don’t know the word <b>“{w}”</b> in a problem here. Type it with numbers, letters and signs, like <b>2x + 3 = 11</b> or <b>3(x + 2) − x</b>.{see}",
   "algebra.err.twoEq": "That looks like two equations. Put them in the <b>System</b> tab, one in each box.",
+  "algebra.err.threeEq": "That looks like three or more equations. This page solves one equation, or a system of two.{see}",
   "algebra.err.typeExpr": "Type an expression, like <b>3(x + 2) − x</b>.",
   "algebra.err.typeIneq": "Type an inequality, like <b>2x + 3 > 11</b>.",
   "algebra.err.typeEq": "Type an equation, like <b>2x + 3 = 11</b>.",

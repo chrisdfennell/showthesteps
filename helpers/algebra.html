@@ -2706,6 +2706,8 @@
         CURSRC = src;
         throw new UserErr(tx("algebra.note.twice", { v: vH(dbl[2]), sq: vH(dbl[2]) + "²", see: seeAlso("quadratics.html", "The Area Box") }) + meant, true);
       }
+      if (src.split(";").length >= 3 || (src.match(/(?:^|[^<>≤≥!=])=(?!=)/g) || []).length >= 3) // three equations: three letters, a 3 × 3 system
+        throw new UserErr(tx("algebra.err.threeEq", { see: seeAlso("matrices-and-vectors.html", "The Matrix Grid") }));
       if (src.indexOf(";") >= 0 && kind !== "sys")
         throw new UserErr(tx("algebra.err.twoEq"));
       var tk = lex(src);
@@ -4648,6 +4650,10 @@
       HASDEC = false;
       SEEN = {};
       SRC = {};
+      if (String(s2).indexOf(";") >= 0) { // "x + y + z = 6; x − y + z = 2; 2x + y − z = 1": three equations
+        CURSRC = tidyTyped(s1 + "; " + s2);
+        throw new UserErr(tx("algebra.err.threeEq", { see: seeAlso("matrices-and-vectors.html", "The Matrix Grid") }));
+      }
       var P1 = parseInput(s1, "eq", tx("algebra.eqName", { n: 1 })),
         P2 = parseInput(s2, "eq", tx("algebra.eqName", { n: 2 }));
       [P1, P2].forEach(function(P, i) {

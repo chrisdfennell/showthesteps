@@ -28,6 +28,7 @@ HelperI18n.add("es", {
   "algebra.err.evaluating": "Eso pone un número en lugar de una letra — eso es evaluar, no resolver.{see}",
   "algebra.err.word": "No conozco la palabra <b>“{w}”</b> en un problema de aquí. Escríbelo con números, letras y signos, como <b>2x + 3 = 11</b> o <b>3(x + 2) − x</b>.{see}",
   "algebra.err.twoEq": "Eso parecen dos ecuaciones. Ponlas en la pestaña <b>Sistema</b>, una en cada cuadro.",
+  "algebra.err.threeEq": "Eso parecen tres ecuaciones o más. Esta página resuelve una ecuación, o un sistema de dos.{see}",
   "algebra.err.typeExpr": "Escribe una expresión, como <b>3(x + 2) − x</b>.",
   "algebra.err.typeIneq": "Escribe una desigualdad, como <b>2x + 3 > 11</b>.",
   "algebra.err.typeEq": "Escribe una ecuación, como <b>2x + 3 = 11</b>.",
