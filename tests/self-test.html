@@ -858,7 +858,17 @@
         ["mode=ac&task=wave&x=120&u=V&from=rms&to=pk", ["169.7"]],
         ["q=" + encodeURIComponent("period of 60 Hz"), ["16.67"]],
         ["mode=ac&task=3ph&v=480&i=50&pf=0.85", ["35.33", "41.57"]],
-        ["mode=ac&task=3phi&v=208&p=10k&pf=0.9", ["30.84"]]
+        ["mode=ac&task=3phi&v=208&p=10k&pf=0.9", ["30.84"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("12 V across 4,7 ohms"), ["2.553"]],
+        // the LED's forward voltage used to be left out: 5 V − 2 V leaves 3 V for the resistor, 150 Ω, not 250 Ω
+        ["q=" + encodeURIComponent("LED resistor 5 V supply 2 V LED 20 mA"), ["150"]],
+        ["q=" + encodeURIComponent("9 V battery 470 ohm LED 2 V forward voltage current"), ["14.89"]],
+        // "2 100 ohm resistors" used to be a 2 Ω and a 100 Ω; "240 V 30 A watts" showed the resistance; reactance was answered as a period
+        ["q=" + encodeURIComponent("2 100 ohm resistors in parallel"), ["50"]],
+        ["q=" + encodeURIComponent("two 10k resistors in series"), ["20"]],
+        ["q=" + encodeURIComponent("240 V 30 A watts"), ["7.2"]],
+        ["q=" + encodeURIComponent("reactance of 10 uF at 60 Hz"), ["~reactance"], "notice"]
       ],
       "cooking.html": [
         ["q=" + encodeURIComponent("2/3 cup sugar times 3"), ["2"]],

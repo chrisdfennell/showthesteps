@@ -2595,7 +2595,19 @@
     /* ---------- Ohm's law ---------- */
     M.ohm = {
       read: function(t) {
-        var T = new Txt(norm(t)),
+        var s = norm(t),
+          led = null;
+        // an LED in the circuit takes its forward voltage first: the resistor gets the supply minus it ("5 V supply 2 V LED 20 mA")
+        if (/\bled\b|\bforward\s+(?:voltage|drop)\b|\bvf\b/i.test(s)) {
+          var vs = [];
+          s.replace(/(\d+(?:\.\d+)?)\s*(?:V|volts?)\b/gi, function(m, x) { vs.push(+x); });
+          if (vs.length === 2 && vs[0] !== vs[1]) {
+            led = { vs: Math.max(vs[0], vs[1]), vf: Math.min(vs[0], vs[1]) };
+            var k = 0;
+            s = s.replace(/(\d+(?:\.\d+)?)\s*(?:V|volts?)\b/gi, function(m, x) { return k++ === vs.indexOf(led.vf) ? " " : Number((led.vs - led.vf).toFixed(9)) + " V"; });
+          }
+        }
+        var T = new Txt(s),
           g = readVIR(T, ["v", "i", "r"]),
           n = ["v", "i", "r"].filter(function(k) { return g[k] != null; }).length;
         if (n > 2) throw new UserErr(tx("electrical.ohm.errMany", { ex: B(tx("electrical.exq.ohm1")) }));
@@ -2603,7 +2615,9 @@
           var miss = ["v", "i", "r"].filter(function(k) { return g[k] == null; }).map(function(k) { return tx("electrical.ohm.miss." + k); });
           throw new UserErr(tx("electrical.ohm.errFew", { list: andList(miss), a: B(tx("electrical.exq.ohm1")), b: B(tx("electrical.exq.ohm2")) }));
         }
-        return { mode: "ohm", v: g.v == null ? null : g.v, i: g.i == null ? null : g.i, r: g.r == null ? null : g.r };
+        var P = { mode: "ohm", v: g.v == null ? null : g.v, i: g.i == null ? null : g.i, r: g.r == null ? null : g.r };
+        if (led && P.v != null) P.led = led;
+        return P;
       },
       fromSp: function(sp) {
         if (!sp.has("v") && !sp.has("i") && !sp.has("r")) return null;
@@ -2619,7 +2633,7 @@
       reads: function(P) {
         var f = ohmFind(P),
           dot = ' <span class="nm">·</span> ';
-        return ["v", "i", "r"].filter(function(k) { return k !== f; }).map(function(k) { return QS[k] + " = " + gE(P[k], QU[k]); }).join(dot) + dot + tx("electrical.findSym", { s: QS[f] });
+        return (P.led ? tx("electrical.ohm.led", { s: gE(P.led.vs, "V"), f: gE(P.led.vf, "V"), v: gE(P.v, "V") }) + dot : "") + ["v", "i", "r"].filter(function(k) { return k !== f; }).map(function(k) { return QS[k] + " = " + gE(P[k], QU[k]); }).join(dot) + dot + tx("electrical.findSym", { s: QS[f] });
       },
       compute: function(P) {
         var f = ohmFind(P);
@@ -3372,6 +3386,13 @@
           if (new RegExp(NUM + "\\s*[GMkmµnp]?V(?![A-Za-z])").test(s)) throw new UserErr(tx("electrical.res.oneSupply"));
         }
         s = s.replace(/\b[Rr]\d+\s*(?:=|:)\s*/g, " "); // "R1 = 100": the label isn't a value
+        // "two 100 Ω resistors", "3 10k resistors": that many of the same resistor
+        s = s.replace(new RegExp("\\b([2-8]|two|three|four|five|six|seven|eight)\\s+(" + NUM.replace("(", "(?:") + "\\s*[GMkmµ]?\\s*Ω?)\\s*(?=resistors\\b)", "gi"), function(m, n, r) {
+          var k = +n || ["two", "three", "four", "five", "six", "seven", "eight"].indexOf(n.toLowerCase()) + 2,
+            out = [];
+          while (out.length < k) out.push(r);
+          return out.join(" and ") + " ";
+        });
         var net = /[|+()∥]/.test(s) ? exprParse(s) : wordsParse(s);
         return { mode: "resistors", net: net, v: v };
       },
@@ -4914,6 +4935,8 @@
         var s = norm(t),
           T = new Txt(s),
           m;
+        // reactance and impedance aren't worked here: said so, not answered as a period
+        if (/\breactance\b|\bimpedance\b|\bx[cl]\b|\breactancia\b|\bimpedancia\b/i.test(s)) throw new UserErr(tx("electrical.ac.errReact"));
         var pfm = T.take(/\b(?:power\s+factor|p\.?f\.?|PF)\s*(?:of|is|=|:)?\s*(0?\.\d+|1(?:\.0+)?|\d{1,3}(?:\.\d+)?\s*%)/i) || T.take(/(0?\.\d+|1(?:\.0+)?)\s*(?:power\s+factor|p\.?f\.?)(?![A-Za-z])/i);
         var pf = pfm ? (/%/.test(pfm[1]) ? parseFloat(pfm[1]) / 100 : Number(pfm[1])) : null;
         if (/\b(?:three|3)[-\s]?(?:phase|ph|φ)\b/i.test(s)) {
@@ -5207,7 +5230,8 @@
       if (/\d\s*[µnp]?F(?![A-Za-z])/.test(s) || /\bcapacit|\bfarads?\b|\btime\s+constant\b|\brc\b|\btau\b|τ|\bcharg(?:e|es|ed|ing)\b|\bdischarg/.test(low)) return "rc";
       if (/\b(?:series|parallel)\b|\|\||∥|\d\s*[kmµ]?\s*ω?\s*\|\s*[\d(]|\)\s*\+|\+\s*\(/.test(low) || /\bresistors\b/.test(low) && (low.match(/\d+(?:\.\d+)?\s*[kmµ]?ω/g) || []).length >= 2) return "resistors";
       if (/\d\s*%/.test(s) && /Ω/.test(s) && !/\d\s*[kmµ]?[VAW](?![A-Za-z])/.test(s)) return "color";
-      if (/\d\s*[kMm]?W(?![A-Za-z])/.test(s) || /\b(?:watts?|wattage|power|hp|horsepower|kilowatts?|kw)\b/.test(low)) return "power";
+      // "W" on its own (norm made "watts" W) asks for the power: "240 V 30 A watts"
+      if (/\d\s*[kMm]?W(?![A-Za-z])/.test(s) || /(?:^|[^\d\s])\s+[kM]?W\b/.test(s) || /\b(?:watts?|wattage|power|hp|horsepower|kilowatts?|kw)\b/.test(low)) return "power";
       if (/Ω/.test(s) || /\d\s*[kmµ]?[VA](?![A-Za-z])/.test(s) || /\b(?:volts?|amps?|voltage|current|resistance)\b/.test(low)) return "ohm";
       return null;
     }
@@ -5263,7 +5287,13 @@
       return out.replace(/[-]/g, function(c) { return keep[c.charCodeAt(0) - 0xE000] || ""; }).replace(/\s+/g, " ").trim();
     }
 
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var t = clean(i18nQ(text));
       if (!t) throw new UserErr(EMPTY[mode]);
       var k = kindOf(t);

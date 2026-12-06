@@ -84,6 +84,8 @@ HelperI18n.add("es", {
   "electrical.round4": "Redondeado a 4 cifras significativas.",
   "electrical.inUnit": "En {u}: {v}",
   "electrical.exactly": "Exactamente {v}",
+  "electrical.ohm.led": "el LED toma primero su voltaje directo: {s} − {f} = {v} queda para el resistor",
+  "electrical.ac.errReact": "La reactancia y la impedancia todavía no se resuelven en esta página. Para un capacitor, X<sub>C</sub> = 1 ÷ (2π × f × C); para una bobina, X<sub>L</sub> = 2π × f × L. Esta pestaña hace pico y RMS, frecuencia y período, y potencia trifásica.",
   "electrical.findSym": "halla {s}",
   "electrical.within1": "Cuenta si está dentro del 1%.",
 

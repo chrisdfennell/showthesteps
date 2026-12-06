@@ -85,6 +85,8 @@ HelperI18n.add("en", {
   "electrical.round4": "Rounded to 4 significant figures.",
   "electrical.inUnit": "In {u}: {v}",
   "electrical.exactly": "Exactly {v}",
+  "electrical.ohm.led": "the LED takes its forward voltage first: {s} − {f} = {v} is left for the resistor",
+  "electrical.ac.errReact": "Reactance and impedance aren’t worked on this page yet. For a capacitor, X<sub>C</sub> = 1 ÷ (2π × f × C); for a coil, X<sub>L</sub> = 2π × f × L. This tab does peak and RMS, frequency and period, and three-phase power.",
   "electrical.findSym": "find {s}",
   "electrical.within1": "Within 1% counts.",
 
