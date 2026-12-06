@@ -680,7 +680,7 @@
         /\breconstitut\w*\b|\bdiluent\b|\bc1\s*v1\b/.test(low) ||
         // a drug in a bag over a time ("cefazolin 1 g in 50 mL over 30 minutes")
         /\d\s*(?:mcg|mg|g|grams?|units?|meq)\s+in\s+[\d.,]+\s*(?:ml|cc|l)\b[^.?]*\bover\s+[\d.]+\s*(?:hours?|hrs?|h|minutes?|mins?)\b/.test(low) ||
-        /^\s*[\d.,]+\s*(?:mcg|micrograms?)\s+(?:to|in|into)\s+\S|^\s*[\d.,]+\s*(?:mg|milligrams?|g|grams?)\s+(?:to|in|into)\s+(?:mcg|micrograms?)\b/.test(low)))
+        /^\s*(?:convert\s+|change\s+)?[\d.,]+\s*(?:mcg|micrograms?)\s+(?:to|in|into)\s+\S|^\s*(?:convert\s+|change\s+)?[\d.,]+\s*(?:mg|milligrams?|g|grams?)\s+(?:to|in|into)\s+(?:mcg|micrograms?)\b|\bhow\s+many\s+(?:mcg|micrograms?)\s+(?:are\s+)?in\b/.test(low)))
       return go("nursing.html", qp(s), "nursing math");
     // pharmacy, the Pill Counter: reading a sig (1 tab PO BID x 10 days), days' supply, quantity to dispense, alligation,
     // concentrations in % w/v, w/w and v/v, dilutions of a stock, scaling a compounding formula, Roman numerals on a
@@ -890,6 +890,8 @@
     if (!asksWord && (/\bcompound(?:ed|ing)?\b/.test(low) && !/\bhow\s+(?:long|many\s+years)\b|\bdoubl|\btripl|\bhalf-?\s*life/.test(low) ||
         /\bloans?\b|\bmortgage\b|\bmonthly\s+payments?\b|\bamortiz|\bapr\b|\bapy\b|\bcredit\s+cards?\b|\bpaychecks?\b|\bsalary\b|\bovertime\b|\btime\s+and\s+a\s+half\b|\bbudget\b(?!\s+of\s+(?:at\s+most\s+)?\$)(?![^.?!]*\bline\b)|\b50\s*\/\s*30\s*\/\s*20\b|\binflation\b|\bpurchasing\s+power\b|\bgross\s+pay\b|\bnet\s+pay\b|\b401\s*\(?k\)?/.test(low) ||
         /\d+\s*(?:hours?|hrs?)\s+(?:at|@)\s+\$?\d/.test(low) ||
+        // pay for the hours worked: "$15 an hour for 40 hours" (the Ratio Table read it as a price per hour, $0.375)
+        !story && /\$\s*\d[\d.,]*\s*(?:an|a|per|\/)\s*(?:hour|hr)\b[^.?]*\b(?:for|times|×|x)\s*\d[\d.]*\s*(?:hours?|hrs?)\b/.test(low) ||
         /\bmonthly\s+deposits?\b|\bdeposits?\s+(?:needed|each|every|per)\b|\bsave\s+(?:each|every|per|a)\s+month\b|\bsave\s+for\s+an?\s+\$|\bborrow\w*\s+\$|\d\s*%\s+down\b|\bbi-?weekly\b|\btake-?\s*home\b|\bpay\s+(?:it\s+)?off\b|\b50\s*[-–]\s*30\s*[-–]\s*20\b/.test(low) ||
         /\b(?:put|invest|deposit|save)\w*\s+\$?\d[\d,.]*\s+(?:a|per|each|every)\s+month\b/.test(low) || /\brent\b.*\bincome\b|\bincome\b.*\brent\b/.test(low) ||
         /\d\s*%\s*off\b.*\b(?:then|and\s+then|plus|another|extra)\b.*\d\s*%\s*off/.test(low) ||
@@ -980,7 +982,7 @@
     if (!asksWord && !sciNote && oneVar && (
         /\b(?:quadratics?|polynomials?|trinomials?|binomials?|foil|discriminant|complet(?:e|ing)\s+the\s+square|synthetic\s+division|quadratic\s+formula)\b/.test(low) ||
         /\b(?:vertex|parabola|zeros|roots\s+of|axis\s+of\s+symmetry|x-intercepts?|solutions?\s+of)\b/.test(low) && squared ||
-        /(?:^|[^a-z^])\d*[a-z]\s*(?:×|\*|times)?\s*\(\s*[^()]*[a-z][^()]*\)\s*$/.test(sq) ||
+        /(?:^|[^a-z^])\d*[a-z]\s*(?:×|\*|times)?\s*\(\s*[^()]*[a-z][^()]*\)\s*(?:=\s*0\s*)?$/.test(sq) || // 3x(x + 2), x(x − 4) = 0
         /\bfactor(?:i[sz]e|ing)?\b/.test(low) || // factor 6x^2+7x-3 (letters: not a number to factor)
         /\([^()]*[a-z][^()]*\)\s*\(\s*[^()]*[a-z]/.test(sq) || /\([^()]*[a-z][^()]*[+−-][^()]*\)\s*\^\s*[2-9]/.test(sq) || // (x+3)(x-5), (2x-1)^2
         /\([^()]*[a-z]\s*\^\s*\d[^()]*\)\s*(?:\/|÷|[+−-])\s*\(/.test(sq) || /\bdivide\b[^=]*[a-z]\s*\^\s*\d[^=]*\bby\b/.test(sq) || // (x^3-8)/(x-2), (3x^2+1) - (x^2-4)
@@ -1138,7 +1140,7 @@
       return go("stats.html", qp(s), "a list of numbers",
         ints && listParts.length <= 8 ? { page: "integers.html", params: "mode=abs&" + qp(listParts.join(",")) } : null);
     }
-    if (/^\s*[a-z](?:\s*[+\-−×*]\s*[a-z])+\s*$/i.test(s)) return go("algebra.html", "mode=simplify&" + qp(s), "an expression to simplify");
+    if (/^\s*(?:(?:simplify|combine\s+like\s+terms)\s*:?\s*)?[a-z](?:\s*[+\-−×*]\s*[a-z])+\s*$/i.test(s)) return go("algebra.html", "mode=simplify&" + qp(s), "an expression to simplify");
     if (!/\d/.test(s)) return go("glossary.html", qp(s.replace(/\?+$/, "")), "what “" + s.replace(/\?+$/, "") + "” means");
     if (/\b(gcf|gcd|hcf|lcm|factors?|prime|primes|factori[sz]ation|factori[sz]e|divisib\w*|multiples?|composite)\b/.test(low))
       return go("factors.html", qp(s));
