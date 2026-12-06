@@ -3515,10 +3515,10 @@
           isL = /\bletters?\b/.test(s),
           symW = "";
         var o = String(orig);
-        var lst = /\b(?:digits|numbers|letters|symbols|characters)\s*:?\s*((?:[A-Za-z0-9]\s*,\s*)+(?:and\s+|or\s+)?[A-Za-z0-9])\b/i.exec(o);
+        var lst = /\b(?:digits|numbers|letters|symbols|characters|from|using)\s*:?\s*((?:[A-Za-z0-9]\s*,\s*)+(?:and\s+|or\s+)?[A-Za-z0-9])\b/i.exec(o);
         if (lst) {
           syms = lst[1].split(/\s*,\s*|\s+and\s+|\s+or\s+/).map(function(x) { return x.trim().toUpperCase(); }).filter(Boolean);
-          var g3 = /\b(?:digits|numbers|letters|symbols|characters) ((?:[a-z0-9] , )+(?:and |or )?[a-z0-9])\b/.exec(s);
+          var g3 = /\b(?:digits|numbers|letters|symbols|characters|from|using) ((?:[a-z0-9] , )+(?:and |or )?[a-z0-9])\b/.exec(s);
           if (g3) {
             var p0 = gpos(g3, 1);
             use(p0, p0 + g3[1].length);
