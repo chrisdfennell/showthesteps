@@ -5976,7 +5976,7 @@
             walk(n.a);
             walk(n.b);
           })(ast);
-          if (roots === 1 && !(tp.t === "add" || tp.t === "sub") && !(function grp(n) { return !!n && typeof n === "object" && (n.t === "grp" && isSumNode(n) || grp(n.a) || grp(n.b)); })(ast)) return "simplify";
+          if (roots === 1 && !(tp.t === "add" || tp.t === "sub") && !(tp.t === "pow" && hasFn(tp.a)) && !(function grp(n) { return !!n && typeof n === "object" && (n.t === "grp" && isSumNode(n) || grp(n.a) || grp(n.b)); })(ast)) return "simplify";
           return "operate";
         }
         if (stripG(ast).t === "div" && hasVar(ast)) return "ratsimp";
