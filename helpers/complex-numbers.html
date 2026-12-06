@@ -3987,6 +3987,9 @@
         f = cF(z),
         cz = P.conj;
       var where = o.axis ? tr("complex-numbers.where.on", { a: o.axis }) : tr("complex-numbers.where.in", { q: QN[o.quad] });
+      if (P.viaRoot) W.add(tr("complex-numbers.plane.root"), eqL("z = " + B(zH(z))), [
+        ["k", tr("complex-numbers.bd.plan"), tr("complex-numbers.plane.root") + " z = " + B(cT(z)) + "."]
+      ]);
       W.add(tr("complex-numbers.plane.point"),
         xs(planeSVG({ pts: [{ x: f.x, y: f.y, lab: cT(z), cls: "k", big: true }], proj: [{ x: f.x, y: f.y, labs: ["a = " + qT(z.re), "b = " + qT(z.im)] }], quad: o.quad, label: tr("complex-numbers.plane.svg", { z: cT(z) }) })) +
         eqL(zH(z) + " → (" + qH(z.re) + ", " + qH(z.im) + ")", "", where),
@@ -4003,10 +4006,10 @@
           ["r", tr("complex-numbers.bd.conjugate"), tr("complex-numbers.plane.sayConj", { e: B("z̄ = " + cT(cz)) })]
         ]);
       var chk = tr("complex-numbers.chkWhich", { a: B("z · z̄ = (" + cT(z) + ")(" + cT(cz) + ") = " + qT(sq(z.re)) + " + " + qT(sq(z.im)) + " = " + qT(o.n2)), b: B("|z|² = (" + modT(o) + ")²") }) + OK;
-      bandCells([{ k: "|z|", v: modH(o) + (o.mod && qDec(o.mod) ? ' <span class="ap">≈ ' + qDec(o.mod) + "</span>" : ""), s: modA(o) },
+      bandCells((P.viaRoot ? [{ k: "z", v: zH(z), s: cA(z) }] : []).concat([{ k: "|z|", v: modH(o) + (o.mod && qDec(o.mod) ? ' <span class="ap">≈ ' + qDec(o.mod) + "</span>" : ""), s: modA(o) },
           { k: "θ", v: thetaH(o).replace(/^≈ /, o.special ? "" : '<span class="ap">≈</span> ') + ' <span class="ap">' + radOH(o) + " rad</span>", s: degS(o.theta, "ans").replace(/^≈ /, "") },
           { k: "z̄", v: zH(cz), s: cA(cz) }
-        ],
+        ]),
         [tr("complex-numbers.plane.factPt", { p: B("(" + qT(z.re) + ", " + qT(z.im) + ")"), w: where }), o.thetaF > 180 ? tr("complex-numbers.plane.factPrinc", { d: B(degS(o.princ, "text").replace(/^≈ /, "≈ ")) }) : tr("complex-numbers.plane.factCcw")]);
       return finish(W, '<div class="ck">' + chk + "</div>", "plane");
     }
@@ -4912,7 +4915,9 @@
       if (n.t === "abs") n = n.a;
       var z = exC(n);
       if (!z) throw new UserErr(tr("complex-numbers.err.typeZ", { w: tr("complex-numbers.err.theNumber") }));
-      return mkPlane(z);
+      var P = mkPlane(z);
+      walk(n, function(x) { var r = x.t === "sqrt" ? ratOf(x.a) : null; if (r && r.n < 0n) P.viaRoot = true; }); // 3 + √−16: write it as a + bi first
+      return P;
     }
 
     function ratOrRad(t) { var z = readZ(t); if (!cIsReal(z)) throw new UserErr(tr("complex-numbers.err.point")); return z.re; }
@@ -4981,7 +4986,8 @@
         s = raw,
         wantPolar = /\b(?:polar|trigonometric|trig|exponential|cis|euler)\b/i.test(s),
         u = /\bradians?\b/i.test(s) ? "rad" : "deg";
-      s = s.replace(/\s*\b(?:in|into|to|as)\s+(?:the\s+)?(?:polar|trigonometric|trig|exponential|cis|euler(?:'|’)?s?)(?:\s+(?:and|or)\s+(?:polar|trigonometric|trig|exponential|cis))?\s*(?:form)?\b.*$/i, "").replace(/\s*\b(?:in|using)\s+radians?\b/i, "").replace(/\s*\bwith\s+θ\s+in\s+(?:degrees|radians)\b/i, "").trim();
+      s = s.replace(/^\s*(?:(?:find|write|give|what\s+is|what's)\s+)?(?:the\s+)?(?:polar|trigonometric|trig|exponential)\s+(?:form|representation)\s+(?:of|for)\s+/i, "") // "polar form of 1 + i"
+        .replace(/\s*\b(?:in|into|to|as)\s+(?:the\s+)?(?:polar|trigonometric|trig|exponential|cis|euler(?:'|’)?s?)(?:\s+(?:and|or)\s+(?:polar|trigonometric|trig|exponential|cis))?\s*(?:form)?\b.*$/i, "").replace(/\s*\b(?:in|using)\s+radians?\b/i, "").replace(/\s*\bwith\s+θ\s+in\s+(?:degrees|radians)\b/i, "").trim();
       if (!s) throw new UserErr(EMPTY.polar);
       var top = stripG(parse(s));
       var p0 = polarOf(top);

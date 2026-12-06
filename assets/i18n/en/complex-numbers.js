@@ -261,6 +261,7 @@ HelperI18n.add("en", {
   "complex-numbers.arg.princ": "Measured clockwise instead, the same direction is {d} — the principal argument is the one between −180° and 180°.",
   // tab 5: the complex plane
   "complex-numbers.plane.point": "<b>a + bi</b> is the point <b>(a, b)</b>: the real part a goes across along the real axis, the imaginary part b goes up the imaginary axis.",
+  "complex-numbers.plane.root": "First write it as <b>a + bi</b>: the square root of a negative number is i times the root of the positive one, √(−a) = i√a.",
   "complex-numbers.plane.svg": "The point {z} on the complex plane",
   "complex-numbers.plane.say": "{z} is the point {p}, {w}.",
   // ---- tab 5: the plane (the conjugate); tab 6: polar form ----

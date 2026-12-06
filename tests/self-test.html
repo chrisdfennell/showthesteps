@@ -1415,7 +1415,10 @@
         ["q=" + encodeURIComponent("convert 2(cos 60° + i sin 60°) to rectangular form"), ["1", "~i√3"]],
         ["q=" + encodeURIComponent("what is the complex conjugate of -4 + 5i"), ["~−4 − 5i"]],
         ["q=" + encodeURIComponent("how far is 3 + 4i from 0"), ["5"]],
-        ["q=" + encodeURIComponent("simplify (2 - i)(-4 - i) please"), ["-9", "~2i"]]
+        ["q=" + encodeURIComponent("simplify (2 - i)(-4 - i) please"), ["-9", "~2i"]],
+        // a root of a negative in a sum showed only |z| = 5, never 3 + 4i itself; "polar form of" wasn't read
+        ["q=" + encodeURIComponent("write 3 + √-16 in standard form"), ["~3 + 4i"]],
+        ["q=" + encodeURIComponent("polar form of 1 + i"), ["~cos 45°"]]
       ],
       "sequences.html": [
         ["mode=pattern&t=3,7,11,15", ["19", "23", "27"]],

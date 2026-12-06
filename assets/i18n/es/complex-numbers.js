@@ -260,6 +260,7 @@ HelperI18n.add("es", {
   "complex-numbers.arg.princ": "Medida en el sentido de las manecillas del reloj, la misma dirección es {d} — el argumento principal es el que está entre −180° y 180°.",
   // tab 5: the complex plane
   "complex-numbers.plane.point": "<b>a + bi</b> es el punto <b>(a, b)</b>: la parte real a va a lo largo del eje real y la parte imaginaria b sube por el eje imaginario.",
+  "complex-numbers.plane.root": "Primero escríbelo como <b>a + bi</b>: la raíz cuadrada de un número negativo es i por la raíz del positivo, √(−a) = i√a.",
   "complex-numbers.plane.svg": "El punto {z} en el plano complejo",
   "complex-numbers.plane.say": "{z} es el punto {p}, {w}.",
   // ---- tab 5: the plane (the conjugate); tab 6: polar form ----
