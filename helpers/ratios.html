@@ -4892,6 +4892,11 @@
 
       function done(q, mode) { return { q: q.replace(/\s+/g, " ").replace(/\s*([:=,])\s*/g, function(x, c) { return c === "," ? ", " : c; }).trim(), mode: mode }; }
 
+      // a rate for an amount: "60 miles per hour for 3 hours", "$15 an hour for 40 hours" (it was read as a rate of its own)
+      var rf = /(?:^|\s)(\$?\d*\.?\d+)\s*([a-z]+)?\s+(?:per|an?|each|every)\s+([a-z]+)\b[^\d$]{0,40}?\b(?:for|in|over|after)\s+(\d*\.?\d+)\s+([a-z]+)\b/.exec(s);
+      if (rf && sameNoun(rf[3], rf[5]) && (s.match(/\d*\.?\d+/g) || []).length === 2)
+        return done(rf[1] + (rf[2] ? " " + rf[2] : "") + " for 1 " + rf[3] + ", how " + (rf[2] ? "many " + rf[2] : "much") + " for " + rf[4] + " " + rf[5], "prop");
+
       // equivalent ratios: "is 4:6 equivalent to 6:9", "are 2:3 and 4:6 equivalent", "is 3:4 the same as 9:16"
       var R2 = "(\\d*\\.?\\d+\\s*(?::|to|/)\\s*\\d*\\.?\\d+(?:\\s*:\\s*\\d*\\.?\\d+)*)";
       if ((m = new RegExp("^\\s*(?:is|are)\\s+(?:the ratios? )?" + R2 + "\\s+(?:equivalent|equal|the same as|the same)\\s*(?:to|as|with)?\\s+" + R2 + "\\s*\\??\\s*$").exec(s)) ||

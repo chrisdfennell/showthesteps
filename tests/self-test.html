@@ -1826,7 +1826,11 @@
         ["q=" + encodeURIComponent("The scale is 1:24. The model car is 20 cm long. How long is the real car?"), ["4.8", "~m"]],
         ["q=" + encodeURIComponent("scale 1:100, how many cm is 3 m in real life on the drawing"), ["3", "~cm"]],
         // "15 more blue than red" was taken as the blue part (8 4/7 red)
-        ["q=" + encodeURIComponent("The ratio of red to blue marbles is 4:7. There are 15 more blue than red. How many red?"), ["20", "35"]]
+        ["q=" + encodeURIComponent("The ratio of red to blue marbles is 4:7. There are 15 more blue than red. How many red?"), ["20", "35"]],
+        // a rate for an amount was read as a rate of its own: 20 miles per hour, $0.375 per hour
+        ["q=" + encodeURIComponent("60 miles per hour for 3 hours"), ["180"]],
+        ["q=" + encodeURIComponent("A car goes 55 miles per hour. How far in 4 hours?"), ["220"]],
+        ["q=" + encodeURIComponent("$15 an hour for 40 hours"), ["600"]]
       ],
       "stats.html": [
         ["mode=center&q=4, 8, 6, 5, 7", ["6"]],
