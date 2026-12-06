@@ -2554,6 +2554,8 @@
         .replace(/\\(?:left|right)\b/g, "").replace(/\\[,;:!]|\\quad\b|\\qquad\b/g, " ").replace(/\\[()\[\]]/g, " ").replace(/\$/g, " ")
         .replace(/\*\*([^*]*[A-Za-z]{2}[^*]*)\*\*/g, "$1");
       s = s.replace(/[‘’]/g, "'").replace(/[   ]/g, " ").replace(/[ \t]+/g, " ");
+      // a decimal comma, 1,5x + 2 = 5 (not 1,000, and not with two signs, where 7,4x − y = 0 may start a second equation)
+      if ((s.match(/<=|>=|[=<>≤≥]/g) || []).length <= 1) s = s.replace(/(\d),(\d{1,2}|\d{4,})(?![\d,])/g, "$1.$2");
       // a list number in front: "1) …", "Q3. …", "Problem 2: …"
       s = s.replace(/^\s*(?:(?:problem|question|exercise|ex|q|#)\s*\d+\s*[:.)]?|\(?\d{1,2}[.)]|\(?[a-h]\))\s+/i, "");
       // the request around the problem

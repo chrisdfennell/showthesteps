@@ -1814,7 +1814,10 @@
         ["q=" + encodeURIComponent("3 4x = 6"), ["~3 4", "~operation missing"], "notice"],
         ["q=" + encodeURIComponent("y*y = 4"), ["~multiplies a letter by a letter"], "notice"],
         ["q=" + encodeURIComponent("2 x = 8"), ["4"]],
-        ["q=2x+3=7", ["2"]] // typed by hand, a "+" in the address is still a plus sign
+        ["q=2x+3=7", ["2"]], // typed by hand, a "+" in the address is still a plus sign
+        // a decimal comma: "I don't know the symbol ,"
+        ["q=" + encodeURIComponent("solve 1,5x + 2 = 5"), ["2"]],
+        ["q=" + encodeURIComponent("x - 2,5 < 3"), ["5.5"]]
       ],
       "ratios.html": [
         ["mode=simplify&q=12:18", ["2", "3"]],
