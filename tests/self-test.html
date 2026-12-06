@@ -1523,7 +1523,10 @@
         ["q=" + encodeURIComponent("1.29*0,0072") + "&lang=es", ["0.009288"]],
         ["q=" + encodeURIComponent("1.29*0,0072"), ["0.009288"]],
         ["q=" + encodeURIComponent("3,5*2"), ["7"]],
-        ["q=" + encodeURIComponent("1,234*2"), ["2468"]]
+        ["q=" + encodeURIComponent("1,234*2"), ["2468"]],
+        // the rough size check rounds each factor to its first digit: it said "about 1 × 0 = 0" for 0.6 × 0.25 and just repeated 47 × 38 = 1786
+        ["q=0.6*0.25", ["0.15", "^about 0.6 × 0.3 = 0.18"]],
+        ["q=" + encodeURIComponent("47 x 38"), ["1786", "^about 50 × 40 = 2,000"]]
       ],
       "division.html": [
         ["q=847%C3%B712&ans=remainder", ["70", "7"]],
@@ -10879,8 +10882,10 @@
               return;
             }
             var text = answerText(docOf(fr), true),
-              toks = tokens(text);
+              toks = tokens(text),
+              all = answerText(docOf(fr)).replace(/\s+/g, " ").toLowerCase();
             var miss = c[1].filter(function(w) {
+              if (typeof w === "string" && w.charAt(0) === "^") return all.indexOf(w.slice(1)) < 0; // words anywhere in the answer area, its facts too
               if (typeof w === "string" && w.charAt(0) === "~") return text.toLowerCase().indexOf(w.slice(1)) < 0; // a word to find
               return !has(toks, typeof w === "string" ? X(w) : w);
             });

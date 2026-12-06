@@ -1891,6 +1891,17 @@
 
     function numStr(n) { return n.f ? n.i + "." + n.f : n.i; }
 
+    function lead1(n) { // n rounded to its first digit, as m × 10^e (m 1–9; 0 for zero): 47 → 5 × 10^1, 0.25 → 3 × 10^-1
+      var s = n.i + n.f,
+        k = s.search(/[1-9]/);
+      if (k < 0) return { m: 0, e: 0 };
+      var m = +s.charAt(k) + (+(s.charAt(k + 1) || 0) >= 5 ? 1 : 0),
+        e = n.i.length - 1 - k;
+      return m === 10 ? { m: 1, e: e + 1 } : { m: m, e: e };
+    }
+
+    function leadStr(m, e) { return e >= 0 ? m + new Array(e + 1).join(m ? "0" : "") : placePoint(String(m), -e); } // m × 10^e written out
+
     function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
     function commas(s) {
@@ -2109,9 +2120,13 @@
       /* --- answer --- */
       var shown = placePoint(P.total, places);
       var facts = [];
-      var ra = Math.round(Number(numStr(a))),
-        rb = Math.round(Number(numStr(b)));
-      facts.push(T("multiplication.rough", { ra: ra, rb: rb, r: ra * rb }));
+      // rough size: each number rounded to its first digit (47 × 38 ≈ 50 × 40, 0.6 × 0.25 ≈ 0.6 × 0.3), so the check is a real estimate
+      var la = lead1(a),
+        lb = lead1(b),
+        ra = commas(leadStr(la.m, la.e)),
+        rb = commas(leadStr(lb.m, lb.e)),
+        rr = commas(leadStr(la.m * lb.m, la.e + lb.e));
+      facts.push(T("multiplication.rough", { ra: ra, rb: rb, r: rr }));
       facts.push(multi ? T("multiplication.addedPartials", { n: P.partials.length }) :
         T("multiplication.oneRung"));
       var ff = fracFact(shown);
@@ -2172,7 +2187,7 @@
               T("multiplication.placePoint", { a: esc(numStr(a)), na: a.f.length, b: esc(numStr(b)), nb: b.f.length, p: places, total: P.total, shown: shown })
             ]
           ],
-          aside: T("multiplication.placeAside", { a: esc(numStr(a)), b: esc(numStr(b)), r: ra * rb, shown: shown })
+          aside: T("multiplication.placeAside", { a: esc(numStr(a)), b: esc(numStr(b)), r: rr, shown: shown })
         });
       }
       writeLog(items);
