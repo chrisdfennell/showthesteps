@@ -446,6 +446,7 @@ HelperI18n.add("en", {
   // ---- the page around the work ----
   "fractions.stepOf": "{n} of {m}",
   "fractions.readAs": "Read as <b>{q}</b>",
+  "fractions.recip": "The reciprocal flips the fraction over, so the top and bottom swap: <b>{f}</b> becomes <b>{r}</b>, and {f} × {r} = 1.",
   "fractions.readTo.fraction": "fraction",
   "fractions.readTo.mixed": "mixed number",
   "fractions.readTo.improper": "improper fraction",

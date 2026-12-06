@@ -4085,6 +4085,7 @@
         sol = solveAny(mode, q, { to: S.to, gcf: S.gcf });
         if ((READ || raw !== raw0) && String(q).replace(/\s+/g, "") !== clean(raw0).replace(/\s+/g, ""))
           sol.band.facts = [T("fractions.readAs", { q: esc(q) }) + (mode === "convert" && S.to !== "all" ? " → " + esc(T("fractions.readTo." + S.to)) : "")].concat(sol.band.facts);
+        if (READ && READ.note) sol.band.facts.unshift(READ.note);
       } catch (e) {
         if (e && e.user) fail(e.user === "zero" ? T("fractions.err.zero") : e.user);
         else throw e;
@@ -4219,7 +4220,12 @@
     }
 
     // a typed problem (the box, a q= link) in the visitor's language → what the readers know; English: unchanged
-    function norm(s) { return window.HelperI18n && s !== null && s !== undefined ? HelperI18n.normalize(String(s)) : s; }
+    function norm(s) {
+      if (!window.HelperI18n || s === null || s === undefined) return s;
+      // a decimal comma, in a language that writes one: "0,75 como fracción" is 0.75 (2, 5 with a space is still a list)
+      if (HelperI18n.lang !== "en") s = String(s).replace(/(^|[^\d\/.,])(\d+),(\d{1,2}|\d{4,})(?![\d\/.,])/g, "$1$2.$3");
+      return HelperI18n.normalize(String(s));
+    }
 
     function inferMode(q) {
       var s = String(q);
@@ -4494,6 +4500,16 @@
       var words = rest.replace(/[^a-z?%=<>]+/g, " ").trim().split(" ").filter(function(w) { return w && w !== "?" && w !== "%" && w !== "=" && w !== "<" && w !== ">"; });
       var unknown = words.filter(function(w) { return !has(FILLS, w); });
       if (!nums.length || unknown.length > 2) return null;
+      // "reciprocal of 3/7": the fraction flipped over, 7/3 (a mixed number or a decimal as a fraction first)
+      if (nums.length === 1 && /\b(reciprocal|inverse|flip|flipped)\b/.test(rest) && !/\badditive\b/.test(rest) && !/%$/.test(nums[0])) {
+        var rm = /^([-+]?)(?:(\d+) )?(\d*)(?:\.(\d+))?(?:\/(\d+))?$/.exec(nums[0]);
+        if (rm && (rm[3] || rm[4])) {
+          var top = rm[5] ? (rm[2] ? String(Number(rm[2]) * Number(rm[5]) + Number(rm[3])) : rm[3]) : String(Number((rm[3] || "0") + (rm[4] || ""))),
+            bot = rm[5] || (rm[4] ? "1" + rm[4].replace(/\d/g, "0") : "1"),
+            sg = rm[1] === "-" ? "-" : "";
+          return { q: sg + bot + "/" + top, mode: "simplify", note: T("fractions.recip", { f: sg + top + "/" + bot, r: sg + bot + "/" + top }) };
+        }
+      }
       var R0 = /\b(simplif\w*|reduc\w*|lowest|simplest)\b/.test(rest);
       var want = [];
       if (/\bdecimals?\b/.test(rest)) want.push("decimal");

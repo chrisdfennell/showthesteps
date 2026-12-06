@@ -448,6 +448,7 @@ HelperI18n.add("es", {
   // ---- the page around the work ----
   "fractions.stepOf": "{n} de {m}",
   "fractions.readAs": "Se lee <b>{q}</b>",
+  "fractions.recip": "El recíproco voltea la fracción, así que el numerador y el denominador cambian de lugar: <b>{f}</b> se vuelve <b>{r}</b>, y {f} × {r} = 1.",
   "fractions.readTo.fraction": "fracción",
   "fractions.readTo.mixed": "número mixto",
   "fractions.readTo.improper": "fracción impropia",
