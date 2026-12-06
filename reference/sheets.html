@@ -4374,7 +4374,7 @@
         s += '<circle class="k" cx="' + p.X(q[0]) + '" cy="' + p.Y(q[1]) + '" r="3.5"/>' + T(p.X(q[0]) + q[3], p.Y(q[1]) + q[4], q[2], "sm hal", q[5]);
       });
       s += T(p.X(6) + 10, p.Y(0) + 4, "x", "v") + T(p.X(0) + 6, p.Y(6) - 4, "y", "v") + T(p.X(0) - 4, p.Y(0) + 12, "0", "tiny hal", "end");
-      var cp = svg(270, 262, "A coordinate plane from −6 to 6 with the four quadrants numbered I to IV counter-clockwise from the top right, and the points A(3, 2) and B(−4, −2).", s);
+      var cp = svg(270, 262, "A coordinate plane from −6 to 6 with the four quadrants numbered I to IV counterclockwise from the top right, and the points A(3, 2) and B(−4, −2).", s);
 
       var mm = function(t) { return m(t).replace(/−/g, MINUS); };
       var right = '<div style="display:flex;flex-direction:column;gap:7px">' +
@@ -4485,7 +4485,7 @@
         "</div>" +
         box("Parent functions", '<div class="pfs">' + par + "</div>", "lt", "the basic shapes every other graph is built from") +
         '<div class="cols" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">' +
-        box("Transformations", tt, "lt", "turns are about the origin; ↺ is counter-clockwise") +
+        box("Transformations", tt, "lt", "turns are about the origin; ↺ is counterclockwise") +
         box("Graphing inequalities", '<div style="display:flex;gap:8px;align-items:center">' + igSvg + '<p class="note"><b>&lt;</b> or <b>&gt;</b>: dashed line. <b>≤</b> or <b>≥</b>: solid line. <var>y</var> &gt;: shade above; <var>y</var> &lt;: shade below. Check with (0, 0): 0 &lt; 0 + 1 is true, so its side is shaded.</p></div>' +
           '<div style="display:flex;gap:6px;align-items:center;margin-top:4px">' + nlSvg + '<p class="note"><var>x</var> &gt; 2: open circle.<br><var>x</var> ≤ ' + MINUS + "1: filled dot.</p></div>", "lt") +
         "</div>";
