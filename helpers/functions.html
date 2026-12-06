@@ -4890,6 +4890,10 @@
 
     function typedWords(s) {
       var k, prev, ones = "one|two|three|four|five|six|seven|eight|nine";
+      // the words this page reads, typed in Spanish: "dominio de f(x) = 1/(x − 3)", "halla la inversa de …"
+      s = String(s).replace(/\b(?:halla|hallar|encuentra|encontrar|calcula|calcular|determina|determinar)\b/gi, "find").replace(/\b(?:el|la|los|las)\b(?=\s+(?:dominio|rango|recorrido|inversa|funci[oó]n)\b)/gi, "the")
+        .replace(/\bdominio\b/gi, "domain").replace(/\b(?:rango|recorrido)\b/gi, "range").replace(/\b(?:funci[oó]n\s+)?inversa\b/gi, "inverse").replace(/\by\b(?=\s+(?:the\s+)?(?:domain|range)\b)/gi, "and")
+        .replace(/\b(?:de\s+la\s+funci[oó]n|de|del)\b(?=\s+[fgh]\s*\(|\s+y\s*=)/gi, "of");
       for (k = 0, prev = null; k < 6 && prev !== s; k++) {
         prev = s;
         s = s.replace(/\b(?:step[\s-]*by[\s-]*step|(?:and\s+)?show(?:\s+me)?(?:\s+(?:the|your|all|all\s+the))?\s+(?:steps|work|working)|with\s+(?:the\s+|all\s+(?:the\s+)?)?(?:steps|work|working)|please|pls|plz|thanks?(?:\s+you)?|thx|for\s+me)\b/gi, " ")
