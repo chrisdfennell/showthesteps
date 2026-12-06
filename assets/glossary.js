@@ -634,7 +634,7 @@
       "geo", ["supplementary"]);
     E("transversal", "Transversal", ["transversals"], M,
       "A line that crosses two or more other lines, often two parallel lines.",
-      "A road crossing two straight, parallel railway tracks is a transversal.",
+      "A road crossing two straight, parallel railroad tracks is a transversal.",
       "geo", ["parallel", "corresponding-angles"]);
     E("corresponding-angles", "Corresponding angles", ["corresponding angle"], M,
       "Angles in the same position at each crossing when a transversal cuts two lines. If the lines are parallel, they are equal.",
