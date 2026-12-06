@@ -2062,6 +2062,11 @@
         ["q=" + encodeURIComponent("Lisa's scores are 85, 90, 78 and 92. What score does she need on the next test to average 88?"), ["95"]],
         ["q=" + encodeURIComponent("Ann worked from 8:30 a.m. to 4:45 p.m. with a 45-minute lunch break. How long did she work?"), ["!couldn’t tell what kind of story"]],
         ["q=" + encodeURIComponent("The average of 4 numbers is 15. What is their sum?"), ["!couldn’t tell what kind of story"]],
+        // "3/5 full … how many more to fill it" is the empty part (it gave 300); "how much is left over" after "how many
+        // 30-cm pieces" divides (it gave 100 − 30 = 70); "how much flour" for a proportion told in cups of flour
+        ["q=" + encodeURIComponent("A water tank holds 500 liters. It is 3/5 full. How many more liters are needed to fill it?"), ["200"]],
+        ["q=" + encodeURIComponent("A board is 100 cm long. How many 30-cm pieces can be cut from it? How much is left over?"), ["3", "10"]],
+        ["q=" + encodeURIComponent("A recipe uses 2 cups of flour for 12 cookies. How much flour is needed for 30 cookies?"), ["5"]],
         // several of each of two things at a price each (money, kind=each2): a visitor sent the first one (issue #9)
         ["q=" + encodeURIComponent("Marcus bought 2.5 pounds of apples for $1.80 per pound and 1.25 pounds of bananas for $0.60 per pound. How much money did Marcus spend in total?"), ["5.25"]],
         ["q=" + encodeURIComponent("Lena buys 3 notebooks at $2.50 each and 2 pens at $1.25 each. She pays with a $20 bill. How much change does she get?"), ["10"]],

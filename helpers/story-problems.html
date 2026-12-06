@@ -12815,6 +12815,8 @@
         // "3/8 of them are boys. How many girls?": the question asks about the other part
         var pw = /^\s*of (?:them|those|these|the [a-z]+)\s+(?:are|were|is|was)\s+([a-z]+)\b/.exec(f.after),
           qw = A.qn && A.qn.split(" ").pop();
+        // "It is 3/5 full. How many more liters are needed to fill it?": the empty part
+        if (/\bfull\b/.test(f.after.slice(0, 12)) && /\bto fill\b|\bfill (?:it|the|up)\b|\bhow (?:many|much) more\b/.test(A.Q)) rest = true;
         if (pw && qw && !/^(?:more|fewer|less|of|times)$/.test(qw) && singular(qw) !== singular(pw[1]) && !(o.unit && singular(o.unit.split(" ")[0]) === singular(qw)) && /^[a-z]+s$/.test(pw[1]) && STOPW.indexOf(pw[1]) < 0) rest = true;
         var P = base("fraction", A, { kind: wholeK ? "whole" : rest ? "rest" : "part", fn: f.fn, fd: f.fd });
         if (wholeK) P.c = o.v;
@@ -13130,7 +13132,8 @@
         var sizeT = null;
         cues.forEach(function(cf) { if (!sizeT) sizeT = ns.filter(cf)[0] || null; });
         if (!sizeT) {
-          if (!/\b(need|needs|needed|full|whole|complete|make|fill|pack|cut|form|buy|get)\b/.test(A.Q)) return null; // "353 boxes are shipped out — how many remain?" isn't about groups
+          // ("How many 30-cm pieces can be cut from it? How much is left over?": the groups are in the question before)
+          if (!/\b(need|needs|needed|full|whole|complete|make|fill|pack|cut|form|buy|get)\b/.test(A.Q) && !(/\bleft ?over\b/.test(A.Q) && A.qi > 0 && /\bhow many\b[^?]*\b(?:make|fill|pack|cut|form)\b/.test(A.L.slice(A.sents[A.qi - 1].i, A.sents[A.qi - 1].end)))) return null; // "353 boxes are shipped out — how many remain?" isn't about groups
           sizeT = sorted(ns)[0];
         }
         var tot = ns.filter(function(t) { return t !== sizeT; })[0];
@@ -13142,12 +13145,14 @@
         var gq = null;
         if (kind === "left" && !share) {
           var pq = A.qi > 0 ? A.L.slice(A.sents[A.qi - 1].i, A.sents[A.qi - 1].end) : "";
-          gq = BOTHQ.exec(A.Q) || (/\?\s*$/.test(pq) ? /^\s*how many\s+(?:full\s+|whole\s+|complete\s+)?([a-z]+)\b/.exec(pq) : null);
+          gq = BOTHQ.exec(A.Q) || (/\?\s*$/.test(pq) ? /^\s*how many\s+(?:full\s+|whole\s+|complete\s+)?(?:\d+(?:\.\d+)?[\s-]*[a-z]+[\s-]+)?([a-z]+)\b/.exec(pq) : null);
           var itw = singular(((tot.unit || "").split(" ")[0]) || "");
           if (gq && (STOPW.indexOf(gq[1]) >= 0 || /^(do|does|did|are|is|were|was|will|can|could|would)$/.test(gq[1]) || singular(gq[1]) === itw)) gq = null;
           if (gq) kind = "both";
         }
         var g = A.qn && !/^(more|fewer|of)$/.test(A.qn) && kind !== "left" ? A.qn : sizeT.unit && CONT.test(sizeT.head) ? sizeT.unit : (/\b(?:each|every|one|a)\s+([a-z]+)\s+(?:holds?|seats?|fits?|carries|can|takes?|needs?|has|costs?|is|uses?|makes?)/.exec(A.L) || [])[1];
+        var sized = /\bhow many\s+\d+(?:\.\d+)?[\s-]*[a-z]+[\s-]+([a-z]+)\b/.exec(A.Q); // "how many 6-inch pieces": pieces
+        if (sized && STOPW.indexOf(sized[1]) < 0) g = sized[1];
         if (g && !/s$/.test(g) && !/people|children|fish|sheep/.test(g)) g = plural(g);
         var P = base("remainder", A, { kind: kind, a: tot.v, b: sizeT.v });
         P.rw = { it: tot.k === "$" ? "dollars" : tot.unit || itemOf(A), g: g || (share ? "friends" : "groups"), money: tot.k === "$", share: share };
@@ -14031,9 +14036,11 @@
       if (i < 0 || !uq || u(s[0]) === u(s[1])) return null;
       var other = s[1 - i],
         ow = (other.unit || "").split(" ")[0];
-      if (!ow || !new RegExp("\\bhow (?:many|much|far|long)\\b[^?]*\\b" + singular(ow) + "s?\\b").test(A.Q) && !(/^(miles?|km|kilometers?|meters?|feet)$/.test(ow) && /\bhow far\b/.test(A.Q))) return null;
+      // "2 cups of flour … how much flour": any word of the amount's own name
+      var owW = ((other.unit || "") + " " + (/^\s*((?:[a-z]+\s+){0,3})/.exec(other.after) || ["", ""])[1]).split(/\s+/).filter(function(w) { return w && w !== "of" && STOPW.indexOf(w) < 0; }).map(function(w) { return singular(w) + "s?"; }).join("|");
+      if (!ow || !new RegExp("\\bhow (?:many|much|far|long)\\b[^?]*\\b(?:" + owW + ")\\b").test(A.Q) && !(/^(miles?|km|kilometers?|meters?|feet)$/.test(ow) && /\bhow far\b/.test(A.Q))) return null;
       var full = function(t) { var w = (t.unit || "").split(" "); return w.length > 1 && /^(of|square)$/.test(w[0]) ? w.slice(0, 2).join(" ") : w[0]; };
-      return { a: s[i].v, b: other.v, c: q[0].v, u1: full(s[i]) || "units", u2: /^square$/.test(ow) ? (other.unit || "").split(" ").slice(0, 2).join(" ") : ow };
+      return { a: s[i].v, b: other.v, c: q[0].v, u1: full(s[i]) || "units", u2: /^square$/.test(ow) ? (other.unit || "").split(" ").slice(0, 2).join(" ") : eqR(other.v, ONE) ? plural(ow) : ow }; // ("1 gallon … how many gallons": 8 gallons)
     }
     // a rectangle's length told with its width, and the distance around: "10 m longer than it is wide, and the fence around it …"
     function PERIMQ(L) {
