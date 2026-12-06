@@ -38,7 +38,7 @@ HelperI18n.add("en", {
   "college-statistics.err.pRange": "{what} is between 0 and 1 — <b>{v}</b> isn’t. (For a percent, write it as a decimal: 30% is <b>0.3</b>.)",
   "college-statistics.err.whichProb": "Which probability? Write it like <b>P({v} &lt; 85)</b>, <b>P({v} &gt; 85)</b> or <b>P(60 &lt; {v} &lt; 80)</b>.",
   "college-statistics.err.contEq": "For a continuous variable like a normal one, P({v} = {a}) is <b>0</b> — one exact value has no area under the curve. Ask for P({v} &lt; …), P({v} &gt; …) or a range.",
-  "college-statistics.err.order": "In P(a &lt; {v} &lt; b) the smaller number goes first — <b>{a}</b> and <b>{b}</b> are the other way round.",
+  "college-statistics.err.order": "In P(a &lt; {v} &lt; b) the smaller number goes first — <b>{a}</b> and <b>{b}</b> are the other way around.",
   "college-statistics.err.cmpEach": "To compare two values, give each its own mean and SD, like <b>compare 85 mean 70 sd 10 with 32 mean 25 sd 4</b>.",
   "college-statistics.err.cmpTwo": "Which two values? Write them in, like <b>compare 85 mean 70 sd 10 with 32 mean 25 sd 4</b>.",
   "college-statistics.err.zMean": "What is the mean? Add it, like <b>z for x = 85, mean 70, sd 10</b>.",

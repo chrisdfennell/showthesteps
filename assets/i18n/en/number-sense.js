@@ -763,7 +763,7 @@ HelperI18n.add("en", {
   "number-sense.ck.sign": "Write a sign: <b>&lt;</b>, <b>&gt;</b> or <b>=</b> (or the words “less than”, “greater than”, “equal”).",
   "number-sense.ck.useTwo": "Use the two numbers from the problem: {a} and {b}.",
   "number-sense.ck.justSign": "Write just the sign, or the whole sentence like <b>{a} &lt; {b}</b>.",
-  "number-sense.ck.otherWay": "(Read the other way round, that’s {x}.)",
+  "number-sense.ck.otherWay": "(Read the other way around, that’s {x}.)",
   "number-sense.ck.careful": "Careful! The digits after the point aren’t a whole number. Add zeros so both have the same number of places: <b>{s} = {f}</b>. Now compare.",
   "number-sense.ck.zerosEnd": "Look again: the zeros at the end don’t change the value. Line up the places and compare each one.",
   "number-sense.ck.checkSign": "Check the sign: the open side of &lt; or &gt; faces the <b>bigger</b> number.",

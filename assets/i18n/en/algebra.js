@@ -573,7 +573,7 @@ HelperI18n.add("en", {
   "algebra.es.oneSide": "It looks like a step was done to one side only. Whatever you do to one side — add, subtract, multiply, divide — do to the other side too.",
   "algebra.es.keepSign": "When a term moves to the other side of the <b>=</b>, its sign changes. Better still, subtract it from (or add it to) both sides.",
   "algebra.es.almost": "Almost — {v} is still being multiplied by <b>{a}</b>. Divide both sides by <b>{a}</b> to finish.",
-  "algebra.es.lastDiv": "Check the last division: <b>{a}{v} = {b}</b> means {v} = {b} ÷ {ap}, not the other way round.",
+  "algebra.es.lastDiv": "Check the last division: <b>{a}{v} = {b}</b> means {v} = {b} ÷ {ap}, not the other way around.",
   "algebra.es.sign": "The size is right but the sign isn’t — check your signs, especially when you move or divide by a negative.",
   "algebra.ns.par": "There are still parentheses — multiply them out.",
   "algebra.ns.inside": "There’s still some multiplying or dividing to do inside a term.",

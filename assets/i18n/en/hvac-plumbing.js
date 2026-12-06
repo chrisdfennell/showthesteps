@@ -177,7 +177,7 @@ HelperI18n.add("en", {
   "hvac-plumbing.air.neededCap": "<b>Air needed in an hour:</b> air changes × the room’s volume.",
   "hvac-plumbing.air.eachHour": "{v} each hour.",
   "hvac-plumbing.air.perMinCap": "<b>Per minute</b> (CFM): divide by 60.",
-  "hvac-plumbing.air.otherWay": "<b>Check</b> the other way round.",
+  "hvac-plumbing.air.otherWay": "<b>Check</b> the other way around.",
   "hvac-plumbing.air.backCfm": "It gives back the CFM we started with.",
   "hvac-plumbing.air.backAch": "It gives back the air changes we started with.",
   "hvac-plumbing.air.roomful": "A room-full of air every {m} minutes.",

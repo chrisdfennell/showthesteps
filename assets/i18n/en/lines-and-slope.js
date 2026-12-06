@@ -182,7 +182,7 @@ HelperI18n.add("en", {
   "lines-and-slope.s2.whyRR": "<strong>Why rise over run?</strong> Slope measures steepness: how far the line goes up for every 1 step to the right. Dividing the rise by the run gives exactly that.",
   "lines-and-slope.s2.cap": "From the first point, the <span class=\"kw c-e\">rise</span> goes up or down and the <span class=\"kw c-m\">run</span> goes across to the second point — a staircase step along the line.",
   "lines-and-slope.s2.aria": "Grid with the points {p1} and {p2}, the rise and run between them, and the line through them",
-  "lines-and-slope.s2.check": "<b>Check</b> the other way round — from {p2} back to {p1}: rise <b>{ry}</b>, run <b>{rx}</b>, so {so} Both the rise and the run flip their signs, and a negative over a negative is positive — so it never matters which point you call first. Just subtract in the same order on the top and the bottom.",
+  "lines-and-slope.s2.check": "<b>Check</b> the other way around — from {p2} back to {p1}: rise <b>{ry}</b>, run <b>{rx}</b>, so {so} Both the rise and the run flip their signs, and a negative over a negative is positive — so it never matters which point you call first. Just subtract in the same order on the top and the bottom.",
   "lines-and-slope.s2.checkUndef": "the run is 0 again — still undefined{ok}.",
   "lines-and-slope.s2.checkSame": "<b>m = {f} = {m}</b>{ok} the same slope.",
   "lines-and-slope.s2.lineItself": "The line itself: <b>{e}</b>",

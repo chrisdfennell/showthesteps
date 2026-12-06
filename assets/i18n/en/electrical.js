@@ -121,7 +121,7 @@ HelperI18n.add("en", {
   "electrical.ohm.exactFrac": "The exact answer is the fraction {q}; as a decimal it goes on, so it is rounded.",
   "electrical.pfxSmall": "<b>A prefix reads better.</b> A small number of {u} is easier to say in {pu}.",
   "electrical.pfxBig": "<b>A prefix reads better.</b> A big number of {u} is easier to say in {pu}.",
-  "electrical.ohm.checkCap": "<b>Check</b> by going the other way round the triangle.",
+  "electrical.ohm.checkCap": "<b>Check</b> by going the other way around the triangle.",
   "electrical.ohm.back.v": "Going back gives {v}, the voltage we started with{r}.",
   "electrical.ohm.back.i": "Going back gives {v}, the current we started with{r}.",
   "electrical.ohm.circuit": "<b>The circuit.</b> The battery pushes the current <b>I</b> round the loop and through the resistor <b>R</b>; the voltage <b>V</b> is across it.",

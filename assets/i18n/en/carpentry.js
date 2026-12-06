@@ -960,7 +960,7 @@ HelperI18n.add("en", {
   "carpentry.ang.have": "<b>What we have.</b> A frame with {n} equal sides. Each corner is made of two pieces cut at the same angle, so the joint splits the corner exactly in half.",
   "carpentry.ang.haveName": "<b>What we have.</b> A frame with {n} equal sides (a {s}). Each corner is made of two pieces cut at the same angle, so the joint splits the corner exactly in half.",
   "carpentry.ang.read": "A frame with {n} equal sides.",
-  "carpentry.ang.turn": "<b>The turn at each corner.</b> Going once around a closed frame turns you all the way round, 360°, shared by {n} corners.",
+  "carpentry.ang.turn": "<b>The turn at each corner.</b> Going once around a closed frame turns you all the way around, 360°, shared by {n} corners.",
   "carpentry.ang.turnSay": "Each corner turns {v}.",
   "carpentry.ang.miter": "<b>The miter.</b> The two pieces share that turn equally, so each cut is half of it. On a miter saw (0° = a square cut) set:",
   "carpentry.ang.eachCut": "Each cut: {v} on the saw.",

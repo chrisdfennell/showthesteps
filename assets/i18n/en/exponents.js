@@ -345,7 +345,7 @@ HelperI18n.add("en", {
   "exponents.sc.mdLine": "{a}, and {b}: {c}.",
   "exponents.sc.addNotMul": "Add the powers — don’t multiply them. {e} has {a} + {b} tens multiplied.",
   "exponents.sc.subNotDiv": "Subtract the powers — don’t divide them.",
-  "exponents.sc.otherWay": "the other way round: {e}",
+  "exponents.sc.otherWay": "the other way around: {e}",
   "exponents.sc.mulBack": "multiply back: {e}",
   "exponents.sc.rounded": "this one doesn’t come out exactly — {m} is rounded",
   "exponents.sc.leadMatch": "Match the powers first.",

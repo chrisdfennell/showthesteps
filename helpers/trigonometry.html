@@ -2834,7 +2834,7 @@
 
     function dot(x, y, r, cls) { return '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r + '" class="' + cls + '"/>'; }
 
-    function arcPts(cx, cy, r, a0, a1, grow) { // a0 → a1 in radians, counter-clockwise from →; y goes down on screen
+    function arcPts(cx, cy, r, a0, a1, grow) { // a0 → a1 in radians, counterclockwise from →; y goes down on screen
       var n = Math.max(8, Math.ceil(Math.abs(a1 - a0) / 0.06)),
         out = [];
       for (var i = 0; i <= n; i++) {

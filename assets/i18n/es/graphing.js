@@ -1876,7 +1876,7 @@ HelperI18n.add("es", {
     [" over the x-axis", " sobre el eje x"],
     [" over the y-axis", " sobre el eje y"],
     [" over ", " sobre "],
-    [" counter-clockwise", " en sentido contrario a las manecillas del reloj"],
+    [" counterclockwise", " en sentido contrario a las manecillas del reloj"],
     [" clockwise", " en el sentido de las manecillas del reloj"],
     [" about the origin", " alrededor del origen"],
     [" about ", " alrededor de "],

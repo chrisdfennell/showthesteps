@@ -5926,7 +5926,7 @@
         }
       return false;
     }
-    // where a point on the box edge sits, going counter-clockwise from the bottom-left corner: 0 … 4
+    // where a point on the box edge sits, going counterclockwise from the bottom-left corner: 0 … 4
     function boxPos(Q, bx) {
       if (eqR(Q.y, bx.y0)) return 0 + toNum(dvd(sub(Q.x, bx.x0), sub(bx.x1, bx.x0)));
       if (eqR(Q.x, bx.x1)) return 1 + toNum(dvd(sub(Q.y, bx.y0), sub(bx.y1, bx.y0)));
@@ -9741,7 +9741,7 @@
     function moveEn(mv) {
       if (mv.t === "translate") return "translate by (" + numT(mv.a) + ", " + numT(mv.b) + ")";
       if (mv.t === "reflect") return "reflect over " + (mv.ax === "x=k" ? "x = " + numT(mv.k) : mv.ax === "y=k" ? "y = " + numT(mv.k) : mv.ax === "y=x" ? "the line y = x" : mv.ax === "y=-x" ? "the line y = −x" : "the " + mv.ax);
-      if (mv.t === "rotate") return "rotate " + mv.deg + "°" + (mv.deg === 180 ? "" : mv.dir === "cw" ? " clockwise" : " counter-clockwise") + " about " + (mv.c ? ptT(mv.c) : "the origin");
+      if (mv.t === "rotate") return "rotate " + mv.deg + "°" + (mv.deg === 180 ? "" : mv.dir === "cw" ? " clockwise" : " counterclockwise") + " about " + (mv.c ? ptT(mv.c) : "the origin");
       return "dilate by a scale factor of " + numT(mv.k) + " from " + (mv.c ? ptT(mv.c) : "the origin");
     }
     // the move in the words of the language in use (for the work and the problem's text)

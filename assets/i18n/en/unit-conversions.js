@@ -324,7 +324,7 @@ HelperI18n.add("en", {
   "unit-conversions.rt.readSay": "{a} for {b}. We want the amount for 1 {u}.",
   "unit-conversions.rt.divCap": "<b>Divide both</b> by {n} to get down to 1 {u} — the same ÷ on both keeps the rate the same.",
   "unit-conversions.rt.divSay": "{x}: {r} for every 1 {u}.",
-  "unit-conversions.rt.wrongWay": "Dividing the wrong way round ({a} ÷ {b}) gives {us} per {t} — a different rate. Put what you want “per one of” underneath.",
+  "unit-conversions.rt.wrongWay": "Dividing the wrong way around ({a} ÷ {b}) gives {us} per {t} — a different rate. Put what you want “per one of” underneath.",
   "unit-conversions.rt.asRate": "<b>Write it as a rate</b>: “per” means “for each 1”.",
   "unit-conversions.rt.isSay": "The unit rate is {x} — {w}.",
   "unit-conversions.rt.changeCap": "<b>Change the units</b> of the rate with unit fractions: {list}.",
@@ -409,7 +409,7 @@ HelperI18n.add("en", {
   "unit-conversions.d.moves": "That moves the point {m} {m|place|places}. From {a} to {b} is {s} {s|step|steps} on the staircase, so it moves {s} {s|place|places}.",
   "unit-conversions.d.divided": "You divided, but {a} are smaller than {b}, so there should be <b>more</b> of them — multiply.",
   "unit-conversions.d.multiplied": "You multiplied, but {a} are bigger than {b}, so there should be <b>fewer</b> of them — divide.",
-  "unit-conversions.d.upsideDown": "That’s upside down — you multiplied where you should divide (or the other way round). Line up the unit fractions so the old units cancel.",
+  "unit-conversions.d.upsideDown": "That’s upside down — you multiplied where you should divide (or the other way around). Line up the unit fractions so the old units cancel.",
   "unit-conversions.d.square": "Square the factor: 1 {a} is {k} × {k} = {x} {b}, not {k}.",
   "unit-conversions.d.cube": "Cube the factor: 1 {a} is {k} × {k} × {k} = {x} {b}, not {k}.",
   "unit-conversions.d.timeTens": "Time doesn’t go by tens: {x}.",
@@ -446,7 +446,7 @@ HelperI18n.add("en", {
   "unit-conversions.d.r.upside": "That’s upside down — it’s {a} per {b}. Divide the {c} by the {a}.",
   "unit-conversions.d.r.mult": "Multiplying gives a bigger total, not the amount for 1. Divide to share it out.",
   "unit-conversions.d.r.nowChange": "That’s the rate in {a} — now change it to {b}.",
-  "unit-conversions.d.r.wrongWay": "The unit change went the wrong way round — line up the unit fractions so the old units cancel.",
+  "unit-conversions.d.r.wrongWay": "The unit change went the wrong way around — line up the unit fractions so the old units cancel.",
 
   // ---- answer boxes ----
   "unit-conversions.fl.in": "In {u}",

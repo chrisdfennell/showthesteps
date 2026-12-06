@@ -1367,7 +1367,7 @@ HelperI18n.add("en", {
   "calculus.readVal.thatIsnANumber": "That isn’t a number I can use.",
   "calculus.DMSG.itLooksLikeYou": "It looks like you multiplied the two derivatives together. The product rule is (uv)′ = u′v + uv′, not u′·v′.",
   "calculus.DMSG.itLooksLikeThe": "It looks like the chain rule’s inside part is missing: after differentiating the outside, multiply by the derivative of the inside.",
-  "calculus.DMSG.theTopOfThe": "The top of the quotient rule is the wrong way round: it’s u′v − uv′ (bottom times the derivative of the top comes first). Yours is the negative of the answer.",
+  "calculus.DMSG.theTopOfThe": "The top of the quotient rule is the wrong way around: it’s u′v − uv′ (bottom times the derivative of the top comes first). Yours is the negative of the answer.",
   "calculus.DMSG.checkTheBottomOf": "Check the bottom of the quotient rule: it’s v², the denominator squared.",
   "calculus.DMSG.theQuotientRuleHas": "The quotient rule has a minus in the middle: (u′v − uv′)/v².",
   "calculus.DMSG.isnAPowerOf": "eˣ isn’t a power of x, so the power rule doesn’t apply: the derivative of eˣ is eˣ itself.",

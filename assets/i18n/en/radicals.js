@@ -652,7 +652,7 @@ HelperI18n.add("en", {
   "radicals.ck.dec": "That’s the right value as a decimal — give it exactly, in simplest root form.",
   "radicals.ck.decExp": "That’s the right value as a decimal — give it exactly, with fraction powers.",
   "radicals.ck.toNumber": "Work it out to a number.",
-  "radicals.ck.sign": "The sign is the wrong way round.",
+  "radicals.ck.sign": "The sign is the wrong way around.",
   "radicals.mist.perf": "{p} comes out of the root as its {o} root, {r} — not as {q}.",
   "radicals.mist.cube": "For a cube root you need a <b>perfect cube</b> (three of a kind), not a perfect square: {a}, and {b}.",
   "radicals.mist.letters": "Don’t lose the leftover letters: a power that doesn’t divide evenly by {n} leaves some inside the root (like {f}).",

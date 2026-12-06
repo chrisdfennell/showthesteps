@@ -5177,7 +5177,7 @@
             rough = { mi: ["1.6"], lb: ["0.45", "2.2"], gal: ["3.8", "4"], qt: ["1", "0.9"], floz: ["30"], oz: ["28", "30"], "in": ["2.5"], ft: ["0.3", "3"], yd: ["1"] } [b[1]] || [];
           rough.forEach(function(rs) {
             var r = parseDecStr(rs),
-              est = cmpR(r, ONE) > 0 && cmpR(s.st.e.k, ONE) < 0 ? dvd(ONE, r) : r; // "2.2 lb per kg" is the other way round
+              est = cmpR(r, ONE) > 0 && cmpR(s.st.e.k, ONE) < 0 ? dvd(ONE, r) : r; // "2.2 lb per kg" is the other way around
             var x = s.st.dir === 1 ? mul(src.v, est) : dvd(src.v, est);
             if (!relNear(x, v, R(3, 1000))) push(x, tx("unit-conversions.d.rough", { r: rs, x: esc(factT(s.st.e)), p: DPNAME[P.dp === null ? 2 : P.dp], b: b[3] }));
           });

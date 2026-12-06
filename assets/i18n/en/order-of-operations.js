@@ -102,7 +102,7 @@ HelperI18n.add("en", {
   "order-of-operations.mf.flipTimes": "In step {k}, a fraction was flipped, but flipping is only for dividing. To multiply, go straight across: {a} × {b} = {r}.",
   "order-of-operations.mf.noFlip": "In step {k}, the fractions were multiplied straight across without flipping. To divide by {b}, multiply by its flip, {f}: the answer is {r}.",
   "order-of-operations.mf.flipFirst": "In step {k}, the first number was flipped instead of the second. Keep {a}, flip {b} to {f}, then multiply: {r}.",
-  "order-of-operations.mf.swapDiv": "In step {k}, the division was done the other way round: {b} ÷ {a} instead of {a} ÷ {b} = {r}. The number before the ÷ is the one being divided.",
+  "order-of-operations.mf.swapDiv": "In step {k}, the division was done the other way around: {b} ÷ {a} instead of {a} ÷ {b} = {r}. The number before the ÷ is the one being divided.",
   "order-of-operations.mf.powTimes": "In step {k}, {a}<sup>{b}</sup> was worked as {a} × {b}. The exponent says how many times to multiply {a} by itself: {r}.",
   "order-of-operations.mf.wrongOp": "In step {k}, it looks like {a} {o2} {b} was done instead of {a} {o1} {b} = {r}.",
   "order-of-operations.mf.arith": "In step {k}, {a} {o} {b} is {r}, not {w}: check the carrying or borrowing, or the times table.",

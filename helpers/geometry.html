@@ -2948,7 +2948,7 @@
     };
 
     function arcPt(C, r, a) { return [C[0] + r * Math.cos(a * Math.PI / 180), C[1] - r * Math.sin(a * Math.PI / 180)]; }
-    // an angle arc at model point c, radius r px, from a1 to a2 degrees (counter-clockwise, 0° points right)
+    // an angle arc at model point c, radius r px, from a1 to a2 degrees (counterclockwise, 0° points right)
     Fig.prototype.arc = function(c, r, a1, a2, cls, sector, attr) {
       var C = this.p(c),
         p1 = arcPt(C, r, a1),
@@ -3375,7 +3375,7 @@
       return F.svg(cube ? tx("geometry.svg.netCube") : tx("geometry.svg.netBox"));
     }
 
-    function ellipseD(C, rx, ry, a1, a2) { // arc of an ellipse from parameter a1 to a2 (degrees, counter-clockwise on screen)
+    function ellipseD(C, rx, ry, a1, a2) { // arc of an ellipse from parameter a1 to a2 (degrees, counterclockwise on screen)
       var p1 = [C[0] + rx * Math.cos(a1 * Math.PI / 180), C[1] - ry * Math.sin(a1 * Math.PI / 180)];
       var p2 = [C[0] + rx * Math.cos(a2 * Math.PI / 180), C[1] - ry * Math.sin(a2 * Math.PI / 180)];
       return "M" + f1(p1[0]) + "," + f1(p1[1]) + " A" + f1(rx) + "," + f1(ry) + " 0 " + ((a2 - a1) > 180 ? 1 : 0) + " 0 " + f1(p2[0]) + "," + f1(p2[1]);
