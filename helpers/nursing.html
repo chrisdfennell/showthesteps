@@ -4790,7 +4790,13 @@
       bsa: tx("nursing.ui.empty.bsa")
     };
 
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var t = clean(text);
       if (!t) throw new UserErr(EMPTY[mode]);
       // a problem typed in the language in use: read that way first, else as it was typed

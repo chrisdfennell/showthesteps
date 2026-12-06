@@ -757,7 +757,10 @@
         ["mode=convert&v=150&from=lb&to=kg", ["68.2"]],
         ["mode=convert&v=10&from=mL&to=tbsp", ["0.67"]],
         ["q=" + encodeURIComponent("BSA 160 cm 60 kg"), ["1.63"]],
-        ["q=" + encodeURIComponent("BSA 64 in 150 lb, 100 mg/m²"), ["1.75", "175"]]
+        ["q=" + encodeURIComponent("BSA 64 in 150 lb, 100 mg/m²"), ["1.75", "175"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("ordered 1,5 mg available 0,5 mg tablets"), ["3"]],
+        ["q=" + encodeURIComponent("ordered 0,125 mg digoxin, available 0,25 mg tablets"), ["~½ tablet"]]
       ],
       "carpentry.html": [
         ["q=" + encodeURIComponent("5' 7 3/8\" + 2' 9 5/8\""), ["8", "5", "101"]],
