@@ -2139,10 +2139,11 @@
       return null;
     }
 
-    function uWe(u, v) { // the unit's name for an amount v ("1 tablet", "2 tablets", "1 unit"), in English (typed text)
-      var w = UWORD[u] || u;
-      if (u === "tab" || u === "cap") return w + (v && eqR(v, ONE) ? "" : "s");
-      if (u === "units") return v && eqR(v, ONE) ? "unit" : "units";
+    function uWe(u, v) { // the unit's name for an amount v ("½ tablet", "1 tablet", "2 tablets", "1 unit"), in English (typed text)
+      var w = UWORD[u] || u,
+        one = v && v.n > Z0 && cmpR(v, ONE) <= 0; // English says "½ tablet": singular for any amount up to 1
+      if (u === "tab" || u === "cap") return w + (one ? "" : "s");
+      if (u === "units") return one ? "unit" : "units";
       return w;
     }
     // the same in the language in use (for showing: "1 tableta", "2 tabletas")

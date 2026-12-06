@@ -735,6 +735,8 @@
         ["mode=dose&d=1.5&du=mg&h=1&hu=mg&q=1&qu=tab&sc=1", ["~1½ tablets"]],
         ["mode=dose&d=62.5&du=mg&h=125&hu=mg&q=5&qu=mL", ["2.5"]],
         ["mode=dose&d=0.75&du=mg&h=0.5&hu=mg&q=1&qu=tab&sc=0", ["1.5", "~pharmacist"]],
+        // an amount under 1 used to take the plural: "0.75 tablets", "½ tablets"
+        ["mode=dose&d=0.375&du=mg&h=0.5&hu=mg&q=1&qu=tab&sc=0", ["~0.75 tablet |"]],
         ["q=" + encodeURIComponent("cefazolin 1 g in 50 mL over 30 minutes"), ["100"]],
         ["q=" + encodeURIComponent("1000 mL over 8 hours"), ["125"]],
         ["q=" + encodeURIComponent("1 L over 6 hr"), ["167"]],
