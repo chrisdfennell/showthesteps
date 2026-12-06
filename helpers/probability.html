@@ -2930,7 +2930,9 @@
       prediction: "expected",
       theoretical: "expected"
     };
-    var KINDS = { compound: ["and", "with", "without", "or"], expected: ["predict", "exper"] };
+    var KINDS = { compound: ["and", "with", "without", "or"], expected: ["predict", "exper", "repeat"] };
+
+    function repStages(E, n) { var a = []; for (var i = 0; i < n; i++) a.push(E); return a; } // the same try n times, for a count's words
 
     function fromParams(str, modeHint) {
       var sp = new URLSearchParams(str);
@@ -2971,9 +2973,16 @@
         if (KINDS.expected.indexOf(kind) < 0) kind = sp.get("k") !== null ? "exper" : "predict";
         P.kind = kind;
         if (xs.length !== 1) throw new UserErr(tx("probability.err.oneAgain"));
-        P.A = parseAtom(ev, xs[0]);
+        if (kind !== "repeat") P.A = parseAtom(ev, xs[0]);
         P.n = parseInt(sp.get("n"), 10);
         if (!(P.n >= 1 && P.n <= 10000)) throw new UserErr(tx("probability.err.tries"));
+        if (kind === "repeat") {
+          if (!(P.n >= 2 && P.n <= 30)) throw new UserErr(tx("probability.err.repMax"));
+          P.sev = parseSev(ev, repStages(xs[0], P.n));
+          if (["exactly", "atleast", "atmost", "all", "none"].indexOf(P.sev.t) < 0) throw new UserErr(tx("probability.err.sevRead", { ev: esc(ev) }));
+          P.A = firstAtom(P.sev.per);
+          return P;
+        }
         if (kind === "exper") {
           P.k = parseInt(sp.get("k"), 10);
           if (!(P.k >= 0 && P.k <= P.n)) throw new UserErr(tx("probability.err.kRange", { n: P.n }));
@@ -3010,7 +3019,7 @@
       var s = "mode=" + P.mode;
       if (P.kind) s += "&kind=" + P.kind;
       s += "&x=" + encQ(P.xs.map(function(E) { return E.code; }).join(","));
-      if (P.mode === "space") s += "&ev=" + encQ(P.sev.code) + (P.viewReq && P.viewReq !== "auto" ? "&view=" + P.viewReq : "");
+      if (P.mode === "space" || P.kind === "repeat") s += "&ev=" + encQ(P.sev.code) + (P.viewReq && P.viewReq !== "auto" ? "&view=" + P.viewReq : "");
       else {
         s += "&ev=" + encQ(P.A.code);
         if (P.B) s += "&ev2=" + encQ(P.B.code);
@@ -3135,23 +3144,25 @@
       }
       // tries: "60 times, how many", "27 times in 50 flips"
       T.how = T.asked = /\bhow many\b|\bexpect|\bpredict|\babout how\b|\bestimate\b|\bwould you\b|\bnumber of times\b/.test(s);
+      // "at least 1 head in 3 flips", "exactly 2 sixes in 10 rolls" ask a chance: not results that happened
+      var res = !T.how && !/\b(?:at least|at most|exactly|no more than|no fewer than|no less than|more than|fewer than|less than)\s+\d/.test(s);
       if (!T.draws) {
-        if (!T.how && (m = one(/\b(\d+) times? (?:in|out of|from|during) (?:the |her |his |their |my |your )?(\d+)\b/))) {
+        if (res && (m = one(/\b(\d+) times? (?:in|out of|from|during) (?:the |her |his |their |my |your )?(\d+)\b/))) {
           T.k = +m[1];
           T.n = +m[2];
           eatM(m);
-        } else if (!T.how && (m = one(/\b(\d+) out of (?:the |her |his |their |my |your )?(\d+)\b/))) {
+        } else if (res && (m = one(/\b(\d+) out of (?:the |her |his |their |my |your )?(\d+)\b/))) {
           T.k = +m[1];
           T.n = +m[2];
           eatM(m);
-        } else if (!T.how && (m = one(new RegExp("\\b(\\d+) ([a-z]+(?: [a-z]+)?) in (\\d+) " + TRIALS + "\\b")))) {
+        } else if (res && (m = one(new RegExp("\\b(\\d+) ([a-z]+(?: [a-z]+)?) in (\\d+) " + TRIALS + "\\b")))) {
           T.k = +m[1];
           T.n = +m[3];
           eat(m.index, m.index + m[1].length);
           var p3 = m[0].lastIndexOf(" in " + m[3]);
           eat(m.index + p3, m.index + m[0].length);
         } else {
-          var nm = one(new RegExp("\\b(\\d+) " + TRIALS + "\\b")) || one(new RegExp("\\bin (\\d+) " + TRIALS + "\\b"));
+          var nm = one(new RegExp("\\b(\\d+) (?:coin |die |dice )?" + TRIALS + "\\b")) || one(new RegExp("\\bin (\\d+) " + TRIALS + "\\b"));
           if (nm) {
             T.n = +nm[1];
             eatM(nm);
@@ -3286,7 +3297,9 @@
         for (var i = 0; i < Math.min(3, q.count) && total < 4; i++, total++) T.stages.push(parseExp(spec));
       });
       // "spin it twice", "flip a coin 3 times, P(exactly 2 heads)": a few repeats are stages, not an experiment
-      if (T.n !== null && T.k === null && !T.asked && T.n >= 2 && T.n <= 3 && T.stages.length === 1 && T.stages[0].kind !== "bag" && T.stages[0].kind !== "deck" && T.stages[0].kind !== "nums") {
+      // (unless that's too many outcomes to list and it asks a count, like at least one 6 in 3 rolls: that's worked out by multiplying)
+      if (T.n !== null && T.k === null && !T.asked && T.n >= 2 && T.n <= 3 && T.stages.length === 1 && T.stages[0].kind !== "bag" && T.stages[0].kind !== "deck" && T.stages[0].kind !== "nums" &&
+        !(Math.pow(T.stages[0].outs.length, T.n) > 72 && findCount(T.rest(), T.stages))) {
         for (var r2 = 1; r2 < T.n; r2++) T.stages.push(parseExp(T.stages[0].code));
         T.n = null;
         T.how = false;
@@ -3614,6 +3627,17 @@
       } else if (mode === "expected") {
         if (Es.length !== 1) throw new UserErr(tx("probability.err.oneAgainLike"));
         if (T.n === null) throw new UserErr(tx("probability.err.howMany"));
+        // the chance of a count in so many tries ("at least one 6 in 4 rolls", "exactly 2 heads in 5 flips", "heads every time")
+        var rep = null,
+          at1;
+        if (T.k === null && !T.asked) rep = findCount(r, Es) || (/\b(?:every|each) time\b|\bin a row\b/.test(T.s) && (at1 = findAtoms(r, Es[0])).length === 1 ? "all:" + at1[0].a.code : null);
+        if (rep) {
+          if (!(T.n >= 2 && T.n <= 30)) throw new UserErr(tx("probability.err.repMax"));
+          P = { mode: "expected", kind: "repeat", xs: Es, n: T.n, sev: parseSev(rep, repStages(Es[0], T.n)) };
+          P.A = firstAtom(P.sev.per);
+          P.src = "text";
+          return P;
+        }
         P = { mode: "expected", kind: T.k !== null ? "exper" : "predict", xs: Es, A: oneAtom(Es[0]), n: T.n };
         if (!(T.n >= 1 && T.n <= 10000)) throw new UserErr(tx("probability.err.triesMax"));
         if (T.k !== null) { P.k = T.k; if (T.k > T.n) throw new UserErr(tx("probability.err.kMax", { k: T.k, n: T.n })); }
@@ -3689,6 +3713,36 @@
         s.fav = s.tups.map(function(tp) { return sevTest(P.sev, tp); });
         s.f = s.fav.filter(Boolean).length;
         s.p = R(s.f, s.t);
+      } else if (P.kind === "repeat") {
+        // n tries that don't change each other: P(exactly j) = C(n, j) · p^j · q^(n − j); add the counts asked for,
+        // or the fewer ones left out and take them away from 1
+        var n = P.n,
+          ev = P.sev,
+          lo = ev.t === "atleast" ? ev.k : ev.t === "exactly" ? ev.k : ev.t === "all" ? n : 0,
+          hi = ev.t === "atmost" ? ev.k : ev.t === "exactly" ? ev.k : ev.t === "none" ? 0 : n;
+        s.f = countA(E, P.A);
+        s.p1 = R(s.f, s.t);
+        s.q1 = sub(ONE, s.p1);
+        s.lo = lo;
+        s.hi = Math.min(hi, n);
+        s.comp = (lo > 0 && s.hi === n && lo < n + 1 - lo) || (lo === 0 && s.hi < n && n - s.hi < s.hi + 1);
+        var js = [],
+          j, c = 1n;
+        if (!s.comp)
+          for (j = lo; j <= s.hi; j++) js.push(j);
+        else if (lo > 0)
+          for (j = 0; j < lo; j++) js.push(j);
+        else
+          for (j = s.hi + 1; j <= n; j++) js.push(j);
+        var C = [1n];
+        for (j = 1; j <= n; j++) {
+          c = c * BigInt(n - j + 1) / BigInt(j);
+          C.push(c);
+        }
+        var pw = function(r, k) { var o = ONE; for (var i = 0; i < k; i++) o = mul(o, r); return o; };
+        s.terms = js.map(function(j) { var one = mul(pw(s.p1, j), pw(s.q1, n - j)); return { j: j, c: C[j], one: one, v: mul(R(C[j]), one) }; });
+        s.sum = s.terms.reduce(function(a, x) { return add(a, x.v); }, ZERO);
+        s.p = s.comp ? sub(ONE, s.sum) : s.sum;
       } else {
         s.f = countA(E, P.A);
         s.p = R(s.f, s.t);
@@ -4767,7 +4821,83 @@
     }
 
     /* ===================== tab 5: expected and experimental ===================== */
+    /* a count in n tries that don't change each other: "at least one 6 in 4 rolls" */
+    function repTerm(P, j) { // "P(exactly 2 6s)" for one count
+      var c = P.A.code,
+        Es = repStages(P.xs[0], P.n);
+      return Pl(sevShort(parseSev(j === 0 ? "none:" + c : j === P.n ? "all:" + c : "exactly:" + j + ":" + c, Es), Es));
+    }
+
+    function repPow(r, k, html) { return k === 0 ? "" : k === 1 ? (r.d === 1n ? fracT(r) : "(" + fracT(r) + ")") : "(" + fracT(r) + ")" + (html ? "<sup>" + k + "</sup>" : "^" + k); }
+
+    function repForm(P, s, x, html) { // C(4, 2) × (1/6)^2 × (5/6)^2
+      var bits = [];
+      if (x.j > 0 && x.j < P.n) bits.push("C(" + P.n + ", " + x.j + ")");
+      if (x.j > 0) bits.push(repPow(s.p1, x.j, html));
+      if (x.j < P.n) bits.push(repPow(s.q1, P.n - x.j, html));
+      return bits.join(" × ") + (x.j > 0 && x.j < P.n ? " = " + x.c + " × " + fracT(x.one) : "") + " = " + fracT(x.v);
+    }
+
+    function drawRepeat(P) {
+      var E = P.xs[0],
+        s = solve(P),
+        W = plotW(),
+        n = P.n,
+        sh = atomShort(P.A, E),
+        nsh = atomShort(negOf(P.A), E),
+        lab = Pl(sevShort(P.sev, repStages(E, n))),
+        html = "",
+        items = [],
+        st = 0;
+      html += sect(lead(tx("probability.lead.oneTry")) + " " + tx("probability.rep.oneTry"), xs(expSVG(E, hlA(P.A), W, -1, picAria(E))) +
+        big(Pl(sh) + " = " + fH(s.f, s.t) + simpH(s.f, s.t)) + big(Pl(nsh) + " = 1 − " + fracH(s.p1) + " = " + fracH(s.q1)), st);
+      items.push({
+        step: st++,
+        lines: [
+          ["p", tx("probability.tag.oneTry"), tx("probability.rep.lineOne", { a: B(Pl(sh) + " = " + fracT(s.p1)), b: B(Pl(nsh) + " = " + fracT(s.q1)) })]
+        ]
+      });
+      var one = s.terms.length === 1 ? s.terms[0] : null,
+        why = one ? (one.j === 0 ? "none" : one.j === n ? "all" : "exactly") : "terms";
+      html += sect(lead(one ? tx("probability.rep.lead." + why, { j: one.j, n: n }) : tx("probability.rep.lead.terms")) + " " + tx("probability.rep." + why, { j: one ? one.j : 0, m: one ? n - one.j : 0, n: n, c: one ? one.c : 0 }),
+        s.terms.map(function(x) { return big(repTerm(P, x.j) + " = " + repForm(P, s, x, true)); }).join(""), st);
+      items.push({ step: st++, lines: s.terms.map(function(x) { return ["m", tx("probability.tag.multiply"), repTerm(P, x.j) + " = " + B(repForm(P, s, x, false))]; }), aside: tx("probability.rep.aside") });
+      var sumT = s.terms.map(function(x) { return fracT(x.v); }).join(" + ");
+      if (s.comp) {
+        html += sect(lead(tx("probability.rep.lead.comp")) + " " + tx("probability.rep.comp"), big(lab + " = 1 − " + (s.terms.length > 1 ? "(" + sumT + ")" : sumT) + " = " + '<span class="eqk">' + fracH(s.p) + "</span>"), st);
+        items.push({
+          step: st++,
+          lines: [
+            ["a", tx("probability.tag.not"), tx("probability.rep.lineComp", { eq: B(lab + " = 1 − " + (s.terms.length > 1 ? fracT(s.sum) : sumT) + " = " + fracT(s.p)) })]
+          ]
+        });
+      } else if (s.terms.length > 1) {
+        html += sect(lead(tx("probability.rep.lead.add")) + " " + tx("probability.rep.add"), big(lab + " = " + sumT + " = " + '<span class="eqk">' + fracH(s.p) + "</span>"), st);
+        items.push({
+          step: st++,
+          lines: [
+            ["a", tx("probability.tag.add"), tx("probability.rep.lineAdd", { eq: B(lab + " = " + fracT(s.p)) })]
+          ]
+        });
+      }
+      html += sect(lead(tx("probability.lead.decPct")), decPctH(s.p, s.p.n, s.p.d), st);
+      items.push({
+        step: st++,
+        lines: [
+          ["a", tx("probability.tag.decimal"), decPctT(s.p, s.p.n, s.p.d)]
+        ]
+      });
+      html += sect(lead(tx("probability.lead.howLikely")), xs(scaleSVG(s.p, W, st)), st);
+      items.push(likelyItem(s.p, st++));
+      $("workHost").innerHTML = html;
+      writeLog(items);
+      bandCells(pCells(lab, s.p), [s.comp ? "1 − " + fracT(s.sum) + " = " + B(fracT(s.p)) : B(fracT(s.p)), threeT(s.p)]);
+      $("closer").innerHTML = checkLine(s.p);
+      return items.length;
+    }
+
     function drawExpected(P) {
+      if (P.kind === "repeat") return drawRepeat(P);
       var E = P.xs[0],
         A = P.A,
         s = solve(P),
@@ -4856,7 +4986,7 @@
     function legendFor(P) {
       if (P && P.mode === "complement") return tx("probability.legend.complement");
       if (P && P.mode === "compound" && P.kind === "or") return tx("probability.legend.or");
-      if (P && P.mode === "expected") return tx("probability.legend.expected");
+      if (P && P.mode === "expected" && P.kind !== "repeat") return tx("probability.legend.expected");
       return tx("probability.legend.simple");
     }
 
@@ -4927,14 +5057,20 @@
           how = tx("probability.how." + (P.viewReq === "auto" ? "auto" : v));
         t = tx("probability.q2.space", { setup: stagesSetup(P.xs), how: how, w: sevQ(P.sev, P.xs) });
         o.short = tx("probability.short2.space", { p: Pl(sevShort(P.sev, P.xs)), list: P.xs.map(expShort).join(", ") });
-      } else if (P.kind === "predict") {
+      } else if (P.kind === "predict" || P.kind === "repeat") {
         var u = setupD(E),
           k0 = E.kind === "die" ? (E.N === 6 ? "die" : "dieN") : E.kind;
         var lead0 = E.kind === "die" || E.kind === "coin" || E.kind === "nums" ? tx("probability.pred." + k0, { n: P.n, s: E.N }) :
           u.d + " " + tx("probability.pred." + (E.kind === "spin" ? "spin" : E.kind), { n: P.n });
         if (E.kind === "deck") lead0 = tx("probability.pred.deck", { n: P.n });
-        t = tx("probability.pred.q." + verbOf(E), { lead: lead0, x: P.A.neg ? tx("probability.notThing", { x: atomNoun(P.A, E) }) : atomNoun(P.A, E) });
-        o.short = tx("probability.short2.predict", { x: atomShort(P.A, E), n: P.n, e: expShort(E) });
+        if (P.kind === "repeat") {
+          var Rs = repStages(E, P.n);
+          t = tx("probability.rep.q", { lead: lead0, w: sevQ(P.sev, Rs) });
+          o.short = tx("probability.short2.one", { p: Pl(sevShort(P.sev, Rs)), e: tx("probability.rep.short", { n: P.n, e: expShort(E) }) });
+        } else {
+          t = tx("probability.pred.q." + verbOf(E), { lead: lead0, x: P.A.neg ? tx("probability.notThing", { x: atomNoun(P.A, E) }) : atomNoun(P.A, E) });
+          o.short = tx("probability.short2.predict", { x: atomShort(P.A, E), n: P.n, e: expShort(E) });
+        }
       } else {
         var u1 = setupD(E),
           k1 = E.kind === "die" ? (E.N === 6 ? "die" : "dieN") : E.kind,
@@ -4949,7 +5085,7 @@
       if (P.mode === "expected" && P.kind === "predict") {
         o.answer = isInt(s.e) ? tx("probability.ans.about", { n: s.e.n }) : tx("probability.ans.so", { x: mixT(s.e), n: s.round });
         o.answerHtml = isInt(s.e) ? tx("probability.ans.aboutH", { n: s.e.n }) : tx("probability.ans.soH", { x: mixT(s.e), n: s.round });
-      } else if (P.mode === "expected") {
+      } else if (P.mode === "expected" && P.kind !== "repeat") {
         o.answer = tx("probability.ans.exper", { x: threeT(s.x), p: threeT(s.p) });
         o.answerHtml = tx("probability.ans.experH", { x: threeT(s.x), p: threeT(s.p) });
       } else {
@@ -5200,6 +5336,12 @@
         }
         if (/^(?:exactly|atleast|atmost)$/.test(P.sev.t) && P.xs.every(function(x) { return x.kind === "coin"; })) L.push({ v: R(1, P.xs.length + 1), msg: tx("probability.fm.counts", { n: P.xs.length + 1, t: s.t }) });
         if (s.f > 0 && s.f < s.t) L.push({ v: R(s.f, s.t - s.f), msg: tx("probability.fm.oddsAll", { f: s.f, g: s.t - s.f, t: s.t }) });
+      } else if (P.kind === "repeat") {
+        lab = Pl(sevShort(P.sev, repStages(E, P.n)));
+        L.push({ v: s.p1, msg: tx("probability.fm.repOne", { n: P.n }) });
+        if (s.comp) L.push({ v: s.sum, msg: tx("probability.fm.repLeft") });
+        L.push({ v: mul(R(P.n), s.p1), msg: tx("probability.fm.repTimes") });
+        s.terms.forEach(function(x) { if (x.c > 1n) L.push({ v: x.one, msg: tx("probability.fm.repOrder", { n: P.n, j: x.j, c: x.c }) }); });
       } else if (P.kind === "predict") {
         var ms = mists(s.e, [
           { v: s.p, msg: tx("probability.fm.perTry", { n: P.n }) },
@@ -5239,6 +5381,7 @@
       if (P.mode === "compound") return tx("probability.hint.compound");
       if (P.mode === "space") return tx("probability.hint.space", { sizes: P.xs.map(function(E) { return E.outs.length; }).join(" × ") });
       if (P.kind === "predict") return tx("probability.hint.predict", { n: P.n });
+      if (P.kind === "repeat") return tx("probability.hint.repeat", { n: P.n });
       return tx("probability.hint.exper");
     }
 

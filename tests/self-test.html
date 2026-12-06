@@ -2003,7 +2003,16 @@
         ["q=" + encodeURIComponent("roll a die twice, probability of getting a 6 both times"), ["1/36"]],
         ["q=" + encodeURIComponent("Problem 4: probability of rolling a 3 on a die"), ["1/6"]],
         ["q=" + encodeURIComponent("probability of not drawing a heart from a deck"), ["3/4"]],
-        ["q=" + encodeURIComponent("There are 4 red marbles, 6 blue marbles and 10 green marbles in a bag. What is the probability of picking a blue marble?"), ["3/10"]]
+        ["q=" + encodeURIComponent("There are 4 red marbles, 6 blue marbles and 10 green marbles in a bag. What is the probability of picking a blue marble?"), ["3/10"]],
+        // a count in so many tries: 4 rolls gave "expected 4 times, P = 1", "in 3 coin flips" gave 1/2, "1 head in 3 flips" read as results
+        ["q=" + encodeURIComponent("probability of at least one 6 in 4 rolls of a die"), ["671/1296"]],
+        ["q=" + encodeURIComponent("probability of at least one head in 3 coin flips"), ["7/8"]],
+        ["q=" + encodeURIComponent("probability of at least 1 head in 3 flips"), ["7/8"]],
+        ["q=" + encodeURIComponent("probability of exactly 2 heads in 4 flips"), ["3/8"]],
+        ["q=" + encodeURIComponent("flip a coin 10 times, probability of at most 2 heads"), ["7/128"]],
+        ["q=" + encodeURIComponent("roll a die 3 times, probability of exactly two 6s"), ["5/72"]],
+        ["mode=expected&kind=repeat&x=die6&ev=none:eq:6&n=6", ["15625/46656"]],
+        ["q=" + encodeURIComponent("lanza un dado 4 veces, probabilidad de al menos un 6") + "&lang=es", ["671/1296"]]
       ],
       "trigonometry.html": [
         ["mode=special&f=sin&a=30&u=deg", ["1/2"]],
