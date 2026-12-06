@@ -417,6 +417,7 @@ HelperI18n.add("en", {
   "sequences.k.isTerm": "Is {v} a term?",
   "sequences.k.yesIts": "Yes — <span class=\"word\">it’s</span> {a}",
   "sequences.k.no": "No",
+  "sequences.f.count": "So the list has {n} terms",
   "sequences.f.nWhole": "n = {n} (a whole number)",
   "sequences.f.nLess": "n would be {n}, less than 1",
   "sequences.f.nNot": "n would be {n}, not a whole number",

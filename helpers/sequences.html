@@ -2350,11 +2350,12 @@
     }
     // a list of numbers: "3, 7, 11, 15, ..." (commas or semicolons; or spaces when that's all there is)
     function findList(s, allowSpaces) {
-      var re = new RegExp("(" + NUM + ")(?![\\d.]*\\s*(?:st|nd|rd|th|terms?|rows?|weeks?)\\b)((?:\\s*[,;]\\s*(?:" + NUM + "))+)(\\s*[,;]?\\s*\\.\\.\\.)?", "gi"),
+      var re = new RegExp("(" + NUM + ")(?![\\d.]*\\s*(?:st|nd|rd|th|terms?|rows?|weeks?)\\b)((?:\\s*[,;]\\s*(?:" + NUM + "))+)(\\s*[,;]?\\s*\\.\\.\\.(?:\\s*[,;]\\s*(" + NUM + ")(?![\\d.\\/]))?)?", "gi"),
         m, best = null;
       while ((m = re.exec(s))) {
         var parts = (m[1] + m[2]).split(/\s*[,;]\s*/);
-        if (!best || parts.length > best.parts.length) best = { parts: parts, at: m.index, end: m.index + m[0].length, dots: !!m[3] };
+        // m[4]: a last term after the dots, "3, 7, 11, ..., 99"
+        if (!best || parts.length > best.parts.length) best = { parts: parts, at: m.index, end: m.index + m[0].length, dots: !!m[3], lastS: m[4] || null };
       }
       if (!best && allowSpaces) {
         var t = s.trim().replace(/\s*\.\.\.\s*$/, "");
@@ -2365,6 +2366,7 @@
       if (best.parts.length > 40) throw new UserErr(tr("sequences.err.terms40"));
       best.terms = best.parts.map(function(p) { var v = readNum(p); if (!v) throw new UserErr(tr("sequences.err.readNum", { s: esc(p) })); return v; });
       best.dec = best.parts.some(function(p) { return /\./.test(p) && !/\//.test(p); });
+      best.last = best.lastS ? readNum(best.lastS) : null;
       return best;
     }
     // a series written out: "1 + 2 + 3 + ... + 100", "8 - 4 + 2 - 1 + ...", "2 + 6 + 18 + ..."
@@ -2940,6 +2942,7 @@
         if (o.task === "which") {
           if (!o.v) throw new UserErr(tr("sequences.err.whichNum"));
           P.v = o.v;
+          P.howMany = !!o.count; // typed as a list with its last term: how many terms
           if (kind === "arith") {
             if (P.d.n === 0n) throw new UserErr(eqR(P.v, P.a1) ? tr("sequences.err.d0every", { a: B(valT(P.a1)), v: B(valT(P.v)) }) : tr("sequences.err.d0never", { a: B(valT(P.a1)), v: B(valT(P.v)) }));
             P.nW = add(dvd(sub(P.v, P.a1), P.d), ONE);
@@ -3283,6 +3286,10 @@
         grabNum(new RegExp("\\bwhich\\s+term\\b[^?]*?\\b(?:is|equals|=)\\s+" + NUMG + "(?![\\d.]*\\s*[,;])", "i"), low) || grabNum(new RegExp("\\bfind\\s+n\\s+(?:when|if|so\\s+that)\\s+[at]\\s*_?\\s*n\\s*=\\s*" + NUMG, "i"), low) ||
         grabNum(new RegExp("\\b[at]\\s*_\\s*n\\s*=\\s*" + NUMG, "i"), low);
       var list = findList(s.replace(new RegExp("\\b(?:is|does)\\s+" + NUM + "\\s+(?:in|a\\s+term|one\\s+of|part\\s+of|on)", "i"), " ").replace(/\b[at]\s*_?\s*[({]?\s*\d+\s*[)}]?\s*=\s*[+-]?[\d./]+/gi, " "));
+      if (list && list.last && !which && !nAsk) { // "3, 7, 11, ..., 99": which term is the last one, so how many terms
+        which = list.last;
+        o.count = true;
+      }
       if (!kind) {
         if (r || /geometric|\bratio\b|multipl|times as|\bfind\b[^.?]*\br\b/.test(low)) kind = "geom";
         else if (d || /arithmetic|difference/.test(low)) kind = "arith";
@@ -3392,9 +3399,9 @@
         rr = ratiosOf(t),
         isA = t.length < 2 ? true : same(dd),
         isG = !!(rr && same(rr)) && t.length >= 2;
-      if (t.length === 2 && isG && !inf && !(ser && ser.last)) isG = false; // 2 terms: adding, unless told otherwise
-      var last = ser ? ser.last : null;
-      if (ser && ser.last && t.length >= 2) {
+      var last = ser ? ser.last : list.last; // "1 + 2 + ... + 100", "sum of 3, 7, 11, ..., 99"
+      if (t.length === 2 && isG && !inf && !last) isG = false; // 2 terms: adding, unless told otherwise
+      if (last && t.length >= 2) {
         var tryA = same(dd) ? dd[0] : null,
           tryG = rr && same(rr) ? rr[0] : null,
           nA = null,
@@ -3670,7 +3677,7 @@
       if (/\br\s*=|\bratio\b|geometric|\bfind\b[^.?]*\br\b/.test(low)) return "geom";
       if (/\bd\s*=|difference|arithmetic/.test(low)) return "arith";
       var refs = termRefs(low);
-      var task = refs.length >= 1 || /\b[at]\s*_?\s*\{?\d+\b|\bterm\b|\bnth\b|\bn\s*=|\bis\s+[+-]?[\d.\/]+\s+(?:in|a\s+term|one\s+of|part)|\bwhich\s+term\b|\bformula\b|\brule\b/.test(low);
+      var task = refs.length >= 1 || !!(findList(s) || {}).last || /\b[at]\s*_?\s*\{?\d+\b|\bterm\b|\bnth\b|\bn\s*=|\bis\s+[+-]?[\d.\/]+\s+(?:in|a\s+term|one\s+of|part)|\bwhich\s+term\b|\bformula\b|\brule\b/.test(low);
       if (!task) return "pattern";
       try { var P = readSeqTask(null, s); if (P && P !== "empty") return P.mode; if (P === null) return "pattern"; } catch (e) { if (!(e && e.user)) throw e; }
       if (/\bnth\b|\bformula\b|\brule\b|general\s+term/.test(low)) return "pattern";
@@ -4608,7 +4615,7 @@
         st = ar ? whichArith(P, st, items, function(h) { html += h; }) : whichGeom(P, st, items, function(h) { html += h; });
         if (P.isIn) hl = Number(P.nW.n);
         cells = [{ k: tr("sequences.k.isTerm", { v: VT(P.v, dec) }), v: P.isIn ? tr("sequences.k.yesIts", { a: aH(Number(P.nW.n)) }) : '<span class="word">' + tr("sequences.k.no") + "</span>" }];
-        facts = P.isIn ? [tr("sequences.f.nWhole", { n: B(grpInt(String(P.nW.n))) })] : (ar ? [isInt(P.nW) ? tr("sequences.f.nLess", { n: B(VT(P.nW, true)) }) : tr("sequences.f.nNot", { n: B(VT(P.nW, true)) })] : geoNotFacts(P));
+        facts = P.isIn ? (P.howMany ? [tr("sequences.f.count", { n: B(grpInt(String(P.nW.n))) })] : []).concat([tr("sequences.f.nWhole", { n: B(grpInt(String(P.nW.n))) })]) : (ar ? [isInt(P.nW) ? tr("sequences.f.nLess", { n: B(VT(P.nW, true)) }) : tr("sequences.f.nNot", { n: B(VT(P.nW, true)) })] : geoNotFacts(P));
         ck = P.isIn ? aH(Number(P.nW.n)) + " = " + fT(P.F, true).replace(/<i class="vr">n<\/i>/g, "(" + P.nW.n + ")") + " = " + V(P.v, dec) + OK : "";
         if (!P.isIn) {
           var bl = null,
