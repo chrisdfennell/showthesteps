@@ -10105,7 +10105,14 @@
     function exprFrom(s, name) {
       var t = String(s).replace(/^\s*(?:y|f\s*\(\s*x\s*\)|g\s*\(\s*x\s*\)|h\s*\(\s*x\s*\))\s*=\s*/i, "").trim();
       if (!t) throw new UserErr(name ? tr("graphing.rd.nothingAfterIn", { name: name }) : tr("graphing.rd.nothingAfter"));
-      if (/=/.test(t)) throw new UserErr(tr("graphing.rd.writeAs", { name: name || tr("graphing.rd.it") }));
+      if (/=/.test(t)) {
+        // a straight line written another way, 2x + 3y = 6 or y − 3 = 2(x + 1): get y by itself, y = −2/3x + 2
+        var sd = t.split("="),
+          E = null;
+        if (sd.length === 2 && /y/i.test(t)) try { E = lineOfEq(parseExpr(sd[0], tr("graphing.rd.nothingThere")), parseExpr(sd[1], tr("graphing.rd.nothingThere"))); } catch (e) { if (!e || !e.user) throw e; }
+        if (!E || isZ(E.B)) throw new UserErr(tr("graphing.rd.writeAs", { name: name || tr("graphing.rd.it") }));
+        t = "(" + numA(slopeOf(E)) + ")*x + (" + numA(yintOfE(E)) + ")";
+      }
       var ast = parseExpr(t, tr("graphing.rd.nothingThere"));
       if (hasV(ast, "y")) throw new UserErr(tr("graphing.rd.inX"));
       return ast;
