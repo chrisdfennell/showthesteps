@@ -1908,7 +1908,10 @@
         ["q=" + encodeURIComponent("right triangle ABC, ∠C = 90°, AC = 3, BC = 4, find AB"), ["5"]],
         ["q=" + encodeURIComponent("In right triangle PQR, angle Q = 90, PQ = 5, PR = 13, find QR"), ["12"]],
         // an equilateral triangle with one side only asked for a height
-        ["q=" + encodeURIComponent("area of an equilateral triangle side 6"), [Fl(15.5885), "18"]]
+        ["q=" + encodeURIComponent("area of an equilateral triangle side 6"), [Fl(15.5885), "18"]],
+        // "square feet" was read as a square: 144 ft² for a 12 by 15 room, 100 cm² for a 10 by 12 one
+        ["q=" + encodeURIComponent("how many square feet in a room 12 ft by 15 ft"), ["180", "54"]],
+        ["q=" + encodeURIComponent("how many square feet is a 10 by 12 room"), ["120", "~ft²"]]
       ],
       "scratch.html": [
         ["op=add&q=478%2B356", ["834"]],

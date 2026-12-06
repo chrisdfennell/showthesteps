@@ -7206,6 +7206,12 @@
         um = UNRE.exec(s) || /\bin (millimet(?:er|re)s|mm|centimet(?:er|re)s|cm|met(?:er|re)s|m|inches|feet|ft|yards|yd)\b/.exec(s),
         m2;
       if (um) unit = unitWord(um[1]);
+      // "how many square feet", "square footage": the area in that unit, not a square
+      var sqU = /\b(?:square|sq\.?) (millimet(?:er|re)s|mm|centimet(?:er|re)s|cm|met(?:er|re)s|m|inches|in|feet|foot|ft|yards|yd)\b|\bsquare footage\b/.exec(s);
+      if (sqU) {
+        if (!unit) unit = sqU[1] ? unitWord(sqU[1]) : "ft";
+        s = s.replace(sqU[0], "area");
+      }
       // two different units ("5 m by 300 cm") need converting first: that's not something to guess at
       UNRE.lastIndex = 0;
       while ((m2 = UNRE.exec(s)))
