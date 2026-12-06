@@ -4584,6 +4584,12 @@
       if (ineq) {
         var cmp = compOf(src);
         if (cmp) return runCompound(cmp);
+      } else if (String(src).indexOf("|") >= 0) { // an absolute value equation: |x − 2| = 5
+        var cmq = compOf(src);
+        if (cmq && cmq.kind === "abs") {
+          cmq.eq = true;
+          return runCompound(cmq);
+        }
       }
       var P = parseInput(src, ineq ? "ineq" : "eq");
       var vs = Object.keys(varsOf(P.R, varsOf(P.L))).sort();
@@ -6276,7 +6282,7 @@
         inner = s.slice(i1 + 1, i2);
       if (/[<>≤≥=]/.test(inner)) throw new UserErr(tx("algebra.ab.barsSign"));
       var U = "UVWQZKJ".split("").filter(function(c) { return s.indexOf(c) < 0; })[0];
-      var P = parseInput(s.slice(0, i1) + " " + U + " " + s.slice(i2 + 1), "ineq"),
+      var P = parseInput(s.slice(0, i1) + " " + U + " " + s.slice(i2 + 1), cp.eq ? "eq" : "ineq"),
         E = parseExprTokens(lex(inner), tx("algebra.ab.nothingIn"));
       var vs = Object.keys(varsOf(E));
       if (!vs.length) throw new UserErr(tx("algebra.ab.letterIn"));
@@ -6333,7 +6339,7 @@
         }
         if (!isOne(cur.a)) {
           var ka = cur.a,
-            fl = sgn(ka) < 0,
+            fl = sgn(ka) < 0 && cur.rel !== "=", // an equation's = never turns around
             nc2 = dvd(cur.c, ka),
             old = cur.rel,
             rk = dvd(ONE, ka),
@@ -6348,7 +6354,7 @@
           addRow(ctx, { htmlL: absH, htmlR: nH(nc2), rel: cur.rel, lab: "", flip: fl });
           var ln = [
             ["m", tx("algebra.tag.both"), (dv ? tx("algebra.ab.div", { k: nH(ka), e: nH(oc2) + " ÷ " + nP(ka) + " = " + nH(nc2) }) :
-              tx("algebra.ab.recip", { k: nH(ka), r: nH(rk), e: nH(rk) + " · " + nP(oc2) + " = " + nH(nc2) })) + (fl ? "" : tx("algebra.ab.pos"))]
+              tx("algebra.ab.recip", { k: nH(ka), r: nH(rk), e: nH(rk) + " · " + nP(oc2) + " = " + nH(nc2) })) + (fl || cur.rel === "=" ? "" : tx("algebra.ab.pos"))]
           ];
           if (fl) ln.push(["e", tx("algebra.tag.flip"), tx(dv ? "algebra.ab.flipDiv" : "algebra.ab.flipMul", { a: relH(old), b: relH(cur.rel) })]);
           pushStep(ctx, ln, null, null, fl);
@@ -6364,26 +6370,47 @@
         markLast(ctx, [], "e", "?");
         addRow(ctx, { htmlL: absH, htmlR: nH(c), rel: r, lab: "", verdict: always, cls: "result" });
         pushStep(ctx, [
-          ["e", always ? tx("algebra.tag.always") : tx("algebra.tag.never"), tx(isZ(c) && r === "<" ? "algebra.ab.neg0" : isZ(c) ? "algebra.ab.zeroAll" : always ? "algebra.ab.negAll" : "algebra.ab.negNone")]
+          ["e", always ? tx("algebra.tag.always") : tx("algebra.tag.never"), tx(r === "=" ? "algebra.ab.negEq" : isZ(c) && r === "<" ? "algebra.ab.neg0" : isZ(c) ? "algebra.ab.zeroAll" : always ? "algebra.ab.negAll" : "algebra.ab.negNone")]
         ]);
         how = "none";
-      } else if (isZ(c)) { // |E| ≤ 0 → E = 0; |E| > 0 → E ≠ 0
+      } else if (isZ(c)) { // |E| ≤ 0 and |E| = 0 → E = 0; |E| > 0 → E ≠ 0
+        var le = r === "≤" || r === "=";
         markLast(ctx, [], "e", "=");
         var zL = copyList(Ep),
           zR = [mkT(ZERO, null)];
         addRow(ctx, { L: zL, R: zR, rel: "=", lab: "", cls: "gap" });
         pushStep(ctx, [
-          ["e", tx("algebra.tag.zero"), tx(r === "≤" ? "algebra.ab.zeroLe" : "algebra.ab.zeroGt", { e: Ein })]
+          ["e", tx("algebra.tag.zero"), tx(r === "=" ? "algebra.ab.zeroEq" : r === "≤" ? "algebra.ab.zeroLe" : "algebra.ab.zeroGt", { e: Ein })]
         ]);
         var eqR0 = solveEq(ctx, { L: zL, R: zR, rel: "=" }, v, { lab: "" });
         var p0 = eqR0.val;
-        set = r === "≤" ? [{ lo: p0, loIn: true, hi: p0, hiIn: true }] : [{ lo: null, loIn: false, hi: p0, hiIn: false }, { lo: p0, loIn: false, hi: null, hiIn: false }];
-        markLast(ctx, [], "e", r === "≤" ? "=" : "≠");
+        set = le ? [{ lo: p0, loIn: true, hi: p0, hiIn: true }] : [{ lo: null, loIn: false, hi: p0, hiIn: false }, { lo: p0, loIn: false, hi: null, hiIn: false }];
+        markLast(ctx, [], "e", le ? "=" : "≠");
         addRow(ctx, { whole: setHTML(set, v), lab: "", cls: "gap result" });
         pushStep(ctx, [
-          ["e", tx("algebra.tag.answer"), tx(r === "≤" ? "algebra.ab.only" : "algebra.ab.except", { v: vH(v), p: nH(p0) })]
+          ["e", tx("algebra.tag.answer"), tx(le ? "algebra.ab.only" : "algebra.ab.except", { v: vH(v), p: nH(p0) })]
         ]);
         how = "zero";
+      } else if (r === "=") { // |E| = c: E = −c or E = c
+        markLast(ctx, [], "e", "| |");
+        var Qs = [{ L: copyList(Ep), R: [mkT(neg(c), null)], rel: "=" }, { L: copyList(Ep), R: [mkT(c, null)], rel: "=" }],
+          pts = [];
+        addRow(ctx, { L: Qs[0].L, R: Qs[0].R, rel: "=", lab: "(1)", cls: "gap" });
+        pushStep(ctx, [
+          ["e", tx("algebra.tag.unfold"), tx("algebra.ab.unfoldEq", { e: Ein, c: nH(c), nc: nH(neg(c)) })]
+        ], tx("algebra.ab.eqAside"));
+        Qs.forEach(function(Q, i) {
+          if (i) addRow(ctx, { L: Q.L, R: Q.R, rel: "=", lab: "(" + (i + 1) + ")", cls: "gap" });
+          var rq = solveEq(ctx, { L: Q.L, R: Q.R, rel: "=" }, v, { lab: "(" + (i + 1) + ")" });
+          pts.push(rq.kind === "one" ? [{ lo: rq.val, loIn: true, hi: rq.val, hiIn: true }] : rq.kind === "all" ? ivAll() : []);
+        });
+        set = ivOr(pts[0], pts[1]);
+        markLast(ctx, [], "e", "∪");
+        addRow(ctx, { whole: setHTML(set, v), lab: "", cls: "gap result" });
+        pushStep(ctx, [
+          ["e", tx("algebra.tag.either"), tx("algebra.ab.eitherEq", { s: setHTML(set, v) })]
+        ]);
+        how = "eq";
       } else if (dirOf(r) > 0) { // |E| < c: −c < E < c
         markLast(ctx, [], "e", "| |");
         var A0 = [mkT(neg(c), null)],
@@ -6435,6 +6462,7 @@
         set: set,
         v: v,
         kind: "abs",
+        eq: !!cp.eq,
         how: how,
         flipped: flips.some(Boolean),
         noflip: how === "and" && cases ? cases.noflip : null,
@@ -6880,16 +6908,21 @@
         n = ctx.steps.length;
       var html = chainHTML3(ctx);
       var but = ivBut(set),
+        dots = set.length && set.every(function(iv) { return iv.lo !== null && iv.hi !== null && eqR(iv.lo, iv.hi); }),
         cap = !set.length ? tx("algebra.de.nlNone") : ivIsAll(set) ? tx("algebra.de.nlAll") :
-        but ? tx("algebra.dc.but", { n: nH(but) }) : tx("algebra.dc.some");
+        but ? tx("algebra.dc.but", { n: nH(but) }) : dots ? tx("algebra.dc.dots") : tx("algebra.dc.some");
       html += figWrap(tx("algebra.de.nl", { t: cap }), [{ svg: setLineSVG(set) }], n - 1);
       $("workHost").innerHTML = html;
       writeLog(logItems(ctx));
       var facts = [stepsFact(n)];
-      facts.push(tx("algebra.de.interval", { i: esc(ivText(set)) }));
-      facts.push(tx("algebra.dc.words", { w: ivWords(set, v) }));
-      if (set.length === 2 && !but) facts.push(tx("algebra.dc.two"));
-      band('<span class="k">' + tx("algebra.solution") + '</span><span class="v">' + setHTML(set, v) + "</span>", facts, "answer");
+      if (comp.eq) { // an equation: its answers, not intervals
+        if (set.length === 2 && dots) facts.push(tx("algebra.dc.eqTwo"));
+      } else {
+        facts.push(tx("algebra.de.interval", { i: esc(ivText(set)) }));
+        facts.push(tx("algebra.dc.words", { w: ivWords(set, v) }));
+        if (set.length === 2 && !but) facts.push(tx("algebra.dc.two"));
+      }
+      band('<span class="k">' + (comp.eq ? tx("common.answer") : tx("algebra.solution")) + '</span><span class="v">' + setHTML(set, v) + "</span>", facts, "answer");
       $("closer").innerHTML = compCloser(comp, v);
       CUR = {
         mode: "ineq",
@@ -7656,6 +7689,20 @@
       return { set: ivNorm(total), flags: flags };
     }
 
+    function eqSetAns(raw, v) { // "x = −3, 7", "−3 or 7", "x = −3 and x = 7", "x = ±5": the numbers, or null
+      var s = String(raw).replace(/[−–—]/g, "-").replace(/\{|\}/g, "").replace(new RegExp("\\b" + v + "\\s*=", "g"), " "),
+        pm = /^\s*±\s*(.+)$/.exec(s),
+        out = [];
+      var bits = pm ? ["-" + pm[1], pm[1]] : s.split(/\s*(?:,(?!\d{3}(?!\d))|;|\bor\b|\band\b)\s*/i);
+      for (var i = 0; i < bits.length; i++) {
+        if (!bits[i].trim()) continue;
+        var t = readNum(bits[i]);
+        if (!t) return null;
+        out.push({ lo: t.v, loIn: true, hi: t.v, hiIn: true });
+      }
+      return out.length ? { set: ivNorm(out), flags: {} } : null;
+    }
+
     function readAtom(src, v, flags) {
       var s = src.trim(),
         rels = s.match(/[<>≤≥=]/g) || [];
@@ -7697,7 +7744,7 @@
         comp = CUR.comp,
         set = comp.set;
       if (!raw) return { state: "empty" };
-      var a = readSetAns(raw, v);
+      var a = comp.eq ? eqSetAns(raw, v) || readSetAns(raw, v) : readSetAns(raw, v);
       if (a.err) return { state: "unread", why: a.err };
       var f = a.flags;
       if (f.mixed) return {

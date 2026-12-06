@@ -1825,7 +1825,11 @@
         ["q=2x+3=7", ["2"]], // typed by hand, a "+" in the address is still a plus sign
         // a decimal comma: "I don't know the symbol ,"
         ["q=" + encodeURIComponent("solve 1,5x + 2 = 5"), ["2"]],
-        ["q=" + encodeURIComponent("x - 2,5 < 3"), ["5.5"]]
+        ["q=" + encodeURIComponent("x - 2,5 < 3"), ["5.5"]],
+        // absolute value equations: "I don't know the symbol |"
+        ["q=" + encodeURIComponent("|x - 2| = 5"), ["-3", "7"]],
+        ["q=" + encodeURIComponent("-2|x + 4| = -6"), ["-7", "-1"]],
+        ["q=" + encodeURIComponent("|2x + 1| = -3"), ["~no solution"]]
       ],
       "ratios.html": [
         ["mode=simplify&q=12:18", ["2", "3"]],
@@ -3203,7 +3207,10 @@
         ["mode=ineq&q=" + encodeURIComponent("-3 <= -2x + 1 < 7"), ["(-3, 2]"], "right"],
         ["mode=ineq&q=" + encodeURIComponent("-3 <= -2x + 1 < 7"), ["2 <= x < -3"], "wrong"],
         ["mode=ineq&q=" + encodeURIComponent("|x + 1| >= 2"), ["x <= -3 or x >= 1"], "right"],
-        ["mode=ineq&q=" + encodeURIComponent("|x + 1| >= 2"), ["-3 <= x <= 1"], "wrong"]
+        ["mode=ineq&q=" + encodeURIComponent("|x + 1| >= 2"), ["-3 <= x <= 1"], "wrong"],
+        ["mode=solve&q=" + encodeURIComponent("|x - 2| = 5"), ["x = -3, 7"], "right"],
+        ["mode=solve&q=" + encodeURIComponent("|x - 2| = 5"), ["x = 7 or x = -3"], "right"],
+        ["mode=solve&q=" + encodeURIComponent("|x - 2| = 5"), ["7"], "wrong"]
       ],
       "ratios.html": [
         ["mode=simplify&q=12:18", ["2:3"], "right"],
