@@ -715,7 +715,11 @@
         ["q=" + encodeURIComponent("ABQ 1618+08 1938+02 2046-11 2050-24 206139 206047 204852 at 10000 magnetic course 270 variation 9 E TAS 130"), ["170", "25", "6", "269", "136"]],
         ["q=" + encodeURIComponent("ANC 1717 2020-04 2029-08 2237-09 2264-16 2264-29 238143 239152 237861 best altitude course 090 TAS 120"), ["12000", "140"]],
         ["q=" + encodeURIComponent("PDX 9900 2412+07 2617+01 2624-03 2539-16 2648-29 265645 266454 276361 at 30000"), ["260", "56", "-45", "0"]],
-        ["q=" + encodeURIComponent("HNL 0411 0412 0412 0412 9900+14 9900+12 3205+07 2808+02 2517-06 2641-18 at 2500"), ["40", "12"]]
+        ["q=" + encodeURIComponent("HNL 0411 0412 0412 0412 9900+14 9900+12 3205+07 2808+02 2517-06 2641-18 at 2500"), ["40", "12"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("pressure altitude elevation 5000 altimeter 29,82"), ["5100"]],
+        // an altimeter setting with "8000 ft" used to be dropped, so 8,000 was taken as the pressure altitude
+        ["q=" + encodeURIComponent("density altitude 8000 ft 25 C altimeter 30.12"), ["10872", "7800"]]
       ],
       "nursing.html": [
         ["q=" + encodeURIComponent("15 mg/kg for a 44 lb child"), ["20", "300"]],
