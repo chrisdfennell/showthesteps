@@ -2862,10 +2862,13 @@
       } else if ((m = new RegExp("(?:^|[\\s(:;,])(?:times|×|x|\\*|multiplied\\s+by|scaled?\\s+(?:up\\s+|down\\s+)?by|by\\s+a\\s+factor\\s+of|factor(?:\\s+of)?)\\s*" + NUMG + "(?![\\d\\/.])", "i").exec(o.s))) {
         o.k = qOf(m[1]);
         cut(m);
+      } else if ((m = new RegExp("(?:^|[\\s(:;,])(?:divided\\s+by|÷)\\s*" + NUMG + "(?![\\d\\/.])", "i").exec(o.s))) {
+        o.k = qDiv(Q(1), qOf(m[1]));
+        cut(m);
       } else if ((m = new RegExp("\\b(?:make\\s+)?" + NUMG + "\\s*(?:x\\s+)?(?:batch(?:es)?|recipes?|times\\s+the\\s+recipe)\\b", "i").exec(o.s))) {
         o.k = qOf(m[1]);
         cut(m);
-      } else if ((m = /\b(double|doubled|doubling|twice|triple|tripled|tripling|quadruple|quadrupled|halve|halved|halving|half\s+(?:the|a|of\s+the|this)\s+(?:recipe|batch)|half\s+batch|a\s+third\s+of\s+(?:the|this|a)\s+(?:recipe|batch)|third\s+(?:the|of\s+the)\s+recipe)\b(?:\s+(?:the|this|a|my)\s+(?:recipe|batch))?(?:\s+(?:of|for))?/i.exec(o.s))) {
+      } else if ((m = /\b(double|doubled|doubling|twice|triple|tripled|tripling|quadruple|quadrupled|halve|halved|halving|half\s+(?:the|a|of\s+the|this)\s+(?:recipe|batch)|half\s+batch|half\s+of(?=\s+(?:an?\s+)?\d)|a\s+third\s+of\s+(?:the|this|a)\s+(?:recipe|batch)|third\s+(?:the|of\s+the)\s+recipe)\b(?:\s+(?:the|this|a|my)\s+(?:recipe|batch))?(?:\s+(?:of|for))?/i.exec(o.s))) {
         var w = m[1].toLowerCase();
         o.k = /^(?:doub|twice)/.test(w) ? Q(2) : /^trip/.test(w) ? Q(3) : /^quad/.test(w) ? Q(4) : /third/.test(w) ? Q(1, 3) : Q(1, 2);
         o.word = m[1];
@@ -5137,10 +5140,12 @@
         rect.length && (/\b(?:pans?|dish|loaf|sheet|tins?|baking|brownie|cake)\b|\d\s*(?:inch|in\b|"|cm)/.test(s) || rect.length >= 2) && !new RegExp("\\d\\s*" + VOLW + "\\b").test(s)) return "pans";
       if (/\bgas\s*(?:mark|no\.?|regulo)\b|\bconvection\b|\bfan\s+(?:oven|forced|assisted)\b|\d\s*°?\s*(?:fahrenheit|celsius|centigrade)\b|\d\s*(?:°|º|deg(?:rees?)?)\s*[fc]\b|\d\s*[fc]\s+(?:to|in|into|as)\s+(?:°\s*)?(?:[fc]|gas|fahrenheit|celsius)\b|^\s*\d+\s*°?\s*[fc]\s*(?:fan)?\s*$|\boven\b[^$]*\d{3}|\d{3}\s*°?\s*[fc]\b[^.?$]*\boven\b/.test(s)) return "oven";
       var lines = clean(q).split(/\n|;/).filter(function(l) { return new RegExp("^\\s*(?:[-*•]\\s*)?" + NUM).test(l); }).length;
-      if (/\bscale[sd]?\b|\bservings?\b|\bserves\b|\bportions\b|\bdoubl(?:e|ed|ing)\b|\btripl(?:e|ed|ing)\b|\bquadruple\b|\bhalv(?:e|ed|ing)\b|\bhalf\s+(?:the|a|of\s+the)\s+(?:recipe|batch)\b|\btimes\s+\d|×\s*\d|(?:^|\s)x\s*\d(?![\d.]*\s*(?:inch|in\b|"|cm))|\*\s*\d|\bbatch(?:es)?\b|\brecipe\b|\bmultipl(?:y|ied)\b/.test(s) || lines >= 2) return "scale";
+      if (/\bscale[sd]?\b|\bservings?\b|\bserves\b|\bportions\b|\bdoubl(?:e|ed|ing)\b|\btripl(?:e|ed|ing)\b|\bquadruple\b|\bhalv(?:e|ed|ing)\b|\bhalf\s+(?:the|a|of\s+the)\s+(?:recipe|batch)\b|\bhalf\s+of\s+(?:an?\s+)?\d|\bdivided\s+by\s+\d|÷\s*\d|\btimes\s+\d|×\s*\d|(?:^|\s)x\s*\d(?![\d.]*\s*(?:inch|in\b|"|cm))|\*\s*\d|\bbatch(?:es)?\b|\brecipe\b|\bmultipl(?:y|ied)\b/.test(s) || lines >= 2) return "scale";
       var ingW = ingOf(s) || NOT_ING.test(s);
       if (ingW && (new RegExp("\\d\\s*" + WTW + "\\b").test(s) && new RegExp("\\b" + VOLW + "\\b").test(s) || new RegExp("\\b(?:to|in|into|as)\\s+" + WTW + "\\b").test(s) && new RegExp("\\d\\s*" + VOLW + "\\b|\\b(?:a|an|one)\\s+" + VOLW + "\\b").test(s) || /\bhow\s+(?:much|many\s+\w+)\s+(?:does|do|is|are)\b.*\bweigh/.test(s) ||
-          new RegExp("\\bhow\\s+many\\s+" + WTW + "\\b").test(s) && new RegExp("(?:\\d|\\b(?:a|an|one))\\s*" + VOLW + "\\b").test(s) || new RegExp("\\bhow\\s+many\\s+" + VOLW + "\\b").test(s) && new RegExp("\\d\\s*" + WTW + "\\b").test(s))) return "weight";
+          new RegExp("\\bhow\\s+many\\s+" + WTW + "\\b").test(s) && new RegExp("(?:\\d|\\b(?:a|an|one))\\s*" + VOLW + "\\b").test(s) ||
+          // a weight word on its own asks for the weight: "1 cup sugar grams", "grams in 1 cup rice"
+          new RegExp("(?:^|[a-z?=])\\s+" + WTW + "\\b").test(s.replace(/\bfl\.?\s*oz\b|\bfluid\s+ounces?\b/g, " ")) && new RegExp("(?:\\d|\\b(?:a|an|one))\\s*" + VOLW + "\\b").test(s) || new RegExp("\\bhow\\s+many\\s+" + VOLW + "\\b").test(s) && new RegExp("\\d\\s*" + WTW + "\\b").test(s))) return "weight";
       // "rice 1 1/2 cups": how much water
       if (/\brice\b/.test(s) && new RegExp("\\d\\s*" + VOLW + "\\b").test(s) && !new RegExp("\\d\\s*" + WTW + "\\b|\\b(?:to|in|into|as)\\s+" + WTW + "\\b").test(s)) return "ratios";
       if (new RegExp("(?:\\d|\\b(?:a|an|one|half))\\s*" + VOLW + "\\b").test(s) && new RegExp("\\b(?:to|in|into|as)\\s+(?:how\\s+many\\s+)?" + VOLW + "\\b|\\bhow\\s+many\\s+" + VOLW + "\\b").test(s) && !new RegExp("\\d\\s*" + WTW + "\\b").test(s)) return "volume";
@@ -5191,7 +5196,13 @@
       return String(q).split("\n").map(function(line) { return runW(W.after, HelperI18n.normalize(runW(W.before, line))); }).join("\n");
     }
 
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var t = clean(i18nQ(text));
       if (!t) throw new UserErr(EMPTY[mode]);
       var k = kindOf(t);
