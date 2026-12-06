@@ -157,7 +157,7 @@ HelperI18n.add("en", {
   "subtraction.err.timesDiv": "this page only subtracts (the Product Ladder does ×, the Division House does ÷)",
   "subtraction.err.powers": "this page only subtracts (powers are on the Order Stack)",
   "subtraction.err.plus": "this page only subtracts, so put a minus sign between the numbers (the Carry Column does adding)",
-  "subtraction.err.two": "it needs two positive numbers with one minus sign between them, like 52-17",
+  "subtraction.err.two": "it needs two positive numbers with one minus sign between them, like 52-17 (negative numbers are on the Number Line, and the Order Stack works longer problems)",
   "subtraction.err.comma": "a comma can only group thousands, like 12,345 — write decimals with a point, like 3.5",
   "subtraction.err.digits": "each number should be digits with at most one decimal point",
   "subtraction.err.fractions": "write fractions like 3/4 and mixed numbers like 2 3/4",

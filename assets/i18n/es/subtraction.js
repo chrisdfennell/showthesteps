@@ -156,7 +156,7 @@ HelperI18n.add("es", {
   "subtraction.err.timesDiv": "esta página solo resta (× está en The Product Ladder y ÷ en The Division House)",
   "subtraction.err.powers": "esta página solo resta (las potencias están en The Order Stack)",
   "subtraction.err.plus": "esta página solo resta, así que pon un signo menos entre los números (The Carry Column hace las sumas)",
-  "subtraction.err.two": "necesita dos números positivos con un signo menos entre ellos, como 52-17",
+  "subtraction.err.two": "necesita dos números positivos con un signo menos entre ellos, como 52-17 (los números negativos están en The Number Line, y The Order Stack resuelve problemas más largos)",
   "subtraction.err.comma": "una coma solo puede separar los miles, como en 12,345 — escribe los decimales con punto, como 3.5",
   "subtraction.err.digits": "cada número debe tener solo dígitos y como mucho un punto decimal",
   "subtraction.err.fractions": "escribe las fracciones como 3/4 y los números mixtos como 2 3/4",

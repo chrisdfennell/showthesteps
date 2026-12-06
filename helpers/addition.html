@@ -3235,6 +3235,7 @@
       if (/[×*÷:]|\d\s*[xX]\s*\d/.test(s))
         return { err: T("addition.err.timesDivide") };
       if (/\^/.test(s)) return { err: T("addition.err.powers") };
+      if (/(?:^|\+)\s*-/.test(s)) return { err: T("addition.err.negative") }; // -5 + 3: a negative number, not taking away
       if (/-/.test(s)) return { err: T("addition.err.minus") };
       var parts = s.split("+").map(function(t) { return t.trim(); });
       if (parts.length < 2 || parts.some(function(t) { return !t; }))
