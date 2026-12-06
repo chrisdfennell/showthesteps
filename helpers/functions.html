@@ -4914,7 +4914,8 @@
 
     function prepQ(s) {
       return String(s == null ? "" : s).replace(/[   ]/g, " ").replace(/[−–—‐‑]/g, "-").replace(/[‘’]/g, "'").replace(/\r?\n/g, "; ").replace(/^[\s\S]*$/, typedWords)
-        .replace(/\bf\s*(?:⁻¹|\^\s*\(\s*-\s*1\s*\)|\^\s*-\s*1|-1)(?=\s*\()/g, "finv")
+        .replace(/\bf\s*(?:⁻¹|\^\s*\(\s*-\s*1\s*\)|\^\s*\{\s*-\s*1\s*\}|\^\s*-\s*1|-1)(?=\s*\()/g, "finv")
+        .replace(/\bf\s*-?\s*inverse\s+of\s+(-?[\d./]+)/gi, "finv($1)").replace(/\bf\s+inverse\s*(?=\()/gi, "finv")
         .replace(/\bfinverse\b/gi, "finv")
         .replace(/\s+/g, " ").trim();
     }
@@ -5282,7 +5283,8 @@
       }
       var f = fnFrom(body, "f");
       var ask = /one.to.one|horizontal\s+line/i.test(sp.s) && !/\binverse\b|finv/i.test(sp.s) ? "test" : "find";
-      return { mode: "inverse", f: f, dom: dom, ask: ask };
+      var am = /finv\s*\(\s*(?!x\s*\))([^()]+?)\s*\)/.exec(sp.s); // f⁻¹(7): the inverse at a number
+      return { mode: "inverse", f: f, dom: dom, ask: ask, at: am && ask === "find" ? numFrom(am[1], tx("functions.what.num")) : null };
     }
 
     function piecesFrom(body) {
@@ -7486,6 +7488,10 @@
         o.needDom = !setEq(o.invDomNat, o.rng.set);
         try { o.c1 = toNF(fo.ast, { x: o.invF }); } catch (e) { o.c1 = null; }
         try { o.c2 = toNF(s.inv, { x: fo.F }); } catch (e) { o.c2 = null; }
+        if (P.at) { // f⁻¹(a) is there only when a is in the range of f
+          var ra = setHas(o.rng.set, toF(P.at)) ? valueAt({ ast: s.inv }, nfC(P.at)) : { undef: true };
+          o.atV = ra.undef ? null : ra.F;
+        }
       }
       P._i = o;
       return o;
@@ -7610,6 +7616,19 @@
           ["v", tx("functions.tag.mirror"), tx("functions.iv.mirrorSay")]
         ]);
       var cells = [{ k: "f⁻¹(x)", v: invH, a: rnT(o.inv, "a"), long: true }];
+      if (P.at) {
+        var aH = numH(P.at),
+          atK = "f⁻¹(" + numT(P.at) + ")";
+        if (o.atV) W.add(tx("functions.iv.at", { a: B(aH), x: x }),
+          eqL(callH("f<sup>−1</sup>", aH) + " = " + rnT(o.inv, "h", envX(aH, numT(P.at), numA(P.at), true)) + " = " + B(valH(o.atV))) +
+          eqL(callH("f", valH(o.atV)) + " = " + rnT(fo.ast, "h", envX(valH(o.atV), nfT(o.atV), nfA(o.atV), true)) + " = " + aH + OK, tx("functions.iv.atCheck")), [
+            ["a", tx("functions.tag.inverse"), B(atK + " = " + nfT(o.atV)) + "."]
+          ]);
+        else W.add(tx("functions.iv.atNot", { a: B(aH), f: fnH("f"), r: B(setH(o.rng.set)) }), "", [
+          ["r", tx("functions.tag.undef"), tx("functions.iv.atNotSay", { a: numT(P.at) })]
+        ]);
+        cells.unshift({ k: atK, v: o.atV ? valH(o.atV) : '<span class="word">' + tx("functions.undef") + "</span>", a: o.atV ? nfA(o.atV) : "undefined" });
+      }
       if (o.needDom) cells.push({ k: tx("functions.cp.domOfK", { l: "f⁻¹" }), v: setH(o.rng.set), a: setOut(o.rng.set, "a") });
       bandCells(cells, [tx("functions.iv.factDom", { f: fnH("f"), r: B(setH(o.rng.set)) }), tx("functions.iv.factRng", { f: fnH("f"), d: B(setH(D)) })]);
       return finish(W, '<div class="ck">' + tx("functions.iv.closer") + "</div>");
@@ -7634,8 +7653,8 @@
       return out;
     }
     var INVERSE = {
-      params: function(P) { return "mode=inverse&f=" + enc(P.f.src) + (P.dom ? "&dom=" + enc(condOut(P.dom, "a")) : "") + (P.ask === "test" ? "&ask=test" : ""); },
-      qtext: function(P) { return (P.ask === "test" ? "is f(x) = " + fnRuleT(P.f) + (P.dom ? ", " + condOut(P.dom, "t") : "") + " one-to-one" : "inverse of f(x) = " + fnRuleT(P.f) + (P.dom ? ", " + condOut(P.dom, "t") : "")); },
+      params: function(P) { return "mode=inverse&f=" + enc(P.f.src) + (P.dom ? "&dom=" + enc(condOut(P.dom, "a")) : "") + (P.ask === "test" ? "&ask=test" : "") + (P.at ? "&at=" + enc(numA(P.at)) : ""); },
+      qtext: function(P) { return (P.ask === "test" ? "is f(x) = " + fnRuleT(P.f) + (P.dom ? ", " + condOut(P.dom, "t") : "") + " one-to-one" : "inverse of f(x) = " + fnRuleT(P.f) + (P.dom ? ", " + condOut(P.dom, "t") : "") + (P.at ? "; f^-1(" + numT(P.at) + ")" : "")); },
       reads: function(P) { return defH(P.f) + (P.dom ? ", " + condH(P.dom) : "") + '<span class="sep">·</span>' + (P.ask === "test" ? tx("functions.rd.oneToOne") : tx("functions.rd.find", { w: callH("f<sup>−1</sup>", vI()) })); },
       record: function(P) {
         var o = invInfo(P),
@@ -7654,12 +7673,17 @@
         } else {
           a = "f⁻¹(x) = " + rnT(o.inv, "t") + (o.needDom ? tx("functions.rec.xIn", { s: setT(o.rng.set) }) : "");
           ah = "<b>f<sup>−1</sup>(x) = " + rnT(o.inv, "h") + "</b>" + (o.needDom ? tx("functions.rec.forXIn", { x: vI(), s: "<b>" + setH(o.rng.set) + "</b>" }) : "");
+          if (P.at) {
+            a = "f⁻¹(" + numT(P.at) + ") = " + (o.atV ? nfT(o.atV) : tx("functions.undef")) + "; " + a;
+            ah = "<b>f<sup>−1</sup>(" + numH(P.at) + ") = " + (o.atV ? valH(o.atV) : tx("functions.undef")) + "</b>; " + ah;
+          }
         }
         return { text: t, html: tx(withD ? "functions.rec.invDom" : "functions.rec.inv", { f: "<b>" + defH(P.f) + dh + "</b>" }), answer: plainT(a), answerHtml: ah, short: tx("functions.rec.invShort", { f: defT(P.f) + d }) };
       },
       fields: function(P) {
         var o = invInfo(P);
         if (P.ask === "test" || !o.one.ok) return [{ k: "v", label: P.ask === "test" ? tx("functions.iv.field") : "f⁻¹(x) =", type: P.ask === "test" ? "yesno" : "noinv", want: o.one.ok, P: P }];
+        if (P.at) return [{ k: "v", label: "f<sup>−1</sup>(" + numH(P.at) + ") =", type: "value", want: o.atV, undef: o.atV ? null : { undef: true }, mist: [] }];
         var f = [{ k: "v", label: "f<sup>−1</sup>(x) =", type: "expr", want: o.invF, vars: ["x"], simp: "none", mist: invMist(P), letters: ["x"], dom: o.rng.set }];
         if (o.needDom) f.push({ k: "d", label: tx("functions.cp.domOfK", { l: "f<sup>−1</sup>" }), type: "set", want: o.rng.set, v: "x", mist: [{ set: o.invDomNat, msg: tx("functions.iv.mistD1") }, { set: o.D, msg: tx("functions.iv.mistD2") }] });
         return f;
@@ -8557,7 +8581,7 @@
       }
       if (mode === "inverse") {
         if (g("f") === null) return null;
-        return { mode: "inverse", f: fnFrom(g("f"), "f"), dom: g("dom") ? condFrom(g("dom")) : null, ask: g("ask") === "test" ? "test" : "find" };
+        return { mode: "inverse", f: fnFrom(g("f"), "f"), dom: g("dom") ? condFrom(g("dom")) : null, ask: g("ask") === "test" ? "test" : "find", at: g("ask") !== "test" && g("at") !== null ? numFrom(g("at"), tx("functions.what.num")) : null };
       }
       if (mode === "piece") {
         if (g("pw") === null) return null;

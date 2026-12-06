@@ -1298,6 +1298,9 @@
         ["q=" + encodeURIComponent("find the domain of 1/(x-2) please"), ["~(−∞, 2) ∪ (2, ∞)"]],
         ["q=" + encodeURIComponent("if f(x) = 3x + 1 and g(x) = x^2, find g(f(2))"), ["49"]],
         ["q=" + encodeURIComponent("find f inverse of f(x) = 2x - 8"), ["4"]],
+        // f⁻¹(7) used to show only the inverse rule; f^{-1}(−1) a table of values
+        ["q=" + encodeURIComponent("f(x) = 2x + 1, find f^-1(7)"), ["3"]],
+        ["q=" + encodeURIComponent("if f(x) = √(x - 2), what is f^{-1}(-1)?"), ["~undefined"]],
         ["q=" + encodeURIComponent("f(x) = 2x if x <= 1, 5 - x if x > 1; find f(1)"), ["2"]]
       ],
       "college-statistics.html": [
@@ -2959,6 +2962,8 @@
         ["mode=compose&f=" + encodeURIComponent("x^2+1") + "&g=" + encodeURIComponent("2x-3") + "&ask=fg", ["2x^2-1"], "wrong"],
         ["mode=inverse&f=" + encodeURIComponent("2x+3"), ["(x-3)/2"], "right"],
         ["mode=inverse&f=" + encodeURIComponent("2x+3"), ["1/(2x+3)"], "wrong"],
+        ["mode=inverse&f=" + encodeURIComponent("2x+1") + "&at=7", ["3"], "right"],
+        ["mode=inverse&f=" + encodeURIComponent("2x+1") + "&at=7", ["15"], "wrong"],
         ["mode=func&pts=1,5;2,5;3,7", ["yes"], "right"],
         ["mode=parity&f=" + encodeURIComponent("x^3+1"), ["odd"], "wrong"]
       ],
