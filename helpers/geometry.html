@@ -7220,7 +7220,7 @@
       if (!piOpt && /\bround|nearest (?:tenth|hundredth|whole|thousandth)|decimal places?|to \d+ (?:dp|decimal)|\bcalculator\b/.test(s)) piOpt = "calc";
       if (/in terms of (?:π|pi)|exact (?:answer|value)|leave (?:it |your answer )?(?:in|with) (?:π|pi)/.test(s)) piOpt = "exact";
       // shapes and questions this page doesn't work out (it would only answer some other problem): say so instead
-      if (/semi-?circle|half (?:a |of a )?circle|quarter[- ]circle|hemispher|half (?:a |of a )?sphere|\bsectors?\b|\barc\b|\barc length|\bannulus|\bring\b|rhombus|\bkite\b|ellipse|\boval\b|frustum|torus/.test(s)) return null;
+      if (/semi-?circle|half (?:a |of a )?circle|quarter[- ]circle|hemispher|half (?:a |of a )?sphere|\bsectors?\b|\barc\b|\barc length|\bannulus|\bring\b|rhombus|\bkite\b|ellipse|\boval\b|frustum|torus|\bsimilar\b|\bscale factor\b/.test(s)) return null;
       if (/\b(?:with|whose|has|having)\s+(?:an?\s+|the\s+|its\s+)?(?:area|circumference|perimeter|volume|surface area)\b|\b(?:area|circumference|perimeter|volume)\s+(?:of\s+(?:the|a|an|this|that|my)\s+[a-z]+\s+)?(?:is|was|equals?)\s+\d/.test(s)) return null;
       if (/times (?:the|as (?:big|large) as)|\btwice\b|\bthrice\b|\d\s*x\s*[+\-]|[+\-]\s*\d*\s*x\b|\bmore than (?:the|twice|\d)|\bless than (?:the|twice|\d)/.test(s)) return null;
       if (/\b(?:pentagon|hexagon|heptagon|septagon|octagon|nonagon|decagon|dodecagon|polygon|[\d]+-?gon)\b/.test(s) && /\barea\b|\bperimeter\b|\bapothem\b|\bdiagonals?\b/.test(s)) return null;
@@ -7282,6 +7282,8 @@
       R = rest();
       if (has(/\bheron/) || (has(/\barea\b/) && has(/\bsides?\b|\btriangle\b/) && R.length === 3 && !has(/\bbase\b|\bheight\b|\bhigh\b|\btall\b|\bangles?\b|\bdeg\b|\bprism|pyramid|\bbox\b|\bcubes?\b|cylind|\bcones?\b|spher|rectang|trapez|parallelogram|circle|\bsquare\b|\blegs?\b|\bhyp/)))
         return out("area", "heron", R.length >= 3 ? { a: R[0], b: R[1], c: R[2] } : {});
+      // an equilateral triangle with one side: all three sides are that long
+      if (has(/\bequilateral\b/) && R.length === 1 && !has(/\bheight\b|\bhigh\b|\btall\b|\bprism|pyramid/)) return out("area", "heron", { a: R[0], b: R[0], c: R[0] });
 
       /* polygons */
       for (nm in QPOLY)
