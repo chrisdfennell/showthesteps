@@ -556,10 +556,12 @@
     }
     // doing it by hand on the scratch paper: "by hand 478 + 356", "scratch paper", "let me do 47 × 23 myself"
     if (/\b(?:by\s+hand|scratch\s+paper|on\s+paper|myself|let\s+me\s+(?:do|try|work))\b/.test(low)) {
-      var sum = s.replace(/\b(?:by\s+hand|scratch\s+paper|on\s+paper|myself|let\s+me\s+(?:do|try|work)(?:\s+it)?|do|work\s+out|i\s+want\s+to|can\s+i|please)\b/gi, " ").replace(/[?.!:]/g, " ").trim();
-      var opm = /^[\d.,\s]+([+\-−×x*÷\/])[\d.,\s+\-−×x*÷\/]*$/.exec(sum),
-        opk = opm && { "+": "add", "-": "sub", "−": "sub", "×": "mul", "x": "mul", "*": "mul", "÷": "div", "/": "div" } [opm[1]];
-      return go("scratch.html", opk ? "op=" + opk + "&" + qp(sum.replace(/\s+/g, "").replace(/[x×]/g, "*").replace(/÷/g, "/").replace(/−/g, "-")) : "", "doing it by hand");
+      var sum = s.replace(/\b(?:by\s+hand|scratch\s+paper|on\s+paper|myself|let\s+me\s+(?:do|try|work)(?:\s+it)?|do|work\s+out|i\s+want\s+to|can\s+i|please)\b/gi, " ").replace(/[?!:]|\.(?!\d)/g, " ").replace(/\s+/g, " ").trim();
+      // one kind of sign between plain numbers goes on the squared paper (+ − × ÷); anything else (3/4 + 1/2, 2x + 5 = 17) is
+      // worked line by line, which the page picks itself
+      var signs = /^[\d.,\s]+[+\-−×x*÷\/][\d.,\s+\-−×x*÷\/]*$/.test(sum) ? sum.replace(/[\d.,\s]/g, "").replace(/−/g, "-").replace(/[x×]/g, "*").replace(/\//g, "÷") : "",
+        opk = /^(.)\1*$/.test(signs) && { "+": "add", "-": "sub", "*": "mul", "÷": "div" } [signs.charAt(0)];
+      return go("scratch.html", opk ? "op=" + opk + "&" + qp(sum.replace(/\s+/g, "").replace(/[x×]/g, "*").replace(/÷/g, "/").replace(/−/g, "-")) : /\d/.test(sum) ? qp(sum) : "", "doing it by hand");
     }
     // a formula to solve for one of its letters (a literal equation): "solve A = lw for w", "make w the subject of A = lw",
     // "rearrange v = u + at for t", "isolate h in V = πr²h". It needs that wording, one = and two letters or more; the Balance

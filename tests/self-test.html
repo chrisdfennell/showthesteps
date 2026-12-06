@@ -1806,7 +1806,12 @@
         ["q=" + encodeURIComponent("let me do 47 x 23 myself"), ["1081"]],
         ["q=" + encodeURIComponent("one hundred forty-four divided by twelve"), ["12"]],
         ["q=" + encodeURIComponent("$12.50 + $3.75"), ["16.25"]],
-        ["q=" + encodeURIComponent("forty-seven plus thirty-eight"), ["85"]]
+        ["q=" + encodeURIComponent("forty-seven plus thirty-eight"), ["85"]],
+        // what the search box sends for "by hand 12.5 x 3.4", "by hand 3/4 + 1/2", "by hand 2x + 3 = 11" (it used to send
+        // 125 × 34, op=div for 3/4 + 1/2, and nothing at all for the equation)
+        ["op=mul&q=12.5*3.4", ["42.5"]],
+        ["q=" + encodeURIComponent("3/4 + 1/2"), ["5/4"]],
+        ["q=" + encodeURIComponent("2x + 3 = 11"), ["4"]]
       ],
       "graphing.html": [
         ["mode=points&task=midpoint&pts=2%2C3%3B8%2C-1", ["5", "1"]],
@@ -11870,7 +11875,14 @@
           ["4 into 100", "division.html"],
           // a decimal comma lost: 3,5 + 2,25 was sent as 35 + 225
           ["3,5 + 2,25", "addition.html", "3,5 + 2,25"],
-          ["1,234 + 5,678", "addition.html", "1234+5678"]
+          ["1,234 + 5,678", "addition.html", "1234+5678"],
+          // by hand: the decimal points were dropped (12.5 x 3.4 became 125 × 34), 3/4 + 1/2 went as a division, and an
+          // equation was left behind
+          ["by hand 12.5 x 3.4", "scratch.html", "12.5*3.4"],
+          ["by hand 100 - 0.01", "scratch.html", "100-0.01"],
+          ["by hand 3/4 + 1/2", "scratch.html", "3/4 + 1/2"],
+          ["by hand 2x + 3 = 11", "scratch.html", "2x + 3 = 11"],
+          ["by hand 478 + 356", "scratch.html", "478+356"]
         ];
         // in Spanish only arithmetic and percents were read: the rest went to the Balance Scale ("No conozco la palabra")
         var ES = [
