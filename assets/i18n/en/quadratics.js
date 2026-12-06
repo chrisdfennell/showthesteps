@@ -393,6 +393,7 @@ HelperI18n.add("en", {
   "quadratics.dv.err.over": "Type it as one polynomial over another, with brackets: <b>(x³ − 2x² + 4) ÷ (x − 3)</b>.",
   "quadratics.dv.err.num": "That’s dividing by a plain number — just divide each term by it. Divide by something with {v} in it, like <b>(x − 3)</b>.",
   "quadratics.dv.err.lower": "The top has a lower power than the bottom, so the quotient is 0 and the remainder is the whole top. Try a bigger top, like <b>(x³ − 2x² + 4) ÷ (x − 3)</b>.",
+  "quadratics.dv.err.simplify": "To simplify a fraction of polynomials, cancel the factors its top and bottom share — that’s on <a href=\"radicals.html?q={q}\">The Root Cellar</a>. (This tab divides polynomials into a quotient and a remainder.)",
   "quadratics.dv.err.big": "Up to {v}<sup>8</sup> on top and {v}<sup>4</sup> underneath, please.",
   "quadratics.dv.setup": "Set it up as long division: {d} outside, {n} inside, both with the highest power first.",
   "quadratics.dv.missing": " There’s no {m} term, so write <b>0</b> in its place — the columns must line up.",

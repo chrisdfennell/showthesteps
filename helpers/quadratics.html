@@ -4659,6 +4659,7 @@
       var s = cleanQ(typedWords(text), mode),
         P, mw;
       if (!s) throw new UserErr(EMPTY[mode]);
+      if (/\brational\s+expressions?\b|\blowest\s+terms\b/i.test(String(text))) throw new UserErr(tx("quadratics.dv.err.simplify", { q: esc(encodeURIComponent(String(text))) }));
       if (mode === "expand") {
         wordCheck(s);
         P = readExpand(s);
@@ -4678,7 +4679,11 @@
         var syn = /\bsynthetic(?:\s+division)?\b/i.test(s) ? "synth" : /\blong\s+division\b/i.test(s) ? "long" : null;
         s = s.replace(/\s*,?\s*\b(?:by|using|with)\s+(?:synthetic|long)\s+division\b|\b(?:synthetic|long)\s+division\b\s*:?/gi, " ").trim();
         wordCheck(s, /\b(?:divided|divide|by|into)\b/gi);
-        P = readDivide(s, syn || how || "long");
+        // "simplify (x^2 − 9)/(x^2 + 5x + 6)" asks to cancel factors (The Root Cellar), not for a quotient and remainder
+        var simp = /\b(?:simplify|reduce)\b/i.test(String(text)),
+          away = function() { return new UserErr(tx("quadratics.dv.err.simplify", { q: esc(encodeURIComponent(String(text))) })); };
+        try { P = readDivide(s, syn || how || "long"); } catch (e) { throw simp && e && e.user ? away() : e; }
+        if (simp && P.dm.r.length) throw away();
       } else {
         wordCheck(s, /\b(?:add|subtract|take|away|and|from|to|sum|difference|of|the)\b/gi);
         P = readOperate(s);

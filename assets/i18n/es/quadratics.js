@@ -392,6 +392,7 @@ HelperI18n.add("es", {
   "quadratics.dv.err.over": "Escríbelo como un polinomio entre otro, con paréntesis: <b>(x³ − 2x² + 4) ÷ (x − 3)</b>.",
   "quadratics.dv.err.num": "Eso es dividir entre un número solo — basta con dividir cada término entre él. Divide entre algo que tenga {v}, como <b>(x − 3)</b>.",
   "quadratics.dv.err.lower": "El dividendo tiene una potencia menor que el divisor, así que el cociente es 0 y el residuo es todo el dividendo. Prueba con un dividendo más grande, como <b>(x³ − 2x² + 4) ÷ (x − 3)</b>.",
+  "quadratics.dv.err.simplify": "Para simplificar una fracción de polinomios, cancela los factores que comparten el numerador y el denominador — eso está en <a href=\"radicals.html?q={q}\">The Root Cellar</a>. (Esta pestaña divide polinomios en un cociente y un residuo.)",
   "quadratics.dv.err.big": "Hasta {v}<sup>8</sup> en el dividendo y {v}<sup>4</sup> en el divisor, por favor.",
   "quadratics.dv.setup": "Plantéalo como división larga: {d} afuera, {n} adentro, los dos con la potencia más alta primero.",
   "quadratics.dv.missing": " No hay {m}, así que escribe <b>0</b> en su lugar — las columnas tienen que quedar alineadas.",
