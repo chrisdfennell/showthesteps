@@ -86,6 +86,7 @@ HelperI18n.add("en", {
   "division.fracFact": "<b>{q} R {r}</b>: the <b>{r}</b> left over is <b>{r}/{D}</b> of another {dvs}.",
   "division.fracFactSimp": "<b>{q} R {r}</b>: the <b>{r}</b> left over is <b>{r}/{D}</b> of another {dvs}, which simplifies to <b>{sn}/{sd}</b>.",
   "division.asDecimal": "As a decimal: <b>{x}</b>",
+  "division.beforeRounding": "Rounded to {n} decimal {n|place|places}, from <b>{x}</b>: look at the next digit, and round up for 5 or more.",
   "division.asFraction": "As a fraction: <b>{x}</b>",
   "division.asMixed": "As a mixed number: <b>{x}</b>",
   "division.evenNoFrac": "It divides evenly — no remainder, so no fraction needed.",

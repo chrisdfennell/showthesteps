@@ -1616,6 +1616,9 @@
         ["q=" + encodeURIComponent("three fourths divided by one half"), ["3/2"]],
         ["q=" + encodeURIComponent("2½ ÷ ½"), ["5"]],
         ["q=" + encodeURIComponent("50 ÷ 2"), ["25"]],
+        // rounding asked for in the problem: "Type a number in both boxes"
+        ["q=" + encodeURIComponent("22 ÷ 7 rounded to the nearest hundredth"), ["3.14"]],
+        ["q=" + encodeURIComponent("2 ÷ 3 to two decimal places"), ["0.67"]],
         // a decimal comma reads as the point, in Decimal (issue #21); a comma that groups thousands still does
         ["q=" + encodeURIComponent("5,24÷5"), ["1.048"]],
         ["q=" + encodeURIComponent("5,24÷5") + "&lang=es", ["1.048"]],

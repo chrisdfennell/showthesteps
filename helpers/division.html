@@ -2867,6 +2867,16 @@
         if (shift > 0) {
           facts.push(T("division.movedPoint", { n: shift }));
         }
+        if (S.round !== null && S.round !== undefined) { // rounded as asked, exactly: half rounds up
+          var k = S.round,
+            bN = BigInt(dvd.i + dvd.f) * 10n ** BigInt(dvs.f.length + k),
+            bM = BigInt(dvs.i + dvs.f) * 10n ** BigInt(dvd.f.length),
+            rs = ((2n * bN + bM) / (2n * bM)).toString();
+          while (rs.length <= k) rs = "0" + rs;
+          rs = commas(k ? rs.slice(0, -k) : rs) + (k ? "." + rs.slice(-k) : "");
+          facts.unshift(T("division.beforeRounding", { x: esc(qt.text) + (r.capped || r.repeat ? "…" : ""), n: k }));
+          value = '<span class="v">' + esc(rs) + "</span>";
+        }
       }
       band.innerHTML = head + value + '<div class="facts">' +
         facts.map(function(f) { return '<div class="fact">' + f + "</div>"; }).join("") + "</div>";
@@ -3240,6 +3250,7 @@
 
     function onInput() {
       commaFix = {};
+      S.round = null;
       S.dividend = elDividend.value;
       S.divisor = elDivisor.value;
       sizeInput(elDividend);
@@ -4360,12 +4371,19 @@
       var q = sp.get("q");
       if (q === null) { if (okAns) S.mode = ans; return; }
       if (window.HelperI18n) q = HelperI18n.normalize(q); // a problem typed in Spanish …: the words the reader knows
+      // "22 ÷ 7 rounded to the nearest hundredth", "10 ÷ 3 to 2 decimal places": the decimal, rounded
+      var rd = /[\s,;]*(?:(?:and\s+)?round(?:ed)?(?:\s+it)?\s+)?(?:to|correct to)\s+(?:the\s+nearest\s+(tenth|hundredth|thousandth|whole(?: number)?|one)|(\d|one|two|three)\s+decimal\s+places?)\s*[.?]?\s*$/i.exec(q);
+      S.round = null;
+      if (rd && rd.index > 0) {
+        S.round = rd[2] ? ({ one: 1, two: 2, three: 3 } [rd[2].toLowerCase()] || Number(rd[2])) : { tenth: 1, hundredth: 2, thousandth: 3 } [rd[1].toLowerCase()] || 0;
+        q = q.slice(0, rd.index);
+      }
       var p = readQ(q);
       S.nums = p.nums;
       if (p.nums === "frac") { S.frac = p.frac; if (okAns) S.mode = ans; return; }
       S.dividend = elDividend.value = fromComma(p.dividend); // 5,24 → 5.24 in the box and the address
       S.divisor = elDivisor.value = fromComma(p.divisor);
-      S.mode = okAns ? ans : p.ansHint || (/\./.test(S.dividend + S.divisor) ? "decimal" : "remainder");
+      S.mode = S.round !== null ? "decimal" : okAns ? ans : p.ansHint || (/\./.test(S.dividend + S.divisor) ? "decimal" : "remainder");
     }
     var copyTimer = null;
     $("copyBtn").addEventListener("click", function() {

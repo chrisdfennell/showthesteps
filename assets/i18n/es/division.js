@@ -85,6 +85,7 @@ HelperI18n.add("es", {
   "division.fracFact": "<b>{q} R {r}</b>: el <b>{r}</b> que sobra es <b>{r}/{D}</b> de otro {dvs}.",
   "division.fracFactSimp": "<b>{q} R {r}</b>: el <b>{r}</b> que sobra es <b>{r}/{D}</b> de otro {dvs}, que se simplifica a <b>{sn}/{sd}</b>.",
   "division.asDecimal": "Como decimal: <b>{x}</b>",
+  "division.beforeRounding": "Redondeado a {n} {n|lugar decimal|lugares decimales}, desde <b>{x}</b>: mira el dígito siguiente y redondea hacia arriba si es 5 o más.",
   "division.asFraction": "Como fracción: <b>{x}</b>",
   "division.asMixed": "Como número mixto: <b>{x}</b>",
   "division.evenNoFrac": "Se divide exactamente — no hay residuo, así que no hace falta una fracción.",
