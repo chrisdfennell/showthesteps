@@ -1877,7 +1877,12 @@
         ["q=" + encodeURIComponent("graph y equals 2x minus 3"), ["2", "-3"]],
         ["q=" + encodeURIComponent("calculate the slope of the line passing through A(1,1) and B(3,7)"), ["3"]],
         ["q=" + encodeURIComponent("find a line perpendicular to 3x - y = 4 that goes through (3, 1)"), ["-1/3", "2"]],
-        ["q=" + encodeURIComponent("(1/2, 1) and (3/2, 4)"), ["3"]]
+        ["q=" + encodeURIComponent("(1/2, 1) and (3/2, 4)"), ["3"]],
+        // an x-intercept was read as the y-intercept b: slope 2 and x-intercept 3 gave y = 2x + 3
+        ["q=" + encodeURIComponent("slope 2 and x-intercept 3"), ["2", "-6"]],
+        ["q=" + encodeURIComponent("line with x-intercept 4 and y-intercept -2"), ["1/2", "-2"]],
+        // the intercepts of a line typed as an equation: "already the equation of a line"
+        ["q=" + encodeURIComponent("find the intercepts of 2x - 5y = 10"), ["2/5", "-2"]]
       ],
       "geometry.html": [
         ["mode=figures&task=name&pts=A,B,C&seg=AC&ray=BC&line=AB", ["~a, b, c | ac | bc | ab | ∠bac, ∠abc, ∠acb"]],

@@ -404,6 +404,7 @@ HelperI18n.add("en", {
   "lines-and-slope.f.rel": "Parallel, perpendicular or neither",
   // ---- reading the problem ----
   "lines-and-slope.err.yintPt": "A <i class=\"vr\">y</i>-intercept is on the <i class=\"vr\">y</i>-axis, where <i class=\"vr\">x</i> = 0 — so it looks like <b>(0, b)</b>, not {p}.",
+  "lines-and-slope.err.xintPt": "An <i class=\"vr\">x</i>-intercept is on the <i class=\"vr\">x</i>-axis, where <i class=\"vr\">y</i> = 0 — so it looks like <b>(a, 0)</b>, not {p}.",
   "lines-and-slope.empty.slope": "Type two points like <b>(1, 2) and (5, 4)</b>, an equation like <b>y = 2x − 3</b>, or a rise and run like <b>rise 3, run 4</b>.",
   "lines-and-slope.empty.equation": "Give a slope and a point (<b>slope 2 through (1, 3)</b>), two points (<b>(1, 2) and (5, 4)</b>), or the slope and y-intercept (<b>m = 2, b = −3</b>).",
   "lines-and-slope.empty.convert": "Type the equation of a line, like <b>2x + 3y = 6</b> or <b>y − 2 = 3(x − 1)</b>.",

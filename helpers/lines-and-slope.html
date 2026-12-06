@@ -4543,10 +4543,16 @@
         throw new UserErr(EMPTY.slope);
       }
       if (mode === "equation") {
+        // an x-intercept is the point (a, 0), not b: "slope 2 and x-intercept 3" is y = 2x − 6
+        var xI = new RegExp("\\bx[-\\s]?int(?:ercept)?\\s*(?:is|of|at|=|:|equals)?\\s*(?:(" + NUMRE + ")|@(\\d+)@)").exec(low),
+          xP = xI ? (xI[1] ? { x: readNumber(xI[1]), y: ZERO } : g.pts[Number(xI[2])]) : null;
+        if (xP && (!xP.x || !isZ(xP.y))) throw new UserErr(tr("lines-and-slope.err.xintPt", { p: xP.x ? ptH(xP) : esc(xI[0]) }));
+        if (xI) low = low.replace(xI[0], " ");
         var bI = interceptNum(low, g.pts),
           sm = slopeNum(low),
           rr2 = riseRun(low);
-        var pts = g.pts.filter(function(p, i) { return !(bI && bI.pi === i); });
+        var pts = g.pts.filter(function(p, i) { return !(bI && bI.pi === i) && !(xI && xI[2] && Number(xI[2]) === i); });
+        if (xP) pts.push(xP);
         if (pts.length >= 2) {
           if (pts.length > 2) throw new UserErr(tr("lines-and-slope.err.manyPtsLine", { n: pts.length }));
           return { kind: "eq2", P1: pts[0], P2: pts[1] };
@@ -4645,6 +4651,7 @@
       var sm = slopeNum(gl);
       if (g.pts.length >= 2 && /slope|gradient|rate of change/.test(gl) && sm === undefined) return "slope";
       if (g.pts.length === 2 && /\b(?:find|what\s+is|what's|calculate|compute|determine|give)\s+(?:the\s+)?m\b|\bm\s*=\s*\?/.test(gl)) return "slope";
+      if (n === 1 && /intercept/.test(gl) && !/(^|[^a-z])[mb]\s*(=|:)/.test(gl)) return "graph"; // the intercepts of a line
       if (/(^|[^a-z])[mb]\s*(=|:)|y[- ]?int|intercept/.test(gl)) return "equation";
       if (g.pts.length >= 1 && (sm !== undefined || /equation|\bline\b[^@]*\b(?:through|passing|containing|goes|going|crosses|connecting|joining)\b|\bwhat\s+line\b|\bwrite\b|find the line/.test(gl))) return "equation";
       if (g.pts.length >= 2) return "slope";

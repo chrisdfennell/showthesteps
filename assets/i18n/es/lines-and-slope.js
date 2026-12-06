@@ -404,6 +404,7 @@ HelperI18n.add("es", {
   "lines-and-slope.f.rel": "Paralelas, perpendiculares o ninguna de las dos",
   // ---- reading the problem ----
   "lines-and-slope.err.yintPt": "Una intersección con el eje <i class=\"vr\">y</i> está en el eje <i class=\"vr\">y</i>, donde <i class=\"vr\">x</i> = 0 — así que se ve como <b>(0, b)</b>, no como {p}.",
+  "lines-and-slope.err.xintPt": "Una intersección con el eje <i class=\"vr\">x</i> está en el eje <i class=\"vr\">x</i>, donde <i class=\"vr\">y</i> = 0 — así que se ve como <b>(a, 0)</b>, no como {p}.",
   "lines-and-slope.empty.slope": "Escribe dos puntos como <b>(1, 2) y (5, 4)</b>, una ecuación como <b>y = 2x − 3</b>, o una elevación y un avance como <b>elevación 3, avance 4</b>.",
   "lines-and-slope.empty.equation": "Da una pendiente y un punto (<b>pendiente 2 que pasa por (1, 3)</b>), dos puntos (<b>(1, 2) y (5, 4)</b>), o la pendiente y la intersección con el eje y (<b>m = 2, b = −3</b>).",
   "lines-and-slope.empty.convert": "Escribe la ecuación de una recta, como <b>2x + 3y = 6</b> o <b>y − 2 = 3(x − 1)</b>.",
