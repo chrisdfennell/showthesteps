@@ -41,7 +41,7 @@ jobs:
           # A thorough run is split in two, because headless Chrome's time budget for one page runs out on the whole site.
           if [ "$DEPTH" = "thorough" ]; then
             runs="depth=thorough&pages=number-sense,addition,subtraction,multiplication,division,scratch,fractions,percents,factors,integers,ratios,exponents,pemdas,algebra,lines,quadratics,functions,radicals,complex-numbers,unit-conversions,money-math,aviation
-          depth=thorough&pages=graphing,geometry,stats,wordproblems,probability,counting,logarithms,sequences,trigonometry,calculus,college-statistics,matrices-and-vectors,flashcards,reference,results,daily,qr,keypad,tutor"
+          depth=thorough&pages=graphing,geometry,stats,wordproblems,probability,counting,logarithms,sequences,trigonometry,calculus,college-statistics,matrices-and-vectors,flashcards,reference,results,daily,qr,keypad,notices,tutor"
           else
             runs="depth=quick"
           fi

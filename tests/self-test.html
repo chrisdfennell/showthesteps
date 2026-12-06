@@ -603,6 +603,7 @@
       { page: "voice.js", name: "Say the problem (voice.js)", kind: "tool" },
       { page: "i18n.js", name: "Languages (i18n.js)", kind: "tool" },
       { page: "keypad", name: "Math keys (tools.js)", kind: "tool" },
+      { page: "notices", name: "Send this problem (tools.js)", kind: "tool" },
       { page: "speech", name: "Math in words (tools.js, a11y.js)", kind: "tool" },
       { page: "tutor.html", name: "Tutor me (tutor.js)", kind: "tool" },
       { page: "play.html", name: "Play (play.js)", kind: "tool" }
@@ -12547,6 +12548,34 @@
             });
           });
         });
+      },
+      /* Send this problem (tools.js): a notice that hands the problem, typed in, to another page read it, so it offers no
+         Send and isn't counted as couldn't read (3/5 + 2 1/4 on the Fraction Bar was sent as unreadable); a real
+         couldn't-read notice still offers it */
+      "notices": function(T) {
+        var cases = [
+            ["fractions.html?q=" + encodeURIComponent("3/5 + 2 1/4"), true],
+            ["fractions.html?q=" + encodeURIComponent("blue cheese"), false]
+          ],
+          np = 0,
+          nf = 0;
+        return cases.reduce(function(chain, c) {
+          return chain.then(function() {
+            return load(c[0]).then(function(fr) {
+              var w = fr.f.contentWindow,
+                n = docOf(fr).querySelector(".notice"),
+                got = n && w.HelperTools && w.HelperTools.handsOff ? w.HelperTools.handsOff(n) : null;
+              if (got === c[1]) {
+                np++;
+                pass();
+              } else {
+                nf++;
+                fail(T.page, "known answer", c[0] + ": " + (n ? "handsOff() is " + got + ", expected " + c[1] + "; the notice says “" + n.textContent.replace(/\s+/g, " ").trim().slice(0, 120) + "”" : "no notice"), c[0]);
+              }
+              drop(fr);
+            });
+          });
+        }, Promise.resolve()).then(function() { score(T.page, "known", np, nf); });
       },
       /* Tutor me (practice=tutor, tutor.js): every step is asked about before it's shown, with 3 or 4 different
          choices and one right one; a wrong pick keeps the question, the right one shows exactly the next step; the

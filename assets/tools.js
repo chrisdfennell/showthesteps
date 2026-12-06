@@ -2243,13 +2243,21 @@
     notice.appendChild(box);
   }
 
+  // a notice that sends the problem on to another page, typed in ("Work 3/5 + 2 1/4 on the addition page →"), was read:
+  // it gets no "Send this problem" and isn't counted as couldn't read
+  function handsOff(notice) {
+    return [].some.call(notice.querySelectorAll("a[href]"), function(a) {
+      return a.pathname.replace(/\.html$/, "") !== location.pathname.replace(/\.html$/, "") && /[?&]q=[^&]/.test(a.search);
+    });
+  }
+
   function watchNotices() {
     var t = null;
 
     function check() {
       var gc = window.goatcounter,
         notice = visibleNotice();
-      if (!notice || !gc || typeof gc.count !== "function") return;
+      if (!notice || handsOff(notice) || !gc || typeof gc.count !== "function") return;
       offerSend(notice, gc);
       var key = location.search || "-";
       if (countedNotices[key]) return;
@@ -2348,7 +2356,7 @@
     })();
   });
 
-  window.HelperTools = { settings: function() { return S; }, setBig: setBig, setScale: setScale, showQR: showQR, showEmbed: showEmbed, words: words, togglePad: togglePad, voiceScore: voiceScore, spoken: spoken, speechLang: speechLang, speechWords: function() { return MATH.lex(); }, version: SITE_VERSION };
+  window.HelperTools = { settings: function() { return S; }, setBig: setBig, setScale: setScale, showQR: showQR, showEmbed: showEmbed, words: words, togglePad: togglePad, voiceScore: voiceScore, spoken: spoken, speechLang: speechLang, speechWords: function() { return MATH.lex(); }, handsOff: handsOff, version: SITE_VERSION };
   // the bar, the buttons and the menus are built once the strings of the visitor's language are in (on a page that
   // doesn't load i18n.js in its <head>, nav.js fetches them just after this file runs); without i18n.js, in English
   var started = false;
