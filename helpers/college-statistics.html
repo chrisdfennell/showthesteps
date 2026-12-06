@@ -2409,6 +2409,12 @@
     /* ===================== reading what is typed ===================== */
     var NUMS = "(-?(?:\\d+(?:\\.\\d+)?|\\.\\d+))";
 
+    /* one comma between digits that can't be grouping thousands is a decimal comma: P(Z > 1,96), mean 75,2, 0,975
+       (1,234 still groups thousands, and a list like 1,2,3 is left alone) */
+    function decComma(s) {
+      return s.replace(/(^|[^\d.,])(\d+),(\d+)(?![\d.]|\s*,\s*\d)/g, function(m, pre, a, b) { return pre + a + (/^[1-9]\d{0,2}$/.test(a) && b.length === 3 ? "," : ".") + b; });
+    }
+
     function normQ(text, keepCommas) {
       var s = String(text == null ? "" : text);
       // a problem's label and the polite words around it ("Problem 4:", "Q3)", "can you please", "step by step", "show your work")
@@ -2423,7 +2429,7 @@
         .replace(/\bx[\s-]?bar\b/gi, " xbar ").replace(/\bp[\s-]?hat\b/gi, " phat ")
         .replace(/\bH\s*(?:₀|0|o)(?=\s*[:=]|\s+(?:mu|p)\b)/gi, " h0 ").replace(/\bH\s*(?:ₐ|a|1)(?=\s*[:=]|\s+(?:mu|p)\b)/gi, " ha ")
         .replace(/68\s*-?\s*95\s*-?\s*99\.7/g, " empirical ");
-      if (!keepCommas) s = s.replace(/(\d),(?=\d{3}(?![\d.]))/g, "$1");
+      if (!keepCommas) s = decComma(s).replace(/(\d),(?=\d{3}(?![\d.]))/g, "$1");
       return " " + s.toLowerCase().replace(/\s+/g, " ") + " ";
     }
 
@@ -4967,7 +4973,7 @@
       s = s.replace(/^(?:about|approx(?:imately)?|~|≈)\s*/, "");
       var less = /^[<≤]\s*/.test(s);
       s = s.replace(/^[<≤]\s*/, "");
-      s = s.replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/\s*(?:points?|hours?|minutes?|inches|in|grams?|g|units?)\.?$/, "");
+      s = decComma(s).replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/\s*(?:points?|hours?|minutes?|inches|in|grams?|g|units?)\.?$/, "");
       var m = /^(-?)\s*(\d*)(?:\.(\d*))?\s*(%?)$/.exec(s),
         sc;
       if (m && (m[2] !== "" || (m[3] || "") !== "")) {

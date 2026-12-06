@@ -1305,6 +1305,10 @@
         ["mode=normal&mu=70&sd=10&type=between&a=60&b=80", ["0.6826"]],
         ["mode=normal&mu=500&sd=100&type=top&p=10", ["628"]],
         ["q=" + encodeURIComponent("P(Z > 1.23)"), ["0.1093"]],
+        // a decimal comma: 1,96 was read as 1 (0.1587), and 0,975 as 975
+        ["q=" + encodeURIComponent("P(Z > 1,96)"), ["0.0250"]],
+        ["q=" + encodeURIComponent("P(X < 70,5), mean 75,2, sd 5"), ["0.1736"]],
+        ["q=" + encodeURIComponent("binomial n=10, p=0,3, P(X=2)"), ["0.2335"]],
         ["mode=normal&mu=70&sd=10&type=between&a=50&b=90&rule=1", ["95"]],
         ["mode=binom&n=10&p=0.3&ask=eq&k=4", ["0.2001"]],
         ["mode=binom&n=20&p=0.5&ask=ge&k=12", ["0.2517"]],
