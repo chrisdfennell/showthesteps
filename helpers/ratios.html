@@ -4196,6 +4196,13 @@
       var after = rest.slice(M.end),
         mapNear = /^\s*(?:on (?:the |a )?|in (?:the |a )?)?(map|model|drawing|plan|blueprint|photo|picture)\b/.test(after);
       var toMap = !mapNear && (REAL_RE.test(rest) || M.u === "km" || M.u === "mi");
+      // a question after the measurement says which one is asked for: "4 cm apart on the map. How far apart in real life?"
+      var ask = /\b(?:how|what|find)\b[^;.]*$/.exec(rest);
+      if (ask && ask.index >= M.end) {
+        var askReal = REAL_RE.test(ask[0]),
+          askMap = /\b(?:map|model|drawing|plan|blueprint|photo|picture)\b/.test(ask[0]);
+        if (askReal !== askMap) toMap = askMap;
+      }
       var k = dvd(b, a),
         sys = LEN[M.u].s,
         scT = nt(a) + ":" + nt(b),
@@ -4971,7 +4978,13 @@
         if (k3 && sameNoun(k3[2], m[6])) return done(m[1] + ":" + m[4] + ", the second part is " + k3[1], "share");
         if (k3 && sameNoun(k3[2], m[3])) return done(m[1] + ":" + m[4] + ", the first part is " + k3[1], "share");
       }
-      if (explicit && shareWords && !/=/.test(s) && !/\b(?:first|second|third|fourth) part\b|\bdifference\b|\bmore than\b|\bless than\b|\bfewer than\b/.test(s)) {
+      // "the ratio of red to blue is 4:7. There are 15 more blue than red": the difference between the parts
+      var more = /(\d*\.?\d+)\s+(?:more|less|fewer)\b(?: [a-z]+){0,2} than\b/.exec(s),
+        r2 = /(\d*\.?\d+)\s*(?::|\s+to\s+)\s*(\d*\.?\d+)/.exec(s);
+      if (more && r2 && !/=|\$|\b(?:share|shared|split|divide|divided)\b/.test(s) && (s.match(/\d*\.?\d+/g) || []).length === 3)
+        return done(r2[1] + ":" + r2[2] + ", the difference is " + more[1], "share");
+      // a map or model scale ("scale 1:50, 3 cm on the map is how many cm") and "15 more blue than red" aren't parts of a share
+      if (explicit && shareWords && !/=/.test(s) && !/\b(?:first|second|third|fourth) part\b|\bdifference\b|\b(?:more|less|fewer)\b(?: [a-z]+){0,2} than\b|\b(?:scale|map|model|drawing|blueprint)\b/.test(s)) {
         var rm = /(\d*\.?\d+(?:\s*:\s*\d*\.?\d+)+|\d*\.?\d+\s+to\s+\d*\.?\d+)/.exec(s),
           rat = rm[1].replace(/\s*to\s*/g, ":").replace(/\s+/g, "");
         var others = [],

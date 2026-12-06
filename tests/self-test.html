@@ -1783,7 +1783,14 @@
         ["q=" + encodeURIComponent("the ratio of flour to sugar is 2:3. if you use 9 cups of sugar, how much flour?"), ["6"]],
         ["q=" + encodeURIComponent("3 is to 4 as x is to 20"), ["15"]],
         ["q=" + encodeURIComponent("split ninety dollars in the ratio 2:3:4"), ["20", "30", "40"]],
-        ["q=" + encodeURIComponent("Which is cheaper, 8 pens for $2 or 12 pens for $2.76?"), ["~offer b"]]
+        ["q=" + encodeURIComponent("Which is cheaper, 8 pens for $2 or 12 pens for $2.76?"), ["~offer b"]],
+        // a scale with "how many" was shared out (share 3 in 1:50 = 1/17), and a question asking for the real size was worked backward (0.00008 cm)
+        ["q=" + encodeURIComponent("scale 1:50, 3 cm on the map is how many cm"), ["1.5", "~m"]],
+        ["q=" + encodeURIComponent("A map has a scale of 1:50000. Two towns are 4 cm apart on the map. How far apart are they in real life?"), ["2", "~km"]],
+        ["q=" + encodeURIComponent("The scale is 1:24. The model car is 20 cm long. How long is the real car?"), ["4.8", "~m"]],
+        ["q=" + encodeURIComponent("scale 1:100, how many cm is 3 m in real life on the drawing"), ["3", "~cm"]],
+        // "15 more blue than red" was taken as the blue part (8 4/7 red)
+        ["q=" + encodeURIComponent("The ratio of red to blue marbles is 4:7. There are 15 more blue than red. How many red?"), ["20", "35"]]
       ],
       "stats.html": [
         ["mode=center&q=4, 8, 6, 5, 7", ["6"]],
