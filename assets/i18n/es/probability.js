@@ -278,6 +278,7 @@ HelperI18n.add("es", {
   "probability.err.spinDescribe": "Describe la ruleta: <b>8 partes iguales, 3 son rojas</b>, <b>rojo, azul, verde</b>, o tamaños como <b>rojo 90°, azul 270°</b>.",
   "probability.err.sumKinds": "Esta página encuentra una suma igual a un número, mayor o menor que él — como <b>suma de 7</b> o <b>suma mayor que 9</b>. Una suma par, impar o prima es una lista de sumas: calcula cada una y suma las probabilidades.",
   "probability.err.sumTwo": "Aquí, una suma a la vez — como <b>suma de 7</b>. Para dos sumas (“7 u 11”), encuentra cada una y súmalas: no pueden pasar las dos a la vez.",
+  "probability.err.picks": "Esta página resuelve una o dos extracciones. Para {k} sacados a la vez sin devolver ninguno, multiplica las probabilidades extracción por extracción, con uno menos para elegir cada vez: por ejemplo, 3 niñas elegidas de 12 niños y 18 niñas es 18/30 × 17/29 × 16/28.",
   "probability.err.what": "¿Qué se usa? Escribe <b>un dado</b>, <b>una moneda</b>, <b>una ruleta</b>, <b>una bolsa con 3 rojas y 5 azules</b>, <b>una baraja</b> o <b>números del 1 al 20</b>. {empty}",
   "probability.err.product": "Esta página trabaja con la <b>suma</b> de los números (como <b>suma de 7</b>), con dobles, o con lo que muestra cada uno. Para un producto o una diferencia, haz la lista de resultados con <b>dos dados, tabla</b> y cuéntalos.",
   "probability.err.goTo": "{why} Prueba la pestaña <b>{tab}</b>.",

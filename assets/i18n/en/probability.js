@@ -276,6 +276,7 @@ HelperI18n.add("en", {
   "probability.err.spinDescribe": "Describe the spinner: <b>8 equal parts, 3 are red</b>, <b>red, blue, green</b>, or sizes like <b>red 90°, blue 270°</b>.",
   "probability.err.sumKinds": "This page finds a sum equal to, more than or less than a number — like <b>sum of 7</b> or <b>sum more than 9</b>. An even, odd or prime sum is a list of sums: work each one out and add the chances.",
   "probability.err.sumTwo": "One sum at a time here — like <b>sum of 7</b>. For two sums (“7 or 11”), find each one and add them: they can’t both happen.",
+  "probability.err.picks": "This page works out one or two picks. For {k} picked at once without putting any back, multiply the chances pick by pick, with one fewer to choose from each time: for example, 3 girls picked from 12 boys and 18 girls is 18/30 × 17/29 × 16/28.",
   "probability.err.what": "What’s being used? Say <b>a die</b>, <b>a coin</b>, <b>a spinner</b>, <b>a bag of 3 red and 5 blue</b>, <b>a deck of cards</b> or <b>numbers 1 to 20</b>. {empty}",
   "probability.err.product": "This page works with the <b>sum</b> of the numbers (like <b>sum of 7</b>), doubles, or what each one shows. For a product or a difference, list the outcomes with <b>two dice, table</b> and count them.",
   "probability.err.goTo": "{why} Try the <b>{tab}</b> tab.",

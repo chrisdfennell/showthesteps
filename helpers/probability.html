@@ -3142,6 +3142,8 @@
         T.draws = true;
         eatM(m, "2 times");
       }
+      // 3 or more picked at once ("3 are chosen", "draw 3 cards"): more picks than this page shows
+      if (!T.draws && (m = one(/\b(?:draw|pick|take|choose|select|pull|deal)(?:s|ed|ing|n)? (?:out )?([3-9]|1\d)\b(?! times| or |-)|\b([3-9]|1\d) (?:[a-z]+ )?(?:are|is|were|will be|get) (?:randomly )?(?:chosen|picked|drawn|selected|taken|dealt)\b|\b([3-9]|1\d) cards (?:are |were )?(?:drawn|dealt)\b/))) T.many = +(m[1] || m[2] || m[3]);
       // tries: "60 times, how many", "27 times in 50 flips"
       T.how = T.asked = /\bhow many\b|\bexpect|\bpredict|\babout how\b|\bestimate\b|\bwould you\b|\bnumber of times\b/.test(s);
       // "at least 1 head in 3 flips", "exactly 2 sixes in 10 rolls" ask a chance: not results that happened
@@ -3299,7 +3301,7 @@
       // "spin it twice", "flip a coin 3 times, P(exactly 2 heads)": a few repeats are stages, not an experiment
       // (unless that's too many outcomes to list and it asks a count, like at least one 6 in 3 rolls: that's worked out by multiplying)
       if (T.n !== null && T.k === null && !T.asked && T.n >= 2 && T.n <= 3 && T.stages.length === 1 && T.stages[0].kind !== "bag" && T.stages[0].kind !== "deck" && T.stages[0].kind !== "nums" &&
-        !(Math.pow(T.stages[0].outs.length, T.n) > 72 && findCount(T.rest(), T.stages))) {
+        !(Math.pow(T.stages[0].outs.length, T.n) > 72 && (findCount(T.rest(), T.stages) || /\b(?:every|each) time\b|\bin a row\b/.test(s)))) {
         for (var r2 = 1; r2 < T.n; r2++) T.stages.push(parseExp(T.stages[0].code));
         T.n = null;
         T.how = false;
@@ -3527,11 +3529,13 @@
         Es = T.stages,
         guess = null,
         P;
+      if (T.many && Es.length === 1 && ["bag", "deck", "nums"].indexOf(Es[0].kind) >= 0) throw new UserErr(tx("probability.err.picks", { k: T.many }));
       if (!Es.length) {
         // nothing named: "P(4)" or "probability of an even number" means a die, but only when nothing else is in the words
         // ("sin 30", "area of a circle with radius 5", "P(A) = 0.3" are not about a die)
         var left = r.replace(/\b(?:probability|probabilities|chance|chances|odds|likelihood|of|the|a|an|what|whats|is|are|find|p|getting|get|rolling|roll|rolled|number|numbers|it|that|will|be|in|on|for|to|landing|land|lands|showing|show|shows|up|comes|come|an|and|or|not|even|odd|prime|primes|square|squares|perfect|greater|more|less|than|fewer|smaller|bigger|higher|lower|larger|at|least|most|multiple|multiples|factor|factors|over|under|above|below|calculate|compute|please|determine|answer|as|fraction|decimal|percent|simplest|form|write|give|your|its|with|s|can|you|solve|step|by|show|work|me|help|thanks|how|likely|so|do|i|we|whats|exactly|no)\b|[\d\s.,:=%\/-]+/g, "");
-        if (findAtoms(r, mkDie(6)).length && !left.trim()) Es = T.stages = [mkDie(6)];
+        // a given value or odds ("P(A) = 1.2", "odds of 3 to 5") aren't a roll of a die either
+        if (findAtoms(r, mkDie(6)).length && !left.trim() && !/=\s*-?\.?\d|\d\.\d|\bodds\b.*\d\s*(?:to|:)\s*\d/.test(T.s)) Es = T.stages = [mkDie(6)];
         else throw new UserErr(tx("probability.err.what", { empty: EMPTY[tab || "simple"] }));
       }
       // "heads 3 times in a row", "a 6 both times": the same thing again and again, one event named for every stage
