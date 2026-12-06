@@ -1006,7 +1006,9 @@
         ["q=" + encodeURIComponent("50 gallons 50 to 120 degrees BTU"), ["29155"]],
         ["mode=heater&task=time&gal=50&t1=50&t2=120&rate=4500&ru=w", ["1.9", "29155"]],
         ["mode=heater&task=time&gal=40&dt=60&rate=40000&ru=btuh&eff=80", ["0.62", "19992"]],
-        ["mode=heater&task=rec&dt=90&rate=40000&ru=btuh&eff=76", ["40.5"]]
+        ["mode=heater&task=rec&dt=90&rate=40000&ru=btuh&eff=76", ["40.5"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("1,5 tons to BTU"), ["18000"]]
       ],
       "machining.html": [
         ["q=" + encodeURIComponent("SFM 100 drill 1/2 inch rpm"), ["764"]],
@@ -1047,7 +1049,9 @@
         ["mode=weld&task=filler&joint=fillet&leg=3/8&len=10ft&proc=smaw", ["2.39", "3.68"]],
         ["q=" + encodeURIComponent("hole 1.000 +0.002 shaft 0.998 -0.001 fit"), ["1", "1.002", "0.997", "0.998", "0.005", "0.002", "~clearance"]],
         ["q=" + encodeURIComponent("1.250 ± 0.005 limits"), ["1.255", "1.245", "0.01"]],
-        ["mode=fit&task=fit&hn=0.750&hp=0.001&hm=0&sn=0.7520&sp=0.0005&sm=0.0005", ["0.0025", "0.0005", "~interference"]]
+        ["mode=fit&task=fit&hn=0.750&hp=0.001&hm=0&sn=0.7520&sp=0.0005&sm=0.0005", ["0.0025", "0.0005", "~interference"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("SFM 100 drill 0,5 inch rpm"), ["764"]]
       ],
       "automotive.html": [
         ["q=" + encodeURIComponent("gear ratio 41 teeth 11 teeth"), ["3.73"]],
@@ -1092,7 +1096,9 @@
         ["mode=shop&task=inv&hrs=1.8&rate=135&parts=64.50,22.75&mk=40&tax=6.5&taxon=all", ["243.00", "122.15", "23.73", "388.88"]],
         ["q=" + encodeURIComponent("$80 part 40% markup"), ["112.00", "32.00"]],
         ["mode=shop&task=markup&cost=80&mg=40", ["133.33"]],
-        ["mode=shop&task=markup&cost=60&price=90", ["50", "33.33", "30.00"]]
+        ["mode=shop&task=markup&cost=60&price=90", ["50", "33.33", "30.00"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("350 miles 12,5 gallons mpg"), ["28"]]
       ],
       "business.html": [
         ["q=" + encodeURIComponent("cost $12 price $20 markup and margin"), ["8", "66.67", "40"]],

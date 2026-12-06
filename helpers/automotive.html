@@ -4846,7 +4846,13 @@
     }
 
     // the problem typed: read in the visitor's language, else as it was typed (English on a Spanish page)
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var n = i18nQ(text);
       if (n === text) return readProblem0(mode, text);
       try { return readProblem0(mode, n); } catch (e) {
