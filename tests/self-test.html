@@ -2025,6 +2025,43 @@
         ["q=" + encodeURIComponent("Split $60 in the ratio 2:3. How much is the larger share?"), ["36"]],
         ["q=" + encodeURIComponent("Tim and Sue share $60 in the ratio 2:3. How much does Sue get?"), ["36"]],
         ["q=" + encodeURIComponent("Share 35 marbles in the ratio 3:4. How many marbles is the smaller share?"), ["15"]],
+        // a percent added on (tip, tax, interest, markup) asked as a total, and simple interest for so many years: it gave
+        // only the percent of the amount ($9, $100); two different percents (off, then tax) aren't answered with one of them
+        ["q=" + encodeURIComponent("The dinner cost $60 and they left a 15% tip. What was the total cost?"), ["69"]],
+        ["q=" + encodeURIComponent("The bill at a restaurant is $45. You leave a 20% tip. How much is the tip?"), ["9"]],
+        ["q=" + encodeURIComponent("A shirt costs $25. The sales tax is 6%. How much does the shirt cost with tax?"), ["26.50"]],
+        ["q=" + encodeURIComponent("Find the simple interest on $2,000 at 5% per year for 3 years."), ["300"]],
+        ["q=" + encodeURIComponent("Sara deposits $500 in an account that pays 4% simple interest. How much will she have after 2 years?"), ["540"]],
+        ["q=" + encodeURIComponent("A store buys a lamp for $40 and marks it up 35%. What is the selling price?"), ["54"]],
+        ["q=" + encodeURIComponent("The price of a bike was $150. The price increased by 10%. What is the new price?"), ["165"]],
+        ["q=" + encodeURIComponent("A jacket costs $80. It is on sale for 25% off. Sales tax is 8%. What is the final price?"), ["!couldn’t tell what kind of story"]],
+        // a distance at a speed, asked how long, divides (it gave 1/3 of a mile or 10,800 miles); an average speed is read
+        ["q=" + encodeURIComponent("How long does it take to drive 180 miles at 60 miles per hour?"), ["3"]],
+        ["q=" + encodeURIComponent("A car travels at 60 miles per hour. How long will it take to travel 180 miles?"), ["3"]],
+        ["q=" + encodeURIComponent("A train travels 240 miles in 4 hours. What is its average speed?"), ["60"]],
+        // a rectangle's perimeter, and a side from the perimeter (it gave 2 fencings, 4 feet, 28 m); an area told "14 by 12"
+        ["q=" + encodeURIComponent("A rectangular garden is 12 feet long and 8 feet wide. How much fencing is needed to go around it?"), ["40"]],
+        ["q=" + encodeURIComponent("A rectangular garden is 12 feet long and 8 feet wide. What is the perimeter of the garden?"), ["40"]],
+        ["q=" + encodeURIComponent("A rectangle has a perimeter of 40 m and a length of 12 m. What is its width?"), ["8"]],
+        ["q=" + encodeURIComponent("A farmer has 60 feet of fencing for a rectangular pen. The pen is 18 feet long. How wide can it be?"), ["12"]],
+        ["q=" + encodeURIComponent("A rectangular room is 14 feet by 12 feet. How many square feet of carpet are needed?"), ["168"]],
+        // two amounts told by how they compare and their total ("together they have 48" isn't one person's amount: it gave
+        // 144, 46, 90 and 144 ft)
+        ["q=" + encodeURIComponent("Jon has 3 times as many stamps as Al. Together they have 48 stamps. How many stamps does Al have?"), ["12"]],
+        ["q=" + encodeURIComponent("Ann has 6 more marbles than Ben. Together they have 40 marbles. How many marbles does Ben have?"), ["17"]],
+        ["q=" + encodeURIComponent("Jon has twice as many stamps as Al. They have 45 stamps in all. How many stamps does Jon have?"), ["30"]],
+        ["q=" + encodeURIComponent("Mia has 4 fewer books than Zoe. They have 30 books altogether. How many books does Mia have?"), ["13"]],
+        ["q=" + encodeURIComponent("A rope 48 feet long is cut into two pieces. One piece is 3 times as long as the other. How long is the shorter piece?"), ["12"]],
+        ["q=" + encodeURIComponent("Sue has 3 times as many pens as Max. Max has 4 pens. How many pens do they have altogether?"), ["16"]],
+        // "3/8 of them are boys. How many girls?" asks the other part (it gave 12); "scored 85, 90, 78 and 92" is read by the
+        // average-needed form; a lunch break between two clock times, or an average, isn't answered as a plain difference
+        ["q=" + encodeURIComponent("There are 32 students. 3/8 of them are boys. How many girls are there?"), ["20"]],
+        ["q=" + encodeURIComponent("A class has 30 students. 2/5 of the students are girls. How many boys are in the class?"), ["18"]],
+        ["q=" + encodeURIComponent("There are 32 students. 3/8 of them are boys. How many boys are there?"), ["12"]],
+        ["q=" + encodeURIComponent("Lisa scored 85, 90, 78 and 92 on her first four tests. What does she need on the fifth test to have an average of 88?"), ["95"]],
+        ["q=" + encodeURIComponent("Lisa's scores are 85, 90, 78 and 92. What score does she need on the next test to average 88?"), ["95"]],
+        ["q=" + encodeURIComponent("Ann worked from 8:30 a.m. to 4:45 p.m. with a 45-minute lunch break. How long did she work?"), ["!couldn’t tell what kind of story"]],
+        ["q=" + encodeURIComponent("The average of 4 numbers is 15. What is their sum?"), ["!couldn’t tell what kind of story"]],
         // several of each of two things at a price each (money, kind=each2): a visitor sent the first one (issue #9)
         ["q=" + encodeURIComponent("Marcus bought 2.5 pounds of apples for $1.80 per pound and 1.25 pounds of bananas for $0.60 per pound. How much money did Marcus spend in total?"), ["5.25"]],
         ["q=" + encodeURIComponent("Lena buys 3 notebooks at $2.50 each and 2 pens at $1.25 each. She pays with a $20 bill. How much change does she get?"), ["10"]],

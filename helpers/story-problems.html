@@ -4354,9 +4354,16 @@
       kinds: [
         ["of", tr("story-problems.percent.percentOf")],
         ["off", tr("story-problems.percent.salePrice")],
-        ["save", tr("story-problems.percent.howMuchYouSave")]
+        ["save", tr("story-problems.percent.howMuchYouSave")],
+        ["up", tr("story-problems.percent.up.kindUp")],
+        ["int", tr("story-problems.percent.up.kindInt")]
       ],
       fields: function(P) {
+        if (P.kind === "up" || P.kind === "int") return [
+          ["a", tr("story-problems.percent.up.fieldA"), "$"],
+          ["p", tr("story-problems.percent.up.fieldP"), "%"],
+          ["n", tr("story-problems.percent.up.fieldN"), "n"]
+        ];
         return P.kind === "of" ? [
           ["a", tr("story-problems.percent.theWholeAmount"), W$(P) ? "$" : "n"],
           ["p", tr("story-problems.percent.percent"), "%"]
@@ -4376,6 +4383,8 @@
       typed: { it: "" },
       story: function(P, W) {
         if (P.kind === "of") return [W.st || tr("story-problems.percent.thereAre"), W.ps || tr("story-problems.percent.ofThemAreChosen"), W.q || tr("story-problems.percent.howManyIsThat")];
+        if (P.kind === "up") return [tr("story-problems.percent.up.story1"), tr("story-problems.percent.up.story2"), tr("story-problems.percent.up.story3")];
+        if (P.kind === "int") return [tr("story-problems.percent.up.story4"), tr("story-problems.percent.up.story5"), tr("story-problems.percent.up.story6")];
         var st = [tr("story-problems.percent.costs"), tr("story-problems.percent.itIsOnSale")];
         return st.concat(P.kind === "save" ? [tr("story-problems.percent.howMuchMoneyDo")] : [tr("story-problems.percent.whatIsTheSale")]);
       },
@@ -4387,7 +4396,8 @@
           d = mul(a, dvd(p, H100)),
           r = k === "off" ? sub(a, d) : d,
           $m = k !== "of" || !!W.money || !!P.$;
-        if (cmpR(p, H100) > 0 && k !== "of") throw new UserErr(tr("story-problems.percent.discountCantBeMore"));
+        if (cmpR(p, H100) > 0 && /^(?:off|save)$/.test(k)) throw new UserErr(tr("story-problems.percent.discountCantBeMore"));
+        if (k === "int" && !P.n) throw new UserErr(tr("story-problems.percent.up.needsYears"));
         var kk = $m ? "$" : "n",
           it = W.it || "",
           am = function(v) { return $m ? fmtK(v, "$") : qty(v, it); },
@@ -4423,7 +4433,7 @@
           trap: k === "off" ? tr("story-problems.percent.theDiscountIsWhat", { usd: esc(usd(d)), A: A }) : k === "save" ? tr("story-problems.percent.theQuestionAsksHow") : tr("story-problems.percent.dontSubtractFromIs", { p: esc(nt(p)), a: esc(nt(a)), pT: pT, A: A, x: (it || tr("story-problems.percent.ofThem")) })
         };
         var dl = $m ? usd(d) : shortT(d),
-          rl = $m ? usd(sub(a, d)) : shortT(sub(a, d));
+          rl = k === "up" || k === "int" ? "" : $m ? usd(sub(a, d)) : shortT(sub(a, d)); // (a percent added on: the rest isn't asked)
         M.fig = {
           svg: barsSVG({
             rows: [{ name: tr("story-problems.percent.percent2"), segs: [sg(p, pT, "k"), sg(sub(H100, p), nt(sub(H100, p)) + "%", "e")] },
@@ -4435,6 +4445,33 @@
           }, tr("story-problems.percent.percentBarOf", { pT: pT, am: am(a) })),
           lead: tr("story-problems.percent.twoBarsThatMatch", { x: (k === "of" ? tr("story-problems.percent.amount") : tr("story-problems.percent.price")), A: A, x2: (k === "off" ? tr("story-problems.percent.theGrayPartIs") : tr("story-problems.percent.theDashedPartIs", { pT: pT })) })
         };
+        // a percent added on (a tip, tax, interest, a markup), interest for so many years: "$60 and a 15% tip — the total?",
+        // "$500 at 4% simple interest — how much after 2 years?" (the percent of the amount, times the years, then added on)
+        if (k === "up" || k === "int") {
+          var yrs = P.n && !eqR(P.n, ONE) ? P.n : null,
+            dd = yrs ? mul(d, yrs) : d,
+            tot = add(a, dd),
+            wh = tr("story-problems.percent.up.w." + (/^(?:tip|tax|int|inc)$/.test(W.what) ? W.what : "inc")),
+            yT = yrs ? nt(yrs) : "",
+            ex = { wh: wh, A: A, n: yT, pT: pT, usd: esc(fmtK(d, "$")), usd2: esc(fmtK(dd, "$")) };
+          if (yrs) steps.push(cl(d, "×", yrs, dd, "$", "n", "$"));
+          if (k === "up") steps.push(cl(a, "+", dd, tot, "$"));
+          M.known = [{ q: am(a), w: tr("story-problems.percent.up.theAmountBefore", ex) }, { q: pT, w: tr(yrs ? "story-problems.percent.up.addedOnEachYear" : "story-problems.percent.up.addedOn", ex) }].concat(yrs ? [{ q: tr("story-problems.percent.up.nYears", ex), w: tr("story-problems.percent.up.howManyYears") }] : []);
+          M.ask = tr(k === "up" ? "story-problems.percent.up.askTotal" : "story-problems.percent.up.askAdded", ex);
+          M.idea = {
+            tag: tr(yrs && k === "up" ? "story-problems.percent.up.steps3" : yrs || k === "up" ? "story-problems.percent.steps" : "story-problems.percent.percent"),
+            sym: k === "up" ? "% +" : yrs ? "% ×" : "%",
+            h: tr("story-problems.percent.meansOutOfEvery", { pT: pT, p: esc(nt(p)), A: A, route: route, x: tr(k === "int" ? "story-problems.percent.up.ideaYears" : yrs ? "story-problems.percent.up.ideaYearsAdd" : "story-problems.percent.up.ideaAdd", ex) }),
+            eq: tr(k === "int" ? "story-problems.percent.up.eqYears" : yrs ? "story-problems.percent.up.eqYearsAdd" : "story-problems.percent.up.eqAdd", { pT: pT, am: esc(am(a)), n: yT, QM: QM }),
+            trap: tr(k === "int" ? "story-problems.percent.up.trapYears" : "story-problems.percent.up.trapAdd", ex)
+          };
+          M.calc = steps;
+          M.ans = k === "up" ? { v: tot, k: "$", w: "", say: tr("story-problems.percent.up.theTotalIs", { wh: wh, usd: Be(fmtK(tot, "$")) }) } : { v: dd, k: "$", w: "", say: tr("story-problems.percent.up.theAddedIs", { wh: wh, n: yT, usd: Be(fmtK(dd, "$")) }) };
+          M.sense = k === "up" ? tr("story-problems.percent.up.checkAdd", { wh: wh, x: Be(fmtK(tot, "$") + " − " + fmtK(dd, "$") + " = " + fmtK(a, "$")) }) : tr("story-problems.percent.up.checkYears", { x: Be(fmtK(dd, "$") + " ÷ " + yT + " = " + fmtK(d, "$")), pT: pT, A: A });
+          M.diag = (k === "up" ? [{ v: dd, msg: tr("story-problems.percent.up.thatsTheAdded", ex) }, { v: sub(a, dd), msg: tr("story-problems.percent.up.youTookItOff", ex) }] : []).concat(yrs ? [{ v: k === "up" ? add(a, d) : d, msg: tr("story-problems.percent.up.oneYear", ex) }] : []);
+          M.hint = tr(k === "int" ? "story-problems.percent.up.hintYears" : yrs ? "story-problems.percent.up.hintYearsAdd" : "story-problems.percent.up.hintAdd", ex);
+          return M;
+        }
         M.calc = steps.concat(k === "off" ? [cl(a, "−", d, r, "$")] : []);
         M.ans = { v: r, k: kk, w: $m ? "" : it, say: k === "of" ? (W.an ? Q(W.an) : tr("story-problems.percent.ofIs", { pT: cap1(pT), A: A, am: Be(am(r)) })) : k === "off" ? tr("story-problems.percent.theSalePriceIs", { usd: Be(usd(r)) }) : tr("story-problems.percent.youSave", { usd: Be(usd(r)) }) };
         M.sense = k === "off" ? tr("story-problems.percent.checkTheDiscountAnd", { x: Be(usd(d) + " + " + usd(r) + " = " + usd(a)) }) :
@@ -7066,6 +7103,211 @@
       }
     });
 
+    // two amounts told by how they compare and their total: "Jon has 3 times as many stamps as Al. Together they have 48",
+    // "Ann has 6 more marbles than Ben. Together they have 40", "a 48-foot rope cut into two pieces, one 3 times as long"
+    EQ("sumrel", {
+      label: tr("story-problems.eq.sumrel.twoAmountsAndTheir"),
+      fields: [
+        ["a", tr("story-problems.eq.sumrel.timesAsMany"), "n"],
+        ["b", tr("story-problems.eq.sumrel.howManyMore"), "n"],
+        ["c", tr("story-problems.eq.sumrel.theTotal"), "n"]
+      ],
+      read: function(X) {
+        var L = X.L,
+          Q = X.Q,
+          D = X.A.D,
+          k = null,
+          d = null,
+          n1, n2, it, fewer = false,
+          piece = false;
+        var NM = "([a-z]+)",
+          tm = new RegExp("\\b" + NM + "\\s+(?:has|have|had|owns|collected|scored|read|sold|picked|made|got|saved|earned|is|was)\\s+" + TIMESX + "\\s+as\\s+(?:many|much|long|tall|far|heavy|big)\\b(?:\\s+([a-z]+))?(?:\\s+[a-z]+)?\\s+as\\s+(?:does\\s+|did\\s+)?" + NM + "\\b").exec(L),
+          mr = new RegExp("\\b" + NM + "\\s+(?:has|have|had|owns|collected|scored|read|sold|picked|made|got|saved|earned)\\s+(\\d+(?:\\.\\d+)?)\\s+(?:[a-z]+\\s+)?(more|fewer|less)\\s+(?:([a-z]+)\\s+)?than\\s+(?:does\\s+|did\\s+)?" + NM + "\\b").exec(L);
+        if (/\bcut into (?:two|2) (?:pieces|parts)\b/.test(L)) {
+          var pt = new RegExp("\\b(?:one|1) (?:piece|part) is\\s+" + TIMESX + "\\s+as long as the other\\b").exec(L),
+            pm = /\b(?:one|1) (?:piece|part) is\s+(\d+(?:\.\d+)?)\s*(?:[a-z]+\s+)?longer than the other\b/.exec(L);
+          if (pt) k = timesV(pt[1]);
+          else if (pm) d = nv(pm[1]);
+          else return null;
+          piece = true;
+          n1 = tr("story-problems.eq.sumrel.theLongerPiece");
+          n2 = tr("story-problems.eq.sumrel.theShorterPiece");
+        } else if (tm) {
+          k = timesV(tm[2]);
+          n1 = tm[1];
+          n2 = tm[tm.length - 1];
+          it = tm[tm.length - 2];
+        } else if (mr) {
+          d = nv(mr[2]);
+          fewer = mr[3] !== "more";
+          n1 = mr[1];
+          n2 = mr[5];
+          it = mr[4];
+        } else return null;
+        if (k && cmpR(k, ONE) <= 0 || d && !sgn(d) || !piece && (n1 === n2 || STOPW.indexOf(n1) >= 0 || /^(?:it|he|she|they|there|that|this|which|who)$/.test(n1))) return null;
+        // the total, said as such: "together they have 48", "45 stamps in all", "a total of 60", "a rope 48 feet long"
+        var t = piece ? /\b(\d+(?:\.\d+)?)[\s-]*(?:[a-z]+[\s-]+)?long\b|\blong\b[^.]*?\b(\d+(?:\.\d+)?)/.exec(L) :
+          /\b(?:together|altogether|combined|in all|in total)\b[^.?]*?\b(\d+(?:\.\d+)?)\b/.exec(L) || /\b(\d+(?:\.\d+)?)\s+(?:[a-z]+\s+)?(?:in all|altogether|together|in total|combined)\b/.exec(L) || /\b(?:a )?total of\s+(\d+(?:\.\d+)?)\b|\btotal (?:is|was)\s+(\d+(?:\.\d+)?)\b/.exec(L);
+        if (!t) return null;
+        var T = nv(t[1] || t[2]);
+        if (d && eqR(absR(d), T)) return null;
+        var cap = function(n) { var mm = new RegExp("\\b(" + n + ")\\b", "i").exec(D); return mm && /^[A-Z]/.test(mm[1]) ? mm[1] : n; };
+        if (!piece) {
+          n1 = cap(n1);
+          n2 = cap(n2);
+        }
+        // what's asked: one of them by name, the longer or shorter piece, or both
+        var ask = "both",
+          q1 = new RegExp("\\b" + n1.toLowerCase() + "\\b").test(Q),
+          q2 = new RegExp("\\b" + n2.toLowerCase() + "\\b").test(Q);
+        if (piece) ask = /\b(?:shorter|smaller|shortest)\b/.test(Q) ? "second" : /\b(?:longer|larger|bigger|longest)\b/.test(Q) ? "first" : "both";
+        else if (q1 !== q2 && !/\beach\b|\bboth\b/.test(Q)) ask = q1 ? "first" : "second";
+        var u = piece ? (/\d+(?:\.\d+)?[\s-]*(feet|foot|inches|inch|yards?|meters?|metres?|cm|centimeters?|m|ft|in)\b/.exec(L) || [])[1] || "" : "";
+        if (u === "foot") u = "feet";
+        if (!piece && it && STOPW.indexOf(it) < 0 && !/^(?:as|than|does|did)$/.test(it)) u = it; // "stamps": the answer counts them
+        return { a: k || ZERO, b: d || ZERO, c: T, ask: ask, rw: { n1: n1, n2: n2, piece: piece, u: u, fewer: fewer } };
+      },
+      build: function(P, W) {
+        var k = P.a && sgn(P.a) ? P.a : null,
+          d = !k && P.b && sgn(P.b) ? (W.fewer ? negR(P.b) : P.b) : null,
+          T = P.c,
+          n1 = W.n1 || tr("story-problems.eq.sumrel.theFirst"),
+          n2 = W.n2 || tr("story-problems.eq.sumrel.theSecond"),
+          u = W.u || "",
+          v = "x";
+        if (!T || !(k || d)) throw new UserErr(tr("story-problems.eq.sumrel.thisStoryNeedsHow"));
+        var uT = function(x) { return dv(x) + (u ? " " + u : ""); },
+          other = function(x) { return k ? mul(k, x) : add(x, d); },
+          oT = k ? coefT(k, v) : v + (sgn(d) > 0 ? " + " : " − ") + nt(absR(d)),
+          wEq = v + " + " + (k ? oT : "(" + oT + ")") + " = " + nt(T),
+          ex = { n1: n1, n2: n2, k: k ? nt(k) : "", d: d ? nt(absR(d)) : "", T: nt(T), s: k ? nt(add(ONE, k)) : "", v: v, oT: oT };
+        return {
+          v: v,
+          let: tr("story-problems.eq.sumrel.theAmountFor", { nm: n2 }),
+          unit: u,
+          known: [kn(k ? tr("story-problems.eq.sumrel.kTimes", ex) : tr(sgn(d) > 0 ? "story-problems.eq.sumrel.dMore" : "story-problems.eq.sumrel.dFewer", ex), tr("story-problems.eq.sumrel.howCompares", ex)), kn(uT(T), tr("story-problems.eq.sumrel.bothTogether"))],
+          ask: P.ask === "first" ? tr("story-problems.eq.sumrel.theAmountFor", { nm: n1 }) : P.ask === "second" ? tr("story-problems.eq.sumrel.theAmountFor", { nm: n2 }) : tr("story-problems.eq.sumrel.bothAmounts"),
+          idea: tr(k ? "story-problems.eq.sumrel.ideaTimes" : sgn(d) > 0 ? "story-problems.eq.sumrel.ideaMore" : "story-problems.eq.sumrel.ideaFewer", ex),
+          trap: tr(k ? "story-problems.eq.sumrel.trapTimes" : "story-problems.eq.sumrel.trapMore", ex),
+          pieces: [
+            [n2, v],
+            [n1, oT],
+            [tr("story-problems.eq.sumrel.makeTogether", ex), wEq]
+          ],
+          wEq: wEq,
+          L: k ? LX(add(ONE, k), ZERO) : LX(R(2), d),
+          R: LX(ZERO, T),
+          then: function(x) { return [{ o: k ? "×" : sgn(d) > 0 ? "+" : "−", h: mvH(n1) + esc((k ? nt(k) + " × " + dv(x) : dv(x) + (sgn(d) > 0 ? " + " : " − ") + nt(absR(d))) + " = " + dv(other(x))), say: tr("story-problems.eq.sumrel.thenHas", { nm: n1, x: Be(uT(other(x))) }) }]; },
+          fig: function(x) {
+            return {
+              svg: barsSVG({ rows: [{ name: n2, segs: [sg(x, dv(x), "k")] }, { name: n1, segs: k ? [sg(x, dv(x), "b", null, Number(k.n / k.d))] : sgn(d) > 0 ? [sg(x, dv(x), "b"), sg(d, nt(d), "x")] : [sg(other(x), dv(other(x)), "b")] }] }, tr("story-problems.eq.sumrel.barModel")),
+              lead: tr("story-problems.eq.sumrel.lead", ex)
+            };
+          },
+          ans: function(x) {
+            if (P.ask === "first" || P.ask === "second") {
+              var y = P.ask === "first" ? other(x) : x,
+                nm = P.ask === "first" ? n1 : n2;
+              return { v: y, k: "n", w: u, say: tr(W.piece ? "story-problems.eq.sumrel.isX" : "story-problems.eq.sumrel.hasX", { nm: cap1(nm), x: Be(uT(y)) }) };
+            }
+            return listAns([one(x, uT(x) + " (" + n2 + ")", [n2.toLowerCase()]), one(other(x), uT(other(x)) + " (" + n1 + ")", [n1.toLowerCase()])], tr("story-problems.eq.sumrel.bothAre", { n1: cap1(n1), x1: Be(uT(other(x))), n2: n2, x2: Be(uT(x)) }));
+          },
+          sense: function(x) { return tr("story-problems.eq.sumrel.check", { x: Be(dv(x) + " + " + dv(other(x)) + " = " + nt(T)) }); },
+          diag: function() { return [{ v: k ? dvd(T, k) : sub(T, absR(d)), msg: tr("story-problems.eq.sumrel.thatsNotSplit", ex) }, { v: k ? mul(T, k) : add(T, absR(d)), msg: tr("story-problems.eq.sumrel.totalIsBoth", ex) }]; },
+          hint: tr(k ? "story-problems.eq.sumrel.hintTimes" : "story-problems.eq.sumrel.hintMore", ex)
+        };
+      }
+    });
+
+    // a rectangle's perimeter from its length and width ("12 feet long and 8 feet wide — how much fencing?"), or one side
+    // from the perimeter and the other side ("a perimeter of 40 m and a length of 12 m — the width?")
+    EQ("rectper", {
+      label: tr("story-problems.eq.rectper.perimeterOfARectangle"),
+      fields: [
+        ["a", tr("story-problems.eq.rectper.length"), "n"],
+        ["b", tr("story-problems.eq.rectper.width"), "n"],
+        ["c", tr("story-problems.eq.rectper.perimeter"), "n"]
+      ],
+      read: function(X) {
+        var L = X.L,
+          Q = X.Q,
+          N = "(\\d+(?:\\.\\d+)?)",
+          U = "(?:\\s*(feet|foot|ft|inches|inch|in|yards?|yd|meters?|metres?|m|cm|centimeters?|mm|km|miles?))?";
+        if (!/\brectang|\bgarden|\byard\b|\broom\b|\bfield\b|\bpen\b|\blot\b|\bplayground|\bpool\b|\bframe\b|\bposter|\bpicture|\bpark\b|\bpatio|\bdeck\b|\brug\b|\bcourt\b|\bplot\b|\bfenc/.test(L) || /\bsquare\b(?! (?:feet|foot|meters?|metres?|inches|inch|yards?|units?|cm|centimeters?|miles?|km|kilometers?))/.test(L)) return null;
+        var len = new RegExp(N + U + "\\s+long\\b").exec(L) || new RegExp("\\blength (?:of|is|measures)\\s+" + N + U).exec(L),
+          wid = new RegExp(N + U + "\\s+wide\\b").exec(L) || new RegExp("\\bwidth (?:of|is|measures)\\s+" + N + U).exec(L),
+          by = new RegExp(N + U + "\\s*(?:by|x|×)\\s*" + N + U).exec(L),
+          per = new RegExp("\\bperimeter (?:of (?:the |a |an |this |its )?[a-z]+ )?(?:is|of|was|measures)\\s+" + N + U).exec(L) || new RegExp(N + U + "\\s+of (?:fencing|fence|border|trim|edging)\\b").exec(L);
+        var a = len ? len[1] : by ? by[1] : null,
+          b = wid ? wid[1] : by && !len ? by[3] : null,
+          u = (len || wid || by || per || [])[2] || "";
+        var askPer = /\bperimeter\b|\bfenc|\baround\b|\bborder\b|\btrim\b|\bedging\b/.test(Q) && !/\barea\b|\bsquare\b|\bcarpet|\bcover|\btiles?\b/.test(Q);
+        if (/\barea\b|\ball around\b|\bsame width\b|\buniform\b/.test(L)) return null; // a frame or path around it: another form
+        if (a && b && !per && askPer) return { a: nv(a), b: nv(b), c: ZERO, ask: "per", rw: { u: u } };
+        if (per && (a || b) && !(a && b) && /\b(?:width|wide|length|long)\b/.test(Q) && !/\barea\b/.test(Q)) return { a: a ? nv(a) : ZERO, b: b ? nv(b) : ZERO, c: nv(per[1]), ask: a ? "width" : "length", rw: { u: u } };
+        return null;
+      },
+      build: function(P, W) {
+        var u = W.u || "",
+          ask = P.ask === "width" || P.ask === "length" ? P.ask : "per",
+          k = P.a,
+          w = P.b,
+          p = P.c,
+          uT = function(v) { return dv(v) + (u ? " " + u : ""); };
+        if (ask === "per" ? !k || !w || !sgn(k) || !sgn(w) : !p || !(ask === "width" ? k : w)) throw new UserErr(tr("story-problems.eq.rectper.thisStoryNeedsTwo"));
+        var known = ask === "width" ? k : w,
+          kName = tr(ask === "width" ? "story-problems.eq.rectper.theLength" : "story-problems.eq.rectper.theWidth"),
+          aName = tr(ask === "width" ? "story-problems.eq.rectper.theWidth" : "story-problems.eq.rectper.theLength");
+        if (ask === "per") {
+          var tot = mul(R(2), add(k, w)),
+            sum = [k, w, k, w].map(dv).join(" + ") + " = " + dv(tot);
+          return {
+            unit: u,
+            known: [kn(uT(k), tr("story-problems.eq.rectper.theLength")), kn(uT(w), tr("story-problems.eq.rectper.theWidth"))],
+            ask: tr("story-problems.eq.rectper.askPer"),
+            idea: tr("story-problems.eq.rectper.ideaPer"),
+            trap: tr("story-problems.eq.rectper.trapPer", { a: dv(k), b: dv(w) }),
+            calc: [{ o: "+", h: mvH(tr("story-problems.eq.rectper.allFourSides")) + esc(sum), say: tr("story-problems.eq.rectper.addTheFourSides", { x: Be(sum) }) }],
+            x: tot,
+            fig: function() { return { svg: rectSVG(toN(k), toN(w), uT(k), uT(w), tr("story-problems.eq.rectper.rectangleBy", { a: uT(k), b: uT(w) })), lead: tr("story-problems.eq.rectper.goingAround", { a: uT(k), b: uT(w) }) }; },
+            ans: function(x) { return { v: x, k: "n", w: u, say: tr("story-problems.eq.rectper.thePerimeterIs", { x: Be(uT(x)) }) }; },
+            sense: function(x) { return tr("story-problems.eq.rectper.check", { x: Be("2 × " + dv(k) + " + 2 × " + dv(w) + " = " + dv(x)) }); },
+            diag: function() { return [{ v: mul(k, w), msg: tr("story-problems.eq.rectper.thatsTheArea", { a: dv(k), b: dv(w) }) }, { v: add(k, w), msg: tr("story-problems.eq.rectper.onlyTwoSides") }]; },
+            hint: tr("story-problems.eq.rectper.hintPer", { a: dv(k), b: dv(w) })
+          };
+        }
+        var v = ask === "width" ? "w" : "l",
+          wEq = "2 × " + dv(known) + " + 2" + v + " = " + dv(p);
+        return {
+          v: v,
+          let: aName,
+          unit: u,
+          known: [kn(uT(p), tr("story-problems.eq.rectper.thePerimeter")), kn(uT(known), kName)],
+          ask: aName,
+          idea: tr("story-problems.eq.rectper.ideaSide"),
+          trap: tr("story-problems.eq.rectper.trapSide", { a: dv(known), c: dv(p) }),
+          pieces: [
+            [tr("story-problems.eq.rectper.twoOf", { x: kName }), "2 × " + dv(known)],
+            [tr("story-problems.eq.rectper.twoOf", { x: aName }), "2" + v],
+            [tr("story-problems.eq.rectper.makeThePerimeter"), wEq]
+          ],
+          wEq: wEq,
+          L: LX(R(2), mul(R(2), known)),
+          R: LX(ZERO, p),
+          pre: [{ o: "×", h: mvH(tr("story-problems.eq.rectper.multiply")) + vH(dv(mul(R(2), known)) + " + 2" + v + " = " + dv(p), [v]), say: tr("story-problems.eq.rectper.twoTimes", { x: Be("2 × " + dv(known) + " = " + dv(mul(R(2), known))) }) }],
+          fig: function(x) {
+            var l = ask === "width" ? uT(known) : v,
+              wd = ask === "width" ? v : uT(known);
+            return { svg: rectSVG(toN(ask === "width" ? known : x), toN(ask === "width" ? x : known), l, wd, tr("story-problems.eq.rectper.rectangleBy", { a: l, b: wd })), lead: tr("story-problems.eq.rectper.goingAround", { a: l, b: wd }) };
+          },
+          ans: function(x) { return { v: x, k: "n", w: u, say: tr("story-problems.eq.rectper.theSideIs", { s: cap1(aName), x: Be(uT(x)) }) }; },
+          sense: function(x) { return tr("story-problems.eq.rectper.check", { x: Be([known, x, known, x].map(dv).join(" + ") + " = " + dv(p)) }); },
+          diag: function() { return [{ v: sub(p, known), msg: tr("story-problems.eq.rectper.oneSideOnly") }, { v: sub(p, mul(R(2), known)), msg: tr("story-problems.eq.rectper.bothTogether") }]; },
+          hint: tr("story-problems.eq.rectper.hintSide", { a: dv(known), c: dv(p) })
+        };
+      }
+    });
+
     // one amount of a ratio known, the other asked: "boys to girls is 3:4. There are 12 boys. How many girls?"
     EQ("ratiopart", {
       label: tr("story-problems.eq.ratiopart.oneAmountOfA"),
@@ -8030,8 +8272,8 @@
       ],
       read: function(X) {
         var L = X.L,
-          sc = /(?:grades|scores|marks|points)\b[^.]*?\b(\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)+(?:\s*,?\s*and\s+\d+(?:\.\d+)?)?)/.exec(L);
-        var av = /(?:at least|minimum of|of at least)\s+(?:an?\s+)?(\d+(?:\.\d+)?)\s+average|average of (?:at least\s+)?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s+average/.exec(L);
+          sc = /(?:grades|scores|marks|points|scored|got|earned)\b[^.]*?\b(\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)+(?:\s*,?\s*and\s+\d+(?:\.\d+)?)?)/.exec(L);
+        var av = /(?:at least|minimum of|of at least)\s+(?:an?\s+)?(\d+(?:\.\d+)?)\s+average|average (?:of )?(?:at least\s+)?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s+average/.exec(L);
         if (!sc || !av || !/\bnext\b|\blast\b|\bfinal\b|\bfourth\b|\bfifth\b|\bone more\b/.test(L) || !/\bwhat\b|\bhow\b/.test(X.Q)) return null;
         var ns = sc[1].match(/\d+(?:\.\d+)?/g).map(nv);
         return { a: ns.reduce(add, ZERO), b: R(ns.length), c: nv(av[1] || av[2] || av[3]), ask: /at least|minimum/.test(L) ? "least" : "exact", rw: { list: ns.map(nt).join(", ") } };
@@ -12503,11 +12745,13 @@
         if (em) {
           var en = em[2].split(" ");
           if (!A.names.some(function(n) { return en[0].replace(/'s$/, "") === n; })) en[0] = en[0].toLowerCase();
-          E = (em[1] ? em[1].toLowerCase() + " " : "") + en.join(" ");
+          E = (em[1] ? em[1].toLowerCase().replace(/^an?$/, "the") + " " : "") + en.join(" ");
           if (/^(it|he|she|they|we|you|i)$/i.test(E)) E = "it";
         }
         var P = base("time", A, { rw: { E: E } });
         if (cs.length >= 2 && /\bhow long\b|\bhow many (minutes|hours)\b|\bhow much time\b/.test(A.Q)) {
+          // "from 8:30 to 4:45 with a 45-minute lunch break": a break this reading would leave in, so it asks
+          if (/\b\d+[\s-]*(?:minutes?|mins?|hours?|hrs?)\b[^.?!]*\b(?:break|lunch|rest|pause|stop)\b|\b(?:break|lunch|rest|pause|stop)\b[^.?!]*\b\d+[\s-]*(?:minutes?|mins?|hours?|hrs?)\b/.test(A.L)) return null;
           var s = fix(cs[0]),
             e = fix(cs[1]);
           if (e <= s && !cs[1].half) e += 720;
@@ -12533,11 +12777,29 @@
         var p = A.use.filter(function(t) { return t.k === "%"; })[0],
           o = A.use.filter(function(t) { return t.k === "$" || t.k === "n"; })[0];
         if (!p || !o) return null;
+        // two different percents ("25% off, then 8% sales tax"): this reading uses one percent, so it can't answer
+        if (pcs(A).length > 1) return null;
         var off = /\b(off|discount|sale|reduced|markdown|marked down|cheaper)\b/.test(A.L);
         var kind = off && /\b(save|saved|saving|discount|how much off|amount off|money off)\b/.test(A.Q) && !/\b(sale price|pay|new price|cost now|final)\b/.test(A.Q) ? "save" : off ? "off" : "of";
+        // a percent added on: a tip, tax, interest or an increase, asked for the total ("What was the total cost?") or, for
+        // simple interest, for so many years ("$2,000 at 5% per year for 3 years")
+        var what = /\b(?:tip|tips|tipped|gratuity)\b/.test(A.L) ? "tip" : /\btax\b/.test(A.L) ? "tax" : /\binterest\b/.test(A.L) ? "int" : /\b(?:mark(?:ed|s)?[- ]?up|marks? (?:it|them) up|increase[sd]?|raise[sd]?|rises?|rose|goes up|went up)\b/.test(A.L) ? "inc" : null,
+          yrT = what === "int" ? A.toks.filter(function(t) { return t !== o && t.k === "n" && /^years?\b/.test(t.unit || ""); })[0] : null,
+          n = null;
+        if (what && !off) {
+          var addQ = /\b(?:tip|gratuity|tax|interest|increase|markup|raise)\b/.test(A.Q),
+            totQ = /\b(?:total|in all|altogether|final|including|includes?|with (?:the|a|an)\b|with (?:sales )?(?:tax|tip|interest)|plus (?:the )?(?:tax|tip)|have|has|owe|balance|worth|end up|new|after|selling price|retail price)\b/.test(A.Q) || /\b(?:pay|paid|cost|costs|spend|spent|leave|left)\b/.test(A.Q) && !addQ;
+          if (totQ && (!addQ || /\b(?:total|in all|altogether|final|including|with (?:the|a|an)\b|with (?:sales )?(?:tax|tip|interest)|plus (?:the )?(?:tax|tip)|have|balance|worth|end up|new|after)\b/.test(A.Q))) kind = "up";
+          else if (yrT) kind = "int";
+          if (yrT && (kind === "up" || kind === "int")) {
+            n = yrT.v;
+            yrT.x0 = false; // the years of the interest, not an age
+          }
+        }
         var P = base("percent", A, { kind: kind, a: o.v, p: p.v, $: o.k === "$" });
+        if (n) P.n = n;
         var it = itemOf(A);
-        P.rw = { it: it && !/^(money|dollars?)$/.test(it) ? it : (o.unit || ""), money: o.k === "$" };
+        P.rw = { it: it && !/^(money|dollars?)$/.test(it) ? it : (o.unit || ""), money: o.k === "$", what: what };
         return P;
       },
       fraction: function(A) {
@@ -12550,6 +12812,10 @@
         var wholeK = partFirst || o.i > f.i && (/\b(that is|that's|which is|this is|it is|is|was|=)\s*\$?$/.test(o.before) || /^(that|this|which|it)\b/.test(A.L.slice(A.sents[o.s].i, A.sents[o.s].end))) ||
           /\b(whole|in all|altogether|to start|at first|in the (class|book|bag|box|jar|school|group)|how long was|how much .* (have|had|did))\b/.test(A.Q) && o.i > f.i;
         var rest = /\b(not|n't|left|remain|remaining|rest|others|still|other)\b/.test(A.Q);
+        // "3/8 of them are boys. How many girls?": the question asks about the other part
+        var pw = /^\s*of (?:them|those|these|the [a-z]+)\s+(?:are|were|is|was)\s+([a-z]+)\b/.exec(f.after),
+          qw = A.qn && A.qn.split(" ").pop();
+        if (pw && qw && !/^(?:more|fewer|less|of|times)$/.test(qw) && singular(qw) !== singular(pw[1]) && !(o.unit && singular(o.unit.split(" ")[0]) === singular(qw)) && /^[a-z]+s$/.test(pw[1]) && STOPW.indexOf(pw[1]) < 0) rest = true;
         var P = base("fraction", A, { kind: wholeK ? "whole" : rest ? "rest" : "part", fn: f.fn, fd: f.fd });
         if (wholeK) P.c = o.v;
         else P.a = o.v;
@@ -12813,7 +13079,8 @@
             sqT = ns.filter(function(t) { return /^square\b/.test(t.unit) || /\barea of\s*$/.test(t.before); })[0];
           var th = /\b(?:a|an|the)\s+(?:rectangular\s+)?((?:[a-z]+\s)?[a-z]+?)\s+(?:is|has|measures)\b/.exec(A.L);
           var P = base("array", A, { kind: "area", rw: { thing: th ? th[1].replace(/^rectangular\s+/, "") : "rectangle", u: u } });
-          if (sqT || !/\barea\b/.test(A.Q)) {
+          // "14 feet by 12 feet — how many square feet of carpet?" asks the area too
+          if (sqT || !/\barea\b|\bsquare (?:feet|foot|meters?|metres?|cm|centimeters?|inches|inch|yards?|units?|miles?|kilometers?|km|ft|m|yd|in)\b|\bcarpet|\bcover|\btiles?\b/.test(A.Q)) {
             var sides = ns.filter(function(t) { return t !== sqT; });
             if (!sqT || !sides.length) return null;
             P.c = sqT.v;
@@ -12918,6 +13185,21 @@
           Pg.rw = { g: hr ? "hours" : "minutes", it: rm0[3] ? (rm0[3] === "mph" ? "miles" : "kilometers") : (rm0[1] || "").trim() || (rq[0].k === "$" ? "" : "things"), pr: "in" };
           if (rq[0].k === "$" && !Pg.rw.it) Pg.rw = { it: hr ? "hours" : "minutes", tw: true }; // "$8 an hour … 6 hours": money over time
           return Pg;
+        }
+        // a speed and a distance, asked how long: "180 miles at 60 miles per hour — how many hours?" is distance ÷ speed
+        var SPD = /^\s*(?:((?:[a-z]+\s+){0,2}?)(?:per|an?|each|every)\s+(hour|minute)\b|(mph|km\/h|kph)\b)/,
+          rqA = ns.filter(function(t) { return SPD.test(t.after); }), // (the whole story can be its question)
+          rm1 = rqA.length === 1 && SPD.exec(rqA[0].after),
+          dT = ns.filter(function(t) { return t !== rqA[0] && /^(miles?|km|kilometers?|meters?|metres?|feet|yards?)\b/.test(t.unit || ""); });
+        if (rm1 && !ds.length && ns.length === 2 && !ms.length && dT.length === 1 && /\bhow long\b|\bhow many (?:hours|minutes)\b|\bhow much time\b/.test(A.Q)) {
+          var du = dT[0].unit.split(" ")[0],
+            ru = rm1[3] ? (rm1[3] === "mph" ? "miles" : "km") : (rm1[1] || "").trim(),
+            KM = /^(km|kilometers?)$/;
+          if (singular(du) === singular(ru) || KM.test(du) && KM.test(ru)) {
+            var Pq = base("groups", A, { kind: "count", b: rqA[0].v, c: dT[0].v });
+            Pq.rw = { g: rm1[3] || rm1[2] === "hour" ? "hours" : "minutes", it: /^(km|feet)$/.test(du) ? du : plural(singular(du)), pr: "in" };
+            return Pq;
+          }
         }
         // per hour / per minute: an amount in a length of time
         var tq = ds.filter(function(t) { return !t.inQ; })[0],
@@ -13204,6 +13486,7 @@
         // amounts of something: whole numbers, money, and fractions of a measure ("2/3 mile", not "2/3 of the class")
         var ns = A.use.filter(function(t) { return t.k === "n" || t.k === "$" || t.k === "f" && t.unit && !/^\s*of\b/.test(t.after); });
         if (ns.length !== 2) return null;
+        if (/\b(?:average|mean)\b/.test(A.L)) return null; // "The average of 4 numbers is 15": not a part and a whole
         var resT = ns.filter(function(t) {
           var s = A.sents[t.s],
             pre = A.L.slice(t.s === A.qi && !t.inQ && A.cut ? A.cut : s.i, t.i);
@@ -14173,7 +14456,7 @@
       var cmpCue = u.some(function(t) { return relWord(A, t); }) || /\bhow (many|much) (more|fewer|less|taller|shorter|longer|older|younger|heavier|lighter|farther|further|higher|bigger|smaller|greater)\b/.test(Q) || /\bdifference\b/.test(Q) ||
         /\bhow many [a-z]+ (more|fewer|less|taller|shorter|longer|older|younger|heavier|lighter|farther|further|higher|bigger|smaller|greater)\b/.test(Q);
       if (cmpCue) tries.push(ALLQ.test(Q) && !/\bhow (many|much) (more|fewer|less)\b/.test(Q) ? "comparetotal" : "compare");
-      if (/\barea\b/.test(L) || (/\blong\b/.test(L) && /\bwide\b/.test(L)) || (/\brows?\b/.test(L) && /\b(in each row|each row|per row|rows of|rows with|equal rows|in rows|columns?)\b/.test(L))) tries.push("array");
+      if (/\barea\b/.test(L) || (/\blong\b/.test(L) && /\bwide\b/.test(L)) || /\b\d+(?:\.\d+)?\s*(?:feet|foot|ft|meters?|metres?|m|cm|inches|in|yards?|yd)?\s+by\s+\d/.test(L) && /\bsquare\b|\bcarpet|\bcover|\btiles?\b/.test(Q) || (/\brows?\b/.test(L) && /\b(in each row|each row|per row|rows of|rows with|equal rows|in rows|columns?)\b/.test(L))) tries.push("array");
       if (nums >= 3 || (nums === 3 && /\bshare/.test(L))) tries.push("twostep");
       var remCue = /\b(need|needs|needed|does it take|will it take|required)\b/.test(Q) || /\bleft ?over\b|\bremain|\bleft (?:without|out)\b/.test(Q) || BOTHQ.test(Q) ||
         /\bleft\b/.test(Q) && /\b(?:into|in)\s+(?:bags|boxes|groups|teams|packs|sets|piles|stacks|bundles|cartons|trays|jars|cases|crates|baskets)\s+of\s+\d/.test(L) || /\bhow many (whole|full|complete)\b/.test(Q) || /\bhow many .* (can|could) .* (make|fill|buy|get|pack|build|form|bake|sew|cut)\b/.test(Q) || /\b(can|could) (?:\w+ )?be (made|filled|packed|bought|cut|built|formed)\b/.test(Q);
@@ -14188,7 +14471,7 @@
         if (A.qn && bigT.unit && singular(bigT.unit.split(" ")[0]) === singular(A.qn.split(" ")[0]) && singular(smT.unit.split(" ")[0] || "") !== singular(A.qn.split(" ")[0]) && !/\bleft ?over\b|\bremain|\bleft\b/.test(Q)) asksSize = true;
         if (sm.n > 0n && (big.n % sm.n !== 0n || BOTHQ.test(Q)) && !asksSize) tries.push("remainder");
       }
-      var unitAsk = /\bunit (?:rate|price|cost)\b|\b(?:price|cost|rate)\s+(?:per|for each|for one|of one)\b|\bhow much (does|do|would|will|did|is) (one|1|each|a|an|it)\b|\b(cost|price) of (one|1|each|a|an)\b|\bfor (one|1)\b|\bin (one|1|an?) (hour|minute)\b|\bper (hour|minute)\b|\beach (hour|minute)\b|\bat (the|that|this) same (price|rate|speed)|\bsteady\b|\bsame rate\b/.test(Q + " " + L);
+      var unitAsk = /\bunit (?:rate|price|cost)\b|\b(?:price|cost|rate)\s+(?:per|for each|for one|of one)\b|\bhow much (does|do|would|will|did|is) (one|1|each|a|an|it)\b|\b(cost|price) of (one|1|each|a|an)\b|\bfor (one|1)\b|\bin (one|1|an?) (hour|minute)\b|\bper (hour|minute)\b|\beach (hour|minute)\b|\bat (the|that|this) same (price|rate|speed)|\bsteady\b|\bsame rate\b/.test(Q + " " + L) || /\b(?:average )?speed\b|\bhow fast\b/.test(Q) && cnt("dur") === 1;
       // "If 5 apples cost $45, how much do 13 apples cost?": a price for some, asked for another number of them
       var priceN = cnt("$") === 1 && nums === 3 && u.filter(function(t) { return t.k === "$" && !t.inQ; }).length === 1 && u.filter(function(t) { return t.k === "n" && t.inQ; }).length === 1 && /\bhow much\b/.test(Q);
       if (unitAsk || priceN || (cnt("dur") && /\bhow (far|many|much)\b/.test(Q))) tries.push("rate");
@@ -14334,6 +14617,8 @@
     function markExtras(A, P) {
       var used = [];
       ["a", "b", "c", "d", "n", "pay", "p"].forEach(function(k) { if (P[k]) used.push(P[k]); });
+      // a list the reading adds up first ("scored 85, 90, 78 and 92": their sum is what it keeps)
+      if (P.rw && P.rw.list) P.rw.list.split(", ").forEach(function(x) { used.push(nv(x.replace(/,/g, ""))); });
       A.toks.forEach(function(t) {
         var hit = !t.x0 && (used.some(function(v) { return eqR(v, t.v) || (t.num && eqR(v, t.num)) || (t.k === "t" && isInt(v) && Number(v.n) % 720 === Number(t.v.n) % 720); }) ||
           (t.k === "f" && P.fn && t.fn === P.fn && t.fd === P.fd) || (t.twice && used.some(function(v) { return eqR(v, R(2)); })) ||
