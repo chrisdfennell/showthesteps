@@ -59,6 +59,7 @@ HelperI18n.add("es", {
   "negative-numbers.err.chainLong": "Son {n} operaciones: usa 8 o menos en una cadena para que el procedimiento quepa.",
   "negative-numbers.pemdas.mix": "Este mezcla × o ÷ con + o −, así que el <strong>orden de las operaciones</strong> decide qué hacer primero. Eso le toca a The Order Stack: {link}",
   "negative-numbers.pemdas.par": "Este tiene paréntesis con operaciones adentro, así que el <strong>orden de las operaciones</strong> decide qué hacer primero. Eso le toca a The Order Stack: {link}",
+  "negative-numbers.pemdas.frac": "Este tiene fracciones, y esta página trabaja con enteros. The Order Stack resuelve fracciones con negativos, con cada paso exacto: {link}",
   "negative-numbers.pemdas.go": "resuélvelo allí &rarr;",
   "negative-numbers.div0.none": "<b>{a} ÷ 0</b> no se puede hacer. Dividir pregunta “¿qué número por 0 da {t}?”. Pero cualquier número por 0 da 0, nunca {t}, así que no hay ninguna respuesta. Por eso se dice que dividir entre cero está <strong>indefinido</strong>. Cambia el 0 por otro número.",
   "negative-numbers.div0.all": "<b>{a} ÷ 0</b> no se puede hacer. Dividir pregunta “¿qué número por 0 da {t}?”. Cualquier número por 0 da 0, así que todos los números servirían: no hay una sola respuesta. Por eso se dice que dividir entre cero está <strong>indefinido</strong>. Cambia el 0 por otro número.",

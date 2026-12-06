@@ -59,6 +59,7 @@ HelperI18n.add("en", {
   "negative-numbers.err.chainLong": "That’s {n} operations — keep a chain to 8 or fewer so the work fits.",
   "negative-numbers.pemdas.mix": "This one mixes × or ÷ with + or −, so the <strong>order of operations</strong> decides what to do first. That’s a job for the Order Stack: {link}",
   "negative-numbers.pemdas.par": "This one has parentheses with working inside them, so the <strong>order of operations</strong> decides what to do first. That’s a job for the Order Stack: {link}",
+  "negative-numbers.pemdas.frac": "This one has fractions, and this page works with integers. The Order Stack works fractions with negatives, every step exact: {link}",
   "negative-numbers.pemdas.go": "work it out there &rarr;",
   "negative-numbers.div0.none": "<b>{a} ÷ 0</b> can’t be done. Dividing asks “what number times 0 makes {t}?” But anything times 0 is 0, never {t}, so there’s no answer at all. That’s why dividing by zero is called <strong>undefined</strong>. Change the 0 to another number.",
   "negative-numbers.div0.all": "<b>{a} ÷ 0</b> can’t be done. Dividing asks “what number times 0 makes {t}?” Every number times 0 is 0, so every number would work — there’s no one answer. That’s why dividing by zero is called <strong>undefined</strong>. Change the 0 to another number.",

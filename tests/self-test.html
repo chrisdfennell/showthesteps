@@ -1725,7 +1725,10 @@
         ["q=" + encodeURIComponent("Evaluate −4 × (−5)."), ["20"]],
         ["q=" + encodeURIComponent("-1,000 + 250"), ["-750"]],
         ["q=" + encodeURIComponent("negative twelve divided by negative three"), ["4"]],
-        ["q=" + encodeURIComponent("Ana (Science Teacher) asks: what is -7 + 12?"), ["5"]]
+        ["q=" + encodeURIComponent("Ana (Science Teacher) asks: what is -7 + 12?"), ["5"]],
+        // fractions: a mixed number was "two numbers in a row", and -1/2 + 3/4 was said to mix × or ÷ with + or −
+        ["q=" + encodeURIComponent("-2 1/3 × 3/7"), ["~has fractions", "~work it out there"], "notice"],
+        ["q=" + encodeURIComponent("-1/2 + 3/4"), ["~has fractions"], "notice"]
       ],
       "pemdas.html": [
         ["q=" + encodeURIComponent("20 − 12 ÷ 4 × 2 + 1"), ["15"]],
