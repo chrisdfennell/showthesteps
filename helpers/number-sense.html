@@ -3275,6 +3275,9 @@
       noMinus(s);
       mt = /\bnearest\s+(ten thousand|hundred thousand|whole(?: numbers?)?|hundredths?|thousandths?|tenths?|tens?|hundreds?|thousands?|ones?|dollars?|cents?|penny|[\d,.]+)/.exec(s) ||
         /\bto\s+the\s+(ten thousands?|hundred thousands?|hundredths?|thousandths?|tenths?|tens?|hundreds?|thousands?|ones?)(?:\s+(?:place|digit|position))?\b/.exec(s);
+      // "to 2 decimal places" is to the nearest hundredth, "to 1 decimal place" the nearest tenth
+      var dp = !mt && /\b(?:to\s+)?(\d+|zero|no|one|two|three)\s+decimal\s+places?\b/.exec(s);
+      if (dp) mt = [dp[0], { "0": "whole", zero: "whole", no: "whole", "1": "tenth", one: "tenth", "2": "hundredth", two: "hundredth" } [dp[1]] || dp[1] + " places"];
       if (!mt) {
         if (/\bround/.test(s)) throw new UserErr(N("err.sayRoundTo"));
         throw new UserErr(EMPTY.round);

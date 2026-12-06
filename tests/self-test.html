@@ -1522,6 +1522,9 @@
         ["q=" + encodeURIComponent("4 thousands 0 hundreds 5 tens 2 ones"), ["4052"]],
         ["q=" + encodeURIComponent("round 48,751 to the thousands place"), ["49000"]],
         ["q=" + encodeURIComponent("round $4.67 to the nearest dollar"), ["5"]],
+        // "to 2 decimal places" couldn't be read
+        ["q=" + encodeURIComponent("round 3.146 to 2 decimal places"), ["3.15"]],
+        ["q=" + encodeURIComponent("round 2.718 to one decimal place"), ["2.7"]],
         ["q=" + encodeURIComponent("about how much is 487 + 312"), ["800"]],
         ["q=" + encodeURIComponent("estimate 487 + 312 by rounding to the nearest hundred"), ["800"]],
         ["q=" + encodeURIComponent("count back by 2s from 20 to 10"), ["18", "16", "14", "12", "10"]],
