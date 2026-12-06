@@ -438,9 +438,31 @@
     LAST = { "algebra.html": 1, "glossary.html": 1, "pemdas.html": 1 };
 
   function route(raw) {
+    var I = window.HelperI18n,
+      typed = String(raw).replace(/\s+/g, " ").trim();
     // a problem typed in the visitor's language: in the words the readers know ("tres cuartos de 20" → "3/4 of 20");
     // English comes back as it was (assets/i18n.js)
-    if (window.HelperI18n && window.HelperI18n.normalize) raw = window.HelperI18n.normalize(raw);
+    if (I && I.normalize) raw = I.normalize(raw);
+    // the language's words for the topics, only to choose the helper ("área de un círculo de radio 5" is the Shape Shop's,
+    // search.typedWords): the helper reads the problem as typed, in the language
+    var W = I && I.lang !== "en" && I.raw && I.raw("search.typedWords");
+    if (W && W.length) {
+      var f = String(raw).normalize ? String(raw).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() : String(raw).toLowerCase(),
+        g = f;
+      W.forEach(function(w) { g = g.replace(new RegExp(w[0], "g"), w[1]); });
+      // (with a number or an x in it: words alone are looked up in the Word List, "qué es una pendiente")
+      var rw = g !== f && /\d|(?:^|[^a-z])x(?![a-z])/.test(g) && route1(g);
+      if (rw && !rw.none) {
+        [rw, rw.alt].forEach(function(x) {
+          if (x && /(?:^|&)q=/.test(x.params)) x.params = x.params.split("&").filter(function(p) { return !/^q=/.test(p); }).concat(qp(typed)).join("&");
+        });
+        return rw;
+      }
+    }
+    return route1(raw);
+  }
+
+  function route1(raw) {
     var r = route0(raw),
       s = String(raw).replace(/\s+/g, " ").trim(),
       r2;
@@ -596,12 +618,13 @@
       /\btangent\s+lines?\b|\bhorizontal\s+tangents?\b|\binstantaneous\s+rate\b|\bcritical\s+(?:points?|numbers?|values?)\b|\bextrem(?:a|um)\b|\binflection\b/.test(low) ||
       /\b(?:local|absolute|relative)?\s*(?:max(?:imum|ima)?|min(?:imum|ima)?)s?\b/.test(low) && (/x\s*(?:\^|\*\*|²|³)/.test(low) || /\[\s*[−-]?[\d.π]+\s*,\s*[−-]?[\d.π]+\s*\]/.test(s) && hasX) ||
       /\baverage\s+rate\s+of\s+change\b/.test(low) && /\[\s*[−-]?[\d.π]+\s*,\s*[−-]?[\d.π]+\s*\]/.test(s) && hasX)
-      return go("calculus.html", /\d/.test(s) ? qp(s) : "mode=" + (/\blim/.test(low) ? "limit" : /integra|∫|antideriv/.test(low) ? "integral" : /tangent/.test(low) ? "tangent" :
+      // a problem goes along even with no digit in it ("d/dx sin(x)", "integral of e^x"); only a bare word opens a tab
+      return go("calculus.html", /\d/.test(s) || hasX ? qp(s) : "mode=" + (/\blim/.test(low) ? "limit" : /integra|∫|antideriv/.test(low) ? "integral" : /tangent/.test(low) ? "tangent" :
         /max|min|critical|extrem|inflection/.test(low) ? "extrema" : /rate/.test(low) ? "rate" : "derivative"), "calculus");
     // a curve with sin, cos, tan, e^x or ln in it: graph it ("y = 3 sin(2x) + 1")
-    if (/^\s*(?:graph\s*:?\s*)?(?:y|f\s*\(\s*x\s*\))\s*=/.test(low) && (s.match(/=/g) || []).length === 1 && /(?:^|[^a-z])x(?![a-z])/.test(low.replace(/^\s*f\s*\(\s*x\s*\)/, "")) &&
+    if (/^\s*(?:(?:graph|plot|sketch|draw)\s*:?\s*)?(?:y|f\s*\(\s*x\s*\))\s*=/.test(low) && (s.match(/=/g) || []).length === 1 && /(?:^|[^a-z])x(?![a-z])/.test(low.replace(/^\s*f\s*\(\s*x\s*\)/, "")) &&
       /(?:^|[^a-z])(?:sin|cos|tan|ln|log)(?![a-z])|(?:^|[^a-z])e\s*(?:\^|\*\*)/.test(low) && !/\b(?:amplitude|period|midline|phase)\b/.test(low))
-      return go("graphing.html", qp(s.replace(/^\s*graph\s*:?\s*/i, "")), "graphing");
+      return go("graphing.html", qp(s.replace(/^\s*(?:graph|plot|sketch|draw)\s*:?\s*/i, "")), "graphing");
     // "what is a logarithm", "define place value": the Word List (below), not the helper
     var asksWord = /^\s*(?:what\s+(?:is|are|does)|define|definition|meaning)\b/i.test(s) && !/\d/.test(s);
     var story = isStory(s, low);
@@ -782,7 +805,10 @@
     var elNums = /\d(?:\.\d+)?\s*[km]?\s*(?:ohms?)?\s+in\s+(?:series|parallel)\b/i.test(s) ||
       /\d(?:\.\d+)?\s*k\s*\|\|?\s*\(?\s*\d|\d\s*\|\|\s*\d|^\s*\(?\s*\d+(?:\.\d+)?\s*[km]?\s*\|\s*\d+(?:\.\d+)?\s*[km]?\s*\|\s*\d/i.test(s) ||
       /\bfrequency\b[^.?]*\b\d+(?:\.\d+)?\s*(?:ms|µs|μs|us|seconds?)\b[^.?]*\bperiod\b|\bperiod\s+of\s+[\d.]+\s*(?:ms|µs|μs|us)\b/i.test(s);
-    if (!asksWord && (elStrong.test(s) && /\d/.test(s) || elUnits >= 2 || elNums ||
+    // Ohm's law by its capital letters: "V = 12, R = 4, find I", "the resistance if V = 9 and I = 0.5 A" (only V, I, R and P given)
+    var elLets = s.match(/\b[VIRP]\s*=\s*\d/g) || [],
+      elOhm = elLets.length >= 2 && elLets.length === (s.match(/\b[a-z]\s*=/gi) || []).length && /\bfind\s+[VIRP]\b|\b[VIRP]\s*=\s*\?|\b(?:resistance|current|voltage|power)\b/i.test(s);
+    if (!asksWord && (elStrong.test(s) && /\d/.test(s) || elUnits >= 2 || elNums || elOhm ||
         elUnits === 1 && /\b(?:volts?|amps?|watts?|voltage|current|resistance|power|bulbs?|lamps?|heaters?|circuit|battery|wire|appliances?|across|through|supply|draws?|outlet)\b/i.test(s) && !/[=<>]\s*[a-z]|\b[a-z]\s*[=<>]/i.test(s) ||
         /^\s*-?\d[\d,.]*\s*(?:k?W|watts?|kilowatts?|hp|horsepower)\s+(?:to|in|into)\s+(?:k?W|watts?|kilowatts?|hp|horsepower)\s*\??\s*$/i.test(s) ||
         new RegExp("^\\s*(?:(?:the\\s+)?(?:bands?|colou?rs?|resistor)\\s*:?\\s*)?(?:" + COLR + "[\\s,]+){2,4}" + COLR + "\\s*(?:bands?)?\\s*\\??\\s*$", "i").test(s)))
@@ -880,7 +906,10 @@
         /\b(?:above|below|between|greater|less|more|fewer|top|bottom|percent|proportion|probability|percentile|within|at\s+(?:least|most)|standardi[sz]e|z)\b|\bp\s*\(/.test(low)))
       return go("college-statistics.html", qp(s), "statistics");
     // matrices and vectors: [[1,2],[3,4]], det, row reduce, <3, 4>, dot and cross products, three or more equations at once
-    var eqList = s.split(/\s*(?:;|\band\b)\s*/i).filter(function(x) { return /=/.test(x); });
+    var eqList = s.split(/\s*(?:;|\band\b)\s*/i).filter(function(x) { return /=/.test(x); }),
+      eqComma = s.split(/\s*(?:,|;|\band\b)\s*/i).filter(function(x) { return /=/.test(x); });
+    // with commas between them, equations that add or subtract letters ("x + y + z = 6, x − y + z = 2, …"); not a1 = 4, d = 3, n = 10
+    if (eqList.length < 3 && eqComma.length >= 3 && eqComma.every(function(x) { return /[a-z]\s*[+−-]\s*[\d.]*\s*[a-z]/i.test(x); })) eqList = eqComma;
     if (!asksWord && (/\[\s*\[|\bmatri(?:x|ces)\b|\bdeterminants?\b|\bdet\s*[\[(]|\brref\b|\brow[-\s]?(?:reduc|echelon|operations?)|\baugmented\b|\bgauss(?:ian|-jordan)?\b|\bcramer|\bvectors?\b|\bdot\s+product\b|\bcross\s+product\b|\bunit\s+vector\b|\bprojection\s+of\b|\borthogonal\b/.test(low) ||
         /\[\s*[−-]?\d[\d\s.,−-]*;/.test(s) || /\|\s*[−-]?\d[\d\s.−-]*;[^|]*\|/.test(s) || /\|\s*[a-z]\s*\|\s*(?:for|of|where|if|when)\b/i.test(s) ||
         /\b(?![fgh]\b)[a-z]\s*(?:\^\s*\(?\s*[−-]\s*1\s*\)?|⁻¹)\s+(?:for|of|where|if|when)\b/i.test(s) ||
@@ -899,7 +928,7 @@
     // functions: f(4) with the rule given, f(g(x)), domain and range of a formula, inverses, piecewise, even or odd
     var hasRule = /\b[fgh]\s*\(\s*x\s*\)\s*=/.test(low),
       anyRule = /\b[fgh]\s*\(\s*([a-z])\s*\)\s*=/.exec(low);
-    if (!asksWord && !story && (/\bdomain\b|\bcompositions?\b|\bcompos(?:e|ite)\b(?=.*(?:[fgh]\s*\(|(?:^|[^a-z])x(?![a-z])))|\bpiecewise\b|(?:\beven\s+or\s+odd\b|\bodd\s+or\s+even\b)(?=.*(?:x|[fgh]\s*\())|\bone[-\s]to[-\s]one\b|\bis\s+(?:it|this|that)\s+a\s+function\b|\bvertical\s+line\s+test\b|\bmapping\b/.test(low) ||
+    if (!asksWord && !story && (/\bdomain\b|\bcompositions?\b|\bcompos(?:e|ite)\b(?=.*(?:[fgh]\s*\(|(?:^|[^a-z])x(?![a-z])))|\bpiecewise\b|(?:\beven\s+or\s+odd\b|\bodd\s+or\s+even\b)(?=.*(?:x|[fgh]\s*\())|\b[fgh]\s*\(\s*x\s*\)\s*=[^.?]*\b(?:even\s+or\s+odd|odd\s+or\s+even)\b|\bone[-\s]to[-\s]one\b|\bis\s+(?:it|this|that)\s+a\s+function\b|\bvertical\s+line\s+test\b|\bmapping\b/.test(low) ||
         /\b[fgh]\s*\(\s*[fgh]\s*\(/.test(low) || /\(\s*[fgh]\s*[∘o]\s*[fgh]\s*\)/.test(low) || /\(\s*[fgh]\s*[+\-−*·\/]?\s*[fgh]\s*\)\s*\(/.test(low) ||
         anyRule && (/\b(?:at|when|for|and|if|where)\s+[a-z]\s*=\s*[−-]?\d/.test(low) || /\bplug\b|\bsubstitute\b/.test(low) ||
           /\b[fgh]\s*\(\s*[−-]?\d/.test(low.replace(/\b[fgh]\s*\(\s*[a-z]\s*\)\s*=/g, " "))) || /\b[fgh]\s*(?:\^\s*\(?\s*[−-]\s*1\s*\)?|⁻¹)/.test(low) ||
@@ -907,6 +936,12 @@
         /\brange\b/.test(low) && /x/.test(low) ||
         hasRule && /\b[fgh]\s*\(\s*(?:[−-]?\d|[a-wyz]\b|[a-z]\s*[+−-])/.test(low.replace(/\b[fgh]\s*\(\s*x\s*\)\s*=/g, " "))))
       return go("functions.html", qp(s), "functions");
+    // a curve to graph, "graph" or "plot" first or not: y = √x, y = 1/x, y = |x − 2| + 1, plot y = 2x² (the Graph Paper; the
+    // Root Cellar and the Balance Scale read one letter, not y and x)
+    var curveY = /^\s*(?:(?:graph|plot|sketch|draw)\s*:?\s*)?y\s*=([^=<>≤≥;,]*)$/.exec(low);
+    if (!asksWord && curveY && !/[a-wyz]/.test(curveY[1].replace(/\bsqrt\b/g, "")) &&
+      /x\s*(?:\^|\*\*|²|³)|\|[^|]*x[^|]*\||\bsqrt|√|∛|\d\s*(?:\^|\*\*)\s*\(?\s*[−-]?\d*x|\/\s*(?:\([^()]*x[^()]*\)|x\b)/.test(curveY[1]))
+      return go("graphing.html", qp(s.replace(/^\s*(?:graph|plot|sketch|draw)\s*:?\s*/i, "")), "graphing");
     // radicals and rational expressions: rationalize, √ with letters, √12 + √27, radical and rational equations, 8^(2/3)
     // (a plain √50 or cube root of 64 stays on the Power Tower, below)
     var nRad = (s.match(/√|∛|sqrt|cbrt|square\s+root|cube\s+root|\broot\b(?=\s+(?:of\s+)?\d)/gi) || []).length;
@@ -1071,10 +1106,10 @@
     var defn = /^\s*(?:what\s+(?:is|are|does)\s+(?:an?\s+|the\s+)?|define\s+|definition\s+of\s+|meaning\s+of\s+|what\s+does\s+)(.+?)(?:\s+mean)?\s*\??\s*$/i.exec(s);
     if (defn && !/\d/.test(defn[1])) return go("glossary.html", qp(defn[1]), "what “" + defn[1] + "” means");
     // statistics words
-    if (/\b(mean|median|modes?|average|averages|range|box ?plots?|box-and-whisker|box\s+and\s+whiskers?|five[-\s]number\s+summary|q[13]|variance|quartiles?|iqr|mad|deviation|frequency|outliers?)\b|x̄/.test(low))
+    if (/\b(mean|median|modes?|average|averages|range|box ?plots?|box-and-whisker|box\s+and\s+whiskers?|(?:five|5)[-\s]number\s+summary|(?:dot|line)\s+plots?|stem[-\s]and[-\s]leaf|histograms?|q[13]|variance|quartiles?|iqr|mad|deviation|frequency|outliers?)\b|x̄/.test(low))
       return go("stats.html", qp(s), "statistics");
     // lines: slope words, or two points like (1, 2) and (5, 4)
-    if (/\b(slope|intercepts?|parallel|perpendicular|graph|point-slope|slope-intercept|standard form)\b/.test(low) ||
+    if (/\b(slope|intercepts?|parallel|perpendicular|graph|plot|point-slope|slope-intercept|standard form)\b/.test(low) ||
       /\(\s*[−-]?\d+([.\/]\d+)?\s*,\s*[−-]?\d+([.\/]\d+)?\s*\)[^()]*\(\s*[−-]?\d+([.\/]\d+)?\s*,\s*[−-]?\d+([.\/]\d+)?\s*\)/.test(s))
       return go("lines.html", qp(s), "a line");
     if (/\b(?:gcf|gcd|hcf|lcm|lcd|greatest\s+common\s+(?:factor|divisor)|least\s+common\s+(?:multiple|denominator)|factor\s+tree|prime\s+factori[sz]ation|prime\s+or\s+composite|composite|divisors?\s+of|divisibility)\b/.test(low) && /\d/.test(s))
@@ -1105,6 +1140,12 @@
     if (!/\d/.test(s)) return go("glossary.html", qp(s.replace(/\?+$/, "")), "what “" + s.replace(/\?+$/, "") + "” means");
     if (/\b(gcf|gcd|hcf|lcm|factors?|prime|primes|factori[sz]ation|factori[sz]e|divisib\w*|multiples?|composite)\b/.test(low))
       return go("factors.html", qp(s));
+    // a decimal, a percent or a mixed number in another form ("0.35 as a percent", "45% as a fraction", "convert 0.333… to a
+    // fraction"): the Fraction Bar changes any of them; the Hundred Grid reads only a fraction as a percent (7/20 as a percent)
+    if (/^\s*(?:(?:what\s+is|convert|write|change|express|turn|rewrite)\s+)?[−-]?(?:\d*\.\d+(?:\.\.\.|…)?|\d+(?:\.\d+)?\s*%|\d+\s+\d+\s*\/\s*\d+)\s+(?:to|as|in|into)\s+(?:an?\s+)?(?:percent(?:age)?|%|fractions?|decimals?|mixed\s+numbers?|improper\s+fractions?)(?:\s+in\s+(?:simplest|lowest)\s+(?:form|terms))?\s*\??\s*$/.test(low))
+      return go("fractions.html", qp(s), "a number in another form");
+    // "4 into 100", "divide 4 into 100": two ways to read it, and the Division House asks which
+    if (/^\s*(?:divide\s+)?\d+\s+into\s+\d+\s*\??\s*$/.test(low)) return go("division.html", qp(s), "division");
     if (/%|\bpercent|\bdiscount|\boff\b|\btax\b|\btip\b|\bmarkup\b|\binterest\b|\bout of\b/.test(low) ||
       /\b(?:increased|decreased|rose|fell|dropped|grew)\s+(?:from\s+\$?\d[\d.,]*\s+)?to\s+\$?\d|\b(?:went|changed?|goes|going)\s+(?:up\s+|down\s+)?from\s+\$?\d[\d.,]*\s+to\s+\$?\d|^\s*(?:the\s+)?(?:change\s+)?from\s+\$?\d[\d.,]*\s+to\s+\$?\d[\d.,]*\s*\??\s*$/.test(low))
       return go("percents.html", qp(s));
@@ -1188,6 +1229,9 @@
       return go("pemdas.html", qp(s), "the order of operations");
     if (ops[0] === "+" && nums.length > (anyFrac ? 2 : 4)) return go("pemdas.html", qp(s), "the order of operations");
     var a = nums.map(function(t) { return t.s.replace(/,/g, ""); });
+    // a decimal comma (3,5 + 2,25) isn't a thousands comma: the page reads the problem as typed
+    if (nums.some(function(t) { return /,/.test(t.s) && !/^\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(t.s); })) a = null;
+    if (!a) return go({ "+": "addition.html", "−": "subtraction.html", "×": "multiplication.html", "÷": "division.html" } [ops[0]] || "pemdas.html", qp(s));
     if (ops[0] === "+") return go("addition.html", qp(a.join("+")));
     if (ops[0] === "−") return go("subtraction.html", qp(a.join("-")));
     if (ops[0] === "×") return go("multiplication.html", qp(a.join("*")));

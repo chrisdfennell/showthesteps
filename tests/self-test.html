@@ -601,6 +601,7 @@
       { page: "daily.html", name: "Problem of the day", kind: "tool" }, { page: "qr.js", name: "QR codes (qr.js)", kind: "tool" },
       { page: "embed.js", name: "Embed on another website (embed.js)", kind: "tool" },
       { page: "voice.js", name: "Say the problem (voice.js)", kind: "tool" },
+      { page: "search.js", name: "Type any problem: the search box (search.js)", kind: "tool" },
       { page: "i18n.js", name: "Languages (i18n.js)", kind: "tool" },
       { page: "keypad", name: "Math keys (tools.js)", kind: "tool" },
       { page: "notices", name: "Send this problem (tools.js)", kind: "tool" },
@@ -11827,6 +11828,111 @@
             kf++;
             fail(T.page, "known answer", "a microphone button appeared on the self-test page", "voice.js");
           }
+          score(T.page, "known", kp, kf);
+          cell(T.page, "links", '<span class="na">—</span>');
+        });
+      },
+      /* search.js: the home page's search box (and the bar's) sends a problem to the helper that reads it, with the problem
+         [typed, page, the q= it sends (when it matters)]; in Spanish too, where the topic's words choose the helper */
+      "search.js": function(T) {
+        var EN = [
+          // with no digit in it the problem was dropped: the Rate Machine opened its Derivative tab empty
+          ["d/dx sin(x)", "calculus.html", "d/dx sin(x)"],
+          ["integrate sin x dx", "calculus.html", "integrate sin x dx"],
+          ["derivatives", "calculus.html"],
+          // "plot" or "graph" before a curve: the Balance Scale, the Root Cellar or the Slope Grid, none of which graph it
+          ["plot y = x^2 - 4", "graphing.html"],
+          ["graph y = |x|", "graphing.html"],
+          ["y = sqrt(x)", "graphing.html"],
+          ["graph y = 1/x", "graphing.html"],
+          ["plot y = sin(x)", "graphing.html"],
+          ["plot y = 3x - 2", "lines.html"],
+          ["y = 3/4 x + 2", "lines.html"],
+          ["y = x^2 - 4x + 3 find the vertex", "quadratics.html"],
+          // the Dot Plot's own words went to the Balance Scale
+          ["dot plot 3, 5, 5, 7, 8", "stats.html"],
+          ["stem and leaf plot 12, 15, 21, 24, 33", "stats.html"],
+          ["5 number summary 1, 3, 5, 7, 9, 11", "stats.html"],
+          // three equations with commas: the Balance Scale, which reads two
+          ["x + y + z = 6, x - y + z = 2, 2x + y - z = 1", "matrices-and-vectors.html"],
+          ["a1 = 4, d = 3, n = 10", "sequences.html"],
+          // "odd or even" after the rule: the Place Value Chart said x^3 is odd because 3 is
+          ["is f(x) = x^3 odd or even", "functions.html"],
+          ["is 7 odd or even", "number-sense.html"],
+          // Ohm's law by its letters went to the Balance Scale's system of equations
+          ["V = 12, R = 4, find I", "electrical.html"],
+          ["what is the resistance if V = 9 and I = 0.5 A", "electrical.html"],
+          // a decimal or a percent in another form: the Hundred Grid can't read it
+          ["0.35 as a percent", "fractions.html"],
+          ["45% as a fraction", "fractions.html"],
+          ["convert 0.333... to a fraction", "fractions.html"],
+          ["7/20 as a percent", "percents.html"],
+          ["4 into 100", "division.html"],
+          // a decimal comma lost: 3,5 + 2,25 was sent as 35 + 225
+          ["3,5 + 2,25", "addition.html", "3,5 + 2,25"],
+          ["1,234 + 5,678", "addition.html", "1234+5678"]
+        ];
+        // in Spanish only arithmetic and percents were read: the rest went to the Balance Scale ("No conozco la palabra")
+        var ES = [
+          ["MCD de 12 y 18", "factors.html", "MCD de 12 y 18"],
+          ["área de un círculo de radio 5", "geometry.html", "área de un círculo de radio 5"],
+          ["media de 3, 5, 7, 9", "stats.html"],
+          ["seno de 30 grados", "trigonometry.html"],
+          ["derivada de x^3 + 2x", "calculus.html"],
+          ["5 km a millas", "unit-conversions.html"],
+          ["cuántos centímetros hay en 2 metros", "unit-conversions.html"],
+          ["logaritmo base 2 de 8", "logarithms.html"],
+          ["probabilidad de sacar un 6 con un dado", "probability.html"],
+          ["redondea 3742 a la centena más cercana", "number-sense.html"],
+          ["$5000 al 4% compuesto mensualmente durante 10 años", "money-math.html"],
+          ["Juan compró 3 cuadernos a $2.50 cada uno. ¿Cuánto gastó?", "wordproblems.html"],
+          ["valor absoluto de -15", "integers.html"],
+          ["47 más 38", "addition.html"],
+          ["15% de 80", "percents.html"],
+          ["qué es una pendiente", "glossary.html"]
+        ];
+        var kp = 0,
+          kf = 0,
+          visit = saveVisit();
+
+        function each(fr, list, lang) {
+          var S = fr.f.contentWindow.HelperSearch;
+          list.forEach(function(k) {
+            var r, q;
+            try { r = S.route(k[0]); } catch (e) { r = { page: "threw " + e.message }; }
+            var got = r && !r.none ? r.page : "none";
+            q = /(?:^|&)q=([^&#]*)/.exec(r && r.params || "");
+            q = q ? decodeURIComponent(q[1]) : "";
+            if (got === k[1] && (!k[2] || q === k[2])) {
+              kp++;
+              pass();
+            } else {
+              kf++;
+              fail(T.page, "known answer", (lang ? lang + ": " : "") + JSON.stringify(k[0]) + " → " + got + (q ? " (q=" + q + ")" : "") + ", expected " + k[1] + (k[2] ? " (q=" + k[2] + ")" : ""),
+                "index.html" + (lang ? "?lang=" + lang : ""));
+            }
+          });
+        }
+
+        function ready(fr) {
+          return new Promise(function(ok) {
+            var I = fr.f.contentWindow.HelperI18n;
+            if (I && I.ready) I.ready(function() { ok(fr); });
+            else ok(fr);
+          });
+        }
+        return load("index.html").then(ready).then(function(fr) {
+          each(fr, EN, "");
+          drop(fr);
+          return load("index.html?lang=es");
+        }).then(ready).then(function(fr) {
+          each(fr, ES, "es");
+          drop(fr);
+        }).catch(function(e) {
+          kf++;
+          fail(T.page, "loads", e.message, "index.html");
+        }).then(function() {
+          restoreVisit(visit);
           score(T.page, "known", kp, kf);
           cell(T.page, "links", '<span class="na">—</span>');
         });
