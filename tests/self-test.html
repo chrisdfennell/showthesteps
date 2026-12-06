@@ -1141,7 +1141,12 @@
         ["q=" + encodeURIComponent("12 oz for $3.99 or 20 oz for $5.49"), ["~b · 20 oz", "0.2745"]],
         ["q=" + encodeURIComponent("$1.25 each or 24 for $24"), ["~b · 24 for $24.00", "1"]],
         ["q=" + encodeURIComponent("buy 2 get 1 free at $3.99 each or $2.89 each"), ["~a · $3.99 each buy 2 get 1 free", "2.66"]],
-        ["q=" + encodeURIComponent("64 fl oz for $3.79 or 1 gallon for $5.49"), ["~b · 1 gal", "0.0429"]]
+        ["q=" + encodeURIComponent("64 fl oz for $3.79 or 1 gallon for $5.49"), ["~b · 1 gal", "0.0429"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("cost $12,50 price $20 markup and margin"), ["7.50", "60", "37.5"]],
+        // "plus 5 hours overtime" used to be dropped; depreciation was read as a cost and a price
+        ["q=" + encodeURIComponent("40 hours at $15 plus 5 hours overtime"), ["712.50", "112.50"]],
+        ["q=" + encodeURIComponent("straight line depreciation $50,000 salvage $5,000 5 years"), ["~depreciation isn"], "notice"]
       ],
       "real-estate.html": [
         ["q=" + encodeURIComponent("living room 15 x 20, kitchen 12 x 14, two bedrooms 11 x 12 square feet"), ["732"]],

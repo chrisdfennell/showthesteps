@@ -3712,11 +3712,18 @@
           var h = qOf(hm[1]);
           if (hm[2]) h = qAdd(h, Q(+hm[2], 60));
           var rest = low.replace(hm[0], " ");
+          // "40 hours at $15 plus 5 hours overtime": the overtime hours come on top of the regular ones
+          var otH = /\b(?:plus|and|with|\+)\s*(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s+(?:of\s+)?overtime\b|\b(\d+(?:\.\d+)?)\s*overtime\s+(?:hours?|hrs?)\b/.exec(rest),
+            base = h;
+          if (otH) {
+            rest = rest.replace(otH[0], " ");
+            h = qAdd(h, qOf(otH[1] || otH[2]));
+          }
           var rm2 = RATE.exec(rest) || /\$\s*(\d+(?:\.\d+)?)/.exec(rest);
           need(rm2, tr("business.pay.err.hourly", { ex: B(tr("business.pay.ex.ot")) }));
           var x = /\bdouble[-\s]time\b|\b2\s*(?:x|times)\s+(?:the\s+)?(?:rate|pay)\b/.test(rest) ? Q(2) : Q(3, 2), // time and a half unless it says double time
             ov = /\b(?:over|after|above|past|beyond|more\s+than)\s+(\d+)\s*(?:hours?|hrs?|h)?\b/.exec(rest);
-          return { mode: "payroll", task: "ot", h: h, rate: qOf(rm2[1] || rm2[2] || rm2[3]), x: x, over: ov ? Q(+ov[1]) : Q(40) };
+          return { mode: "payroll", task: "ot", h: h, rate: qOf(rm2[1] || rm2[2] || rm2[3]), x: x, over: ov ? Q(+ov[1]) : otH ? base : Q(40) };
         }
         throw new UserErr(EMPTY.payroll);
       },
@@ -4812,9 +4819,17 @@
       return String(q).split("\n").map(function(line) { return runW(W.after, HelperI18n.normalize(runW(W.before, line))); }).join("\n");
     }
 
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var t = clean(i18nQ(text));
       if (!t) throw new UserErr(EMPTY[mode]);
+      // depreciation isn't one of this page's tabs: said so, not read as a cost and a price
+      if (/\bdepreciat|\bdepreciaci[oó]n\b/i.test(t)) throw new UserErr(tr("business.err.depr"));
       var k = kindOf(t);
       if (k && k !== mode) throw new UserErr(tr("business.err.otherTab", { a: esc(TITLES[k].toLowerCase()), b: esc(TITLES[k]) }), k);
       return M[mode].read(t);

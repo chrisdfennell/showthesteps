@@ -1000,6 +1000,7 @@ HelperI18n.add("en", {
   "business.ex.e.unitCost": "case of 24 for $18 plus $6 shipping unit cost",
   "business.ex.e.rop": "uses 40 a day, lead time 5 days, safety stock 60, reorder point",
   "business.empty.unit": "Type the sizes and prices — like {a}.",
+  "business.err.depr": "Depreciation isn’t worked on this page yet. Straight line spreads the cost over the life: (cost − salvage value) ÷ years of life, like ($12,000 − $2,000) ÷ 5 = $2,000 a year. A building’s depreciation is on the Appreciation tab of The Floor Plan.",
   "business.err.otherTab": "That reads as a {a} problem, so it belongs on the <b>{b}</b> tab.",
   "business.workOn": "Work it on the {tab} tab",
   "business.ck.letter": "Type the letter of the one you pick: {list}.",

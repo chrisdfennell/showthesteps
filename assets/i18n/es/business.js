@@ -1003,6 +1003,7 @@ HelperI18n.add("es", {
   "business.ex.e.unitCost": "caja de 24 por $18 más $6 de envío, costo unitario",
   "business.ex.e.rop": "usa 40 al día, tiempo de entrega 5 días, inventario de seguridad 60, punto de reorden",
   "business.empty.unit": "Escribe los tamaños y los precios, como {a}.",
+  "business.err.depr": "La depreciación todavía no se resuelve en esta página. La línea recta reparte el costo en la vida útil: (costo − valor de rescate) ÷ años de vida útil, como ($12,000 − $2,000) ÷ 5 = $2,000 al año. La depreciación de un edificio está en la pestaña Plusvalía de The Floor Plan.",
   "business.err.otherTab": "Eso parece un problema de «{a}», así que va en la pestaña <b>{b}</b>.",
   "business.workOn": "Resolverlo en la pestaña {tab}",
   "business.ck.letter": "Escribe la letra de la que eliges: {list}.",
