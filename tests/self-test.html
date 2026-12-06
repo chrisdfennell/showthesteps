@@ -1212,7 +1212,11 @@
         ["q=" + encodeURIComponent("16 fluid oz to cups"), ["2"]],
         ["q=" + encodeURIComponent("5 kgs to grams"), ["5000"]],
         ["q=" + encodeURIComponent("1 ft = __ in"), ["12"]],
-        ["q=" + encodeURIComponent("three quarters of an hour in minutes"), ["45"]]
+        ["q=" + encodeURIComponent("three quarters of an hour in minutes"), ["45"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("2,5 km to m"), ["2500"]],
+        // a temperature change used to be converted as a reading: a 10 °C change came out 50 °F, not 18 °F
+        ["q=" + encodeURIComponent("a temperature change of 10 C in F"), ["~change in temperature"], "notice"]
       ],
       "functions.html": [
         ["mode=eval&f=" + encodeURIComponent("x^2-3x+2") + "&at=4", ["6"]],

@@ -3254,7 +3254,13 @@
       return s.replace(/\s+/g, " ").trim();
     }
 
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var s0 = normU(typedQ(text));
       s0 = s0.replace(/^(?:please\s+)?(?:can you\s+)?/, "");
       if (!s0) throw new UserErr(EMPTY[mode]);
@@ -3282,6 +3288,8 @@
         if (tg && tg !== "?") { meas.forEach(function(x) { x.parts.forEach(function(p) { if (p.cu.temp === "?") p.cu = { temp: tg === "degC" ? "degF" : "degC" }; }); }); } else throw new UserErr(tx("unit-conversions.err.whichScale"));
       }
       units.forEach(function(x) { if (x.cus.some(function(c) { return c.temp === "?"; })) throw new UserErr(tx("unit-conversions.err.whichScale3")); });
+      // a change in temperature has no 32 to add: said so, not converted as a reading (a 10 °C rise is 18 °F, not 50 °F)
+      if (meas.length === 1 && meas[0].parts[0].cu.temp && /\b(?:change|difference|rise|rises|drop|drops|increase|decrease|cambio|diferencia|aumento|subida|baja)\b/.test(s0)) throw new UserErr(tx("unit-conversions.err.tempChange"));
       var bare = D.filter(function(x) { return x.t === "num"; });
       var words = D.filter(function(x) { return x.t === "w"; }).map(function(x) { return x.s; });
       var hasW = function(w) { return words.indexOf(w) >= 0; };

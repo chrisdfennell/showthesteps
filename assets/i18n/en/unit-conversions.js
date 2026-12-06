@@ -77,6 +77,7 @@ HelperI18n.add("en", {
   "unit-conversions.err.addUnits": "Add the units, like <b>{n} ft to inches</b> — a number on its own doesn’t say what it measures.",
   "unit-conversions.err.giveAmount": "Give an amount to convert, like <b>5 {u}</b> — then say what to change it to.",
   "unit-conversions.err.moreThan2": "That has more than two measures in it. Convert one, like <b>5 ft 7 in to inches</b>, or add or subtract two, like <b>5 ft 7 in + 3 ft 8 in</b>.",
+  "unit-conversions.err.tempChange": "That’s a change in temperature, not a reading, so it converts without the 32: a change of 1 °C is a change of 9/5 °F (a 10 °C rise is an 18 °F rise), and a change of 1 °C is a change of 1 K. This page converts readings, like <b>98.6 °F to °C</b>.",
   "unit-conversions.err.oneTemp": "Convert one temperature at a time, like <b>98.6 °F to °C</b>.",
   "unit-conversions.err.sameThing": "To add or subtract measures, they need to measure the same thing — {a} is {da} but {b} is {db}.",
   "unit-conversions.err.twoMeasures": "There are two measures here — to add them put <b>+</b> between them, to subtract use <b>−</b>; to convert, give one measure and the unit to change it to, like <b>5 ft 7 in to inches</b>.",

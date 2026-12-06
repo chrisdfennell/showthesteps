@@ -227,6 +227,7 @@ HelperI18n.add("es", {
   "unit-conversions.err.addUnits": "Agrega las unidades, como <b>{n} pies a pulgadas</b>: un número solo no dice qué mide.",
   "unit-conversions.err.giveAmount": "Da una cantidad para convertir, como <b>5 {u}</b>, y luego di a qué la quieres cambiar.",
   "unit-conversions.err.moreThan2": "Eso tiene más de dos medidas. Convierte una, como <b>5 pies 7 pulgadas a pulgadas</b>, o suma o resta dos, como <b>5 pies 7 pulgadas + 3 pies 8 pulgadas</b>.",
+  "unit-conversions.err.tempChange": "Eso es un cambio de temperatura, no una lectura, así que se convierte sin el 32: un cambio de 1 °C es un cambio de 9/5 °F (una subida de 10 °C es una subida de 18 °F), y un cambio de 1 °C es un cambio de 1 K. Esta página convierte lecturas, como <b>98.6 °F a °C</b>.",
   "unit-conversions.err.oneTemp": "Convierte una temperatura a la vez, como <b>98.6 °F a °C</b>.",
   "unit-conversions.err.sameThing": "Para sumar o restar medidas, tienen que medir lo mismo: {a} es {da}, pero {b} es {db}.",
   "unit-conversions.err.twoMeasures": "Aquí hay dos medidas: para sumarlas pon <b>+</b> entre ellas, y para restarlas usa <b>−</b>; para convertir, da una medida y la unidad a la que la quieres cambiar, como <b>5 pies 7 pulgadas a pulgadas</b>.",
