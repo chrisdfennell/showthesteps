@@ -38,10 +38,11 @@ jobs:
         run: |
           chrome=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
           echo "Using $chrome ($($chrome --version))"
-          # A thorough run is split in two, because headless Chrome's time budget for one page runs out on the whole site.
+          # A thorough run is split in three, because headless Chrome's time budget for one page runs out on the whole site.
           if [ "$DEPTH" = "thorough" ]; then
             runs="depth=thorough&pages=number-sense,addition,subtraction,multiplication,division,scratch,fractions,percents,factors,integers,ratios,exponents,pemdas,algebra,lines,quadratics,functions,radicals,complex-numbers,unit-conversions,money-math,aviation
-          depth=thorough&pages=graphing,geometry,stats,wordproblems,probability,counting,logarithms,sequences,trigonometry,calculus,college-statistics,matrices-and-vectors,flashcards,reference,results,daily,qr,keypad,notices,tutor"
+          depth=thorough&pages=graphing,geometry,stats,wordproblems,probability,counting,logarithms,sequences,trigonometry,calculus,college-statistics,matrices-and-vectors,flashcards,reference,results,daily,qr,keypad,notices,tutor
+          depth=thorough&pages=nursing,carpentry,electrical,cooking,pharmacy,hvac-plumbing,machining,automotive,business,real-estate,worksheet,practice,skills,review,embed.js,voice.js,i18n.js,speech,play,search.js"
           else
             runs="depth=quick"
           fi
