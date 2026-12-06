@@ -12835,24 +12835,28 @@
         var L = A.L,
           ms = A.use.filter(function(t) { return t.k === "$"; }),
           ns = A.use.filter(function(t) { return t.k === "n"; });
-        if (ms.length < 2 || ns.length < 2 || ns.length > 3 || A.use.length !== ms.length + ns.length) return null;
+        if (ms.length < 2 || ns.length < 1 || ns.length > 3 || A.use.length !== ms.length + ns.length) return null;
         var payT = ms.filter(function(t) { return PAYX.test(t.before) || /^\s*(bill|note)\b/.test(t.after); })[0],
           prices = ms.filter(function(t) { return t !== payT; });
-        if (prices.length !== ns.length || A.use.some(function(t) { return t.inQ; })) return null;
+        if (prices.length < 2 || prices.length > 3 || prices.length < ns.length || A.use.some(function(t) { return t.inQ; })) return null;
         if (payT ? !/\bchange\b/.test(A.Q) : !/\b(spend|spent|spends|pay|pays|paid|cost|costs|total|in all|altogether|all together|together|owe|owes|bill)\b/.test(A.Q)) return null;
         // the price of one: "$1.80 per pound", "$2 each", "$3 a box"
         var per = prices.map(function(t) { var m = /^\s*(?:each|apiece|a piece|for each(?: one)?|for one|per\s+([a-z]+)|an?\s+([a-z]+))\b/.exec(t.after); return m ? (m[1] || m[2] || "") : null; });
-        if (per.some(function(w) { return w === null; })) return null;
-        // the count just before each price, in the same sentence: "2.5 pounds of apples for $1.80"
+        // the count just before each price, in the same sentence: "2.5 pounds of apples for $1.80"; or one thing, "and a pen
+        // for $1.25" (one of it, at its own price)
         var its = [],
           from = 0;
         prices.forEach(function(p) {
           var q = ns.filter(function(t) { return t.i >= from && t.i < p.i && t.s === p.s; }).pop(),
-            m = q && /^\s+((?:[a-z'-]+\s+){0,4}?[a-z'-]+)\s+(?:for|at|costing|that costs?|which costs?|priced at)\s*$/.exec(L.slice(q.end, p.i));
-          its.push(m ? { q: q, w: m[1] } : null);
+            m = q && /^\s+((?:[a-z'-]+\s+){0,4}?[a-z'-]+)\s+(?:for|at|costing|that costs?|which costs?|priced at)\s*$/.exec(L.slice(q.end, p.i)),
+            a1 = !m && /\b(?:a|an|one)\s+((?:[a-z'-]+\s+){0,3}?[a-z'-]+)\s+(?:for|at|costing|that costs?|which costs?|priced at)\s*$/.exec(L.slice(from, p.i));
+          its.push(m ? { q: q, w: m[1] } : a1 && per[its.length] === null ? { q: { v: ONE }, w: a1[1], one: true } : null);
           from = p.end;
         });
+        if (per.some(function(w, i) { return w === null && !(its[i] && its[i].one); })) return null;
+        if (its.filter(function(x) { return x && !x.one; }).length !== ns.length) its = its.map(function() { return null; }); // every count is one of them
         if (its.some(function(x) { return !x; })) {
+          if (prices.length !== ns.length) return null;
           // the prices first: "apples cost $1.80 per pound", then the counts name the same things: "2.5 pounds of apples"
           var taken = [];
           its = prices.map(function(p) {
@@ -12881,7 +12885,7 @@
               u = m ? m[1] : "",
               w = m ? m[2] : it.w;
             if (per[i] && !/^(?:one|piece|item)$/.test(per[i]) && one(per[i]) !== one(u ? u.split(" ").pop() : w.split(" ").pop())) return false;
-            rw["p" + (i + 1)] = w;
+            rw["p" + (i + 1)] = it.one && !u ? plural(w) : w; // ("a pen": the things are pens, 1 of them)
             rw["u" + (i + 1)] = u;
             return true;
           });
@@ -14210,7 +14214,7 @@
       var yrs = /\bin\s+(\d+)\s+years?\b/.exec(LN),
         ago = /\b(\d+)\s+years?\s+(?:ago|earlier|before)\b/.exec(LN);
       if (/\b(times as old|twice as old)\b/.test(LN) && (yrs || ago)) {
-        var tt = /\b(\d+|twice)\s*(?:times)?\s*as old as\b/g,
+        var tt = /\b(\d+|twice)\s*(?:times)?\s*as old\b(?:\s+as\b)?/g,
           fm = [],
           mt, LS = A.sents.map(function(s) { return numify(L.slice(s.i, s.end)); });
         LS.forEach(function(sx) {
@@ -14451,7 +14455,7 @@
         return Pt;
       }
       // several things at a price each ("3 pens for $2 each and 4 pencils for $1 each"): its reader reads only that
-      if (cnt("$") >= 2 && cnt("n") >= 2) tries.push("buy");
+      if (cnt("$") >= 2 && cnt("n") >= 1) tries.push("buy");
       var alg = algCue(A);
       if (alg) tries.push("algebra");
       if (cnt("t") >= 1 && cnt("t") + cnt("dur") >= 2 && /\b(what time|when|how long|how many (minutes|hours)|how much time|(?:latest|earliest) time)\b/.test(Q)) tries.push("time");
