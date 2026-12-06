@@ -820,6 +820,7 @@ HelperI18n.add("en", {
   "money-math.away.frac": "a fraction of an amount (that’s multiplying)",
   "money-math.away.arith": "plain arithmetic",
   "money-math.away": "That looks like {what}, which another page works step by step: {a}open it there{ea}. This page does compound interest, saving, loans, credit cards, paychecks, budgets and shopping math.",
+  "money-math.err.pv": "That asks for the present value: how much to put in now to have an amount later. That divides by the growth instead of multiplying (like $10,000 ÷ 1.05⁵ ≈ $7,835.26 for 5 years at 5%), and this page doesn’t work it yet. It finds what money put in now grows to: $10,000 at 5% for 5 years.",
   "money-math.err.long": "That’s a long problem — keep it under 400 characters.",
   "money-math.err.lkMissing": "The link is missing <b>{k}=</b>.",
   "money-math.err.lkNum": "The link’s <b>{kv}</b> isn’t a number.",

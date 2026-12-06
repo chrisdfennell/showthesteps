@@ -819,6 +819,7 @@ HelperI18n.add("es", {
   "money-math.away.frac": "una fracción de una cantidad (eso es multiplicar)",
   "money-math.away.arith": "aritmética sencilla",
   "money-math.away": "Eso parece {what}, que otra página resuelve paso a paso: {a}ábrelo allí{ea}. Esta página hace interés compuesto, ahorro, préstamos, tarjetas de crédito, cheques de pago, presupuestos y matemáticas de compras.",
+  "money-math.err.pv": "Eso pide el valor presente: cuánto poner ahora para tener una cantidad después. Eso divide entre el crecimiento en vez de multiplicar (como $10,000 ÷ 1.05⁵ ≈ $7,835.26 a 5 años al 5%), y esta página todavía no lo resuelve. Halla en cuánto se convierte el dinero que pones ahora: $10,000 al 5% por 5 años.",
   "money-math.err.long": "Ese problema es largo — escríbelo en menos de 400 caracteres.",
   "money-math.err.lkMissing": "Al enlace le falta <b>{k}=</b>.",
   "money-math.err.lkNum": "El <b>{kv}</b> del enlace no es un número.",

@@ -1184,7 +1184,14 @@
         ["q=" + encodeURIComponent("$2000 at 3.5 percent compounded semi-annually for 5 years"), ["2378.89"]],
         ["q=" + encodeURIComponent("how long to pay off $3000 at 22% paying $100 per month"), ["44"]],
         ["q=" + encodeURIComponent("$52,000 a year is how much biweekly"), ["2000"]],
-        ["q=" + encodeURIComponent("$120 with 25% and 10% discounts"), ["81"]]
+        ["q=" + encodeURIComponent("$120 with 25% and 10% discounts"), ["81"]],
+        // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
+        ["q=" + encodeURIComponent("$1000 at 4,5% compounded monthly for 3 years"), ["1144.25"]],
+        // the same amount each month used to be compounded once, as a lump sum: $200 a month for 20 years gave $530.66
+        ["q=" + encodeURIComponent("$200 per month at 5% for 20 years"), ["82206.73", "34206.73"]],
+        ["q=" + encodeURIComponent("$500 a month for 30 years at 7% compounded monthly"), ["609985.50"]],
+        // present value used to be worked as growth: $10,000 "now" came out $12,762.82
+        ["q=" + encodeURIComponent("present value of $10,000 in 5 years at 5%"), ["~present value"], "notice"]
       ],
       "unit-conversions.html": [
         ["mode=length&m=5ft7in&to=in", ["67"]],

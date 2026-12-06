@@ -4258,12 +4258,20 @@
       return tr("money-math.away", { what: what, a: "<a href=\"" + esc(siteUrl(page, "q=" + encodeURIComponent(String(text).trim()))) + "\">", ea: "</a>" });
     }
 
+    // "2,5 km", "0,125 mg", "$12,50": a comma that can't be grouping thousands (as in 1,234) is a decimal comma, read as the point
+    function decCommaQ(t) {
+      return t === null || t === undefined ? t : String(t).replace(/(^|[^\d,.@:])(\d+),(\d+)(?![\d,.@:])/g, function(m, a, i, f) { return /^[1-9]\d{0,2}$/.test(i) && f.length === 3 ? m : a + i + "." + f; });
+    }
+
     function readProblem(mode, text) {
+      text = decCommaQ(text);
       var s = String(text == null ? "" : text).trim();
       if (!s) throw new UserErr(EMPTY[mode]);
       if (s.length > 400) throw new UserErr(tr("money-math.err.long"));
       var away = elsewhere(s);
       if (away) throw new UserErr(away);
+      // the money needed now for an amount later divides instead of multiplying: said so, not worked as growth
+      if (/\bpresent value\b|\bvalor (?:presente|actual)\b|\bhow much (?:do|does|should|must|would|will) (?:i|you|we|they|he|she) (?:need to |have to )?(?:invest|deposit|put in)\b.*\b(?:now|today)\b/.test(normQ(s))) throw new UserErr(tr("money-math.err.pv"));
       return BUILD[mode](READ[mode](s));
     }
     var MODE_ALIAS = {
@@ -4325,6 +4333,8 @@
       if (/\bmonthly payments?\b|\bpayments? (?:on|for)\b|\bwhat(?:'s| is) the payment\b/.test(s) && /\b(?:years?|months?)\b/.test(s)) return "loan";
       if (/\b(?:car|truck|house|home|boat|motorcycle|condo)\b/.test(s) && /%/.test(s) && /\b(?:years?|months?)\b/.test(s) && !/\bcompound/.test(s)) return "loan";
       if (/\b\d{1,2}\s*[\/-]\s*\d{1,2}\s*[\/-]\s*\d{1,2}\b/.test(s) && /\bbudget\b|\brule\b|\bincome\b|\btake[- ]?home\b|\$/.test(s)) return "budget";
+      // the same amount put in again and again ("$200 a month at 5% for 20 years") is saving, even when "compounded monthly" is said
+      if (/\$\s*\d[\d.]*k?\s*(?:a|an|per|each|every)\s+(?:week|month|quarter|year)\b/.test(s) && /%/.test(s) && /\b(?:years?|months?)\b/.test(s) && !/\bapy\b|\bcontinuously\b|\bsalary\b|\braises?\b|\bwages?\b/.test(s)) return "save";
       if (/\bapy\b|\bcompound|\bannual percentage yield\b|\bcontinuously\b/.test(s)) return "compound";
       if (/\bnet pay\b|\btake[- ]?home\b|\bgross\b|\bpay ?checks?\b|\bsalary\b|\bovertime\b|\bwages?\b|\bhourly\b|\bhours?\b|\/\s*hr\b|\bfica\b|\bwithholding\b|\b(?:bi|semi)-?(?:weekly|monthly)\b.*\bto\b/.test(s)) return "pay";
       if (/\$[\d.]+\s*(?:an?|per|each|every)?\s*(?:hour|week|month|year)\w*\s+(?:to|into|as)\s+(?:an?\s+)?(?:hour|week|bi-?week|semi-?month|month|year)/.test(s)) return "pay";
