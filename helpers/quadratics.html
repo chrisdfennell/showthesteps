@@ -4584,6 +4584,10 @@
           .replace(/^\s*(?:(?:find|what\s+are|what\s+is|what's|whats|list|give|determine|get|solve\s+for)\s+)?(?:all\s+)?(?:the\s+)?(?:real\s+)?(?:roots?|zeros?|zeroes|solutions?|x[\s-]*intercepts?)\s+(?:of|for|to)\b\s*/i, function() { solve = true; return ""; })
           .replace(/^\s*(?:(?:find|what\s+is|what's|whats|give|determine|get)\s+)?(?:the\s+)?(?:axis\s+of\s+symmetry|max(?:imum)?(?:\s+(?:value|point))?|min(?:imum)?(?:\s+(?:value|point))?|vertex\s+form|vertex|turning\s+point)\s+(?:of|for)\b\s*/i, function() { vtx = true; return ""; })
           .replace(/\s*[,.;]?\s*(?:then\s+|and\s+)?(?:find|what\s+is|what's|give|determine)\s+(?:the\s+|its\s+)?(?:axis\s+of\s+symmetry|max(?:imum)?|min(?:imum)?|vertex(?:\s+form)?|turning\s+point)\s*[?.!]*\s*$/i, function() { vtx = true; return ""; })
+          // "write y = x^2 + 6x + 5 in vertex form", "vertex form y = …", "the discriminant of 3x^2 − 2x + 5"
+          .replace(/^\s*(?:(?:write|put|convert|rewrite|change|express)\s+)?(.+?)\s+(?:in|into|to)\s+vertex\s+form\s*[?.!]*\s*$/i, function(m, a) { vtx = true; return a; })
+          .replace(/^\s*(?:(?:find|what\s+is|what's|whats|give|write)\s+)?(?:the\s+)?vertex\s+form\s*:?\s*(?=[a-z]\s*(?:\(\s*[a-z]\s*\)\s*)?=)/i, function() { vtx = true; return ""; })
+          .replace(/^\s*(?:(?:find|what\s+is|what's|whats|give|determine|calculate|compute|get|use)\s+)?(?:the\s+)?discriminant\s+(?:of|for|to)\b\s*/i, function() { solve = true; return ""; })
           .replace(/^\s*(?:the\s+)?(?:parabola|graph|function|equation|polynomial|quadratic|expression)(?:\s+(?:equation|function))?\b\s*:?\s*/i, "")
           .replace(/\s*[,.;]?\s*(?:then\s+|and\s+)?(?:solve|find)(?:\s+for)?\s+(?:the\s+value\s+of\s+)?[a-z]\s*[?.!]*\s*$/i, function() { solve = true; return ""; })
           .replace(/^\s*(?:what\s+is|find)\s+[a-z]\s+(?:if|when|given)\b\s*/i, function() { solve = true; return ""; })
@@ -4605,7 +4609,7 @@
         .replace(/\bplus\s*(?:or|\/)\s*minus\b/gi, " ± ").replace(/\bplus\b/gi, " + ").replace(/\bminus\b/gi, " - ").replace(/\bnegative\b/gi, " -");
       s = s.replace(/\s+/g, " ").trim();
       if (solve) {
-        s = s.replace(/^\s*(?:y|f\s*\(\s*[a-z]\s*\))\s*=\s*/i, "");
+        s = s.replace(/^\s*(?:y|f\s*\(\s*[a-z]\s*\))\s*=\s*/i, "").replace(/[\s?.!]+$/, ""); // "roots of x^2 − 5x + 6?": not "6? = 0"
         if (!/=/.test(s)) s += " = 0";
         s = "solve " + s;
       }
@@ -4645,7 +4649,7 @@
           s = s.replace(m[i][0], " ");
           break;
         }
-      s = s.replace(/^\s*(?:solve(?:\s+for\s+[a-z])?|use)\b\s*:?\s*/i, "").replace(/^\s*(?:to\s+solve|on|for)\b\s*/i, "").trim();
+      s = s.replace(/^\s*(?:solve(?:\s+for\s+[a-z])?|use)\b\s*:?\s*/i, "").replace(/^\s*(?:to\s+solve|on|for)\b\s*/i, "").replace(/^\s*:\s*/, "").trim();
       return { text: s, how: how };
     }
 
