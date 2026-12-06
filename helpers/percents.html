@@ -3260,6 +3260,9 @@
 
     function qVal(x) { var r = parseNum(x.s); return r && r.v ? toN(r.v) : 0; }
 
+    // a question asking for the amount before a change: "what was the original price", "how much before tax"
+    var ORIG_ASK = /\b(?:what|find|how much)\b.*\b(?:original(?:ly)?|regular|full|list|before|without|pre-?tax|starting)\b/;
+
     function parseQ(raw) {
       var s = normQ(raw);
       if (!s) return null;
@@ -3323,7 +3326,51 @@
           var dist = N.map(function(x) { return Math.min(Math.abs(x.i - ke), Math.abs(ks - x.end)); });
           pi = dist[1] < dist[0] ? 1 : 0;
         }
+        // the price after it, and the one before asked for: "$48 after a 20% discount. What was the original price?"
+        if (ORIG_ASK.test(s) && !/\b(?:original(?:ly)?|regular(?:ly)?|full|list|starting)(?: price| cost| amount| bill)?(?: is| was| of)?:? ?\$? ?\d/.test(s)) {
+          var pv = parseNum(N[pi].s),
+            dn = kinds[k][0] === "discount",
+            kp = pv && pv.v ? (dn ? sub(H100, pv.v) : add(H100, pv.v)) : null;
+          if (!kp || sgn(kp) <= 0) return null;
+          var aT = (N[1 - pi].dollar ? "$" : "") + N[1 - pi].s;
+          return { mode: "whole", f: { part: N[1 - pi].s, p: nt(kp) }, note: tx(dn ? "percents.q.noteOff" : "percents.q.noteOn", { p: nt(pv.v) + "%", k: nt(kp) + "%", a: esc(aT) }) };
+        }
         return { mode: "money", kind: kinds[k][0], f: { p: N[pi].s, price: N[1 - pi].s } };
+      }
+      // percent error: the size of the change from the actual value to the measured one
+      if (/% error\b|\berror\b/.test(s) && N.length === 2 && !N[0].pct && !N[1].pct) {
+        var ACT = /\b(?:actual|true|accepted|exact|real|theoretical|expected|correct|known)\b/,
+          MEAS = /\b(?:measured|measurement|experimental|observed|estimated?|guess(?:ed)?|recorded|calculated|found|got)\b/;
+        var role = N.map(function(x, i) {
+          var t = s.slice(i ? N[i - 1].end : 0, x.i);
+          return ACT.test(t) && !MEAS.test(t) ? "a" : MEAS.test(t) && !ACT.test(t) ? "m" : "";
+        });
+        var ai = role[0] === "a" || role[1] === "m" ? 0 : role[1] === "a" || role[0] === "m" ? 1 : -1;
+        if (ai < 0 || role[ai] === "m" || role[1 - ai] === "a") return null;
+        return { mode: "change", f: { from: N[ai].s, to: N[1 - ai].s }, note: tx("percents.q.noteError", { a: esc(N[ai].s), m: esc(N[1 - ai].s) }) };
+      }
+      // one number to write another way (0.125 as a percent, 37.5% as a fraction): the Fraction Bar does those;
+      // a fraction as a percent is worked here ("what percent" below)
+      if (N.length === 1 && /\b(?:as|to|into|in) (?:an? |the )?(?:(?:improper )?fraction|decimal|%|mixed number)(?![a-z])|\bconvert\b/.test(s) &&
+        !(/^\d+\/\d+$/.test(N[0].s) && !N[0].pct && /\b(?:as|to|into|in) (?:an? |the )?%/.test(s)))
+        return { other: "fractions.html", lead: "percents.q.conv", link: "percents.q.convLink" };
+      // a number made bigger or smaller by a percent: "increase 80 by 25%" is 125% of 80, "25% less than 80" is 75% of 80
+      if (N.length === 2 && N[0].pct !== N[1].pct) {
+        var pc = N[0].pct ? N[0] : N[1],
+          bs = N[0].pct ? N[1] : N[0],
+          up = /\b(?:increase[sd]?|increasing|raised?|rais(?:es|ing)|grows?|grew|grown|more|greater|larger|bigger|higher|plus)\b|\+/.test(s),
+          down = /\b(?:decrease[sd]?|decreasing|reduce[sd]?|reducing|lower(?:ed|s)?|drops?|dropped|falls?|fell|cut|less|fewer|smaller|minus)\b/.test(s);
+        var how = bs.i < pc.i && /(?:\bby|\bplus|\bminus|\+)\s*$/.test(s.slice(bs.end, pc.i)) ||
+          /^\s*(?:more|greater|larger|bigger|higher|less|fewer|smaller|lower)\s+than\s+(?:\$ ?)?\d/.test(s.slice(pc.end));
+        // "the price went up by 20% to $60. What was the original price?": $60 is 120% of the original
+        var back = bs.i > pc.i && /\bto\s*$/.test(s.slice(pc.end, bs.i)) && ORIG_ASK.test(s);
+        if ((how || back) && up !== down) {
+          var pv2 = parseNum(pc.s).v,
+            k2 = up ? add(H100, pv2) : sub(H100, pv2);
+          if (sgn(k2) < 0) return null;
+          if (back) return { mode: "whole", f: { part: bs.s, p: nt(k2) }, note: tx(up ? "percents.q.noteOn" : "percents.q.noteOff", { p: nt(pv2) + "%", k: nt(k2) + "%", a: esc((bs.dollar ? "$" : "") + bs.s) }) };
+          return { mode: "of", f: { p: nt(k2), n: bs.s }, note: tx(up ? "percents.q.noteUp" : "percents.q.noteDown", { p: nt(pv2) + "%", k: nt(k2) + "%" }) };
+        }
       }
       // 15 is 20% of what
       if (/% of (?:what|which|a\b|an\b|the\b|some|\?|x\b|n\b|_+|blank|this|it\b)/.test(s) || /% of\s*$/.test(s)) {
@@ -3370,7 +3417,7 @@
     function otherMsg(r, q) {
       var p = "q=" + encodeURIComponent(String(q).trim()),
         href = window.HelperSite ? window.HelperSite.url(r.other, p) : r.other + "?" + p;
-      return tx("percents.q.other", { what: esc(r.what) }) + '<a href="' + esc(href) + '">' + tx("percents.q.otherLink", { q: esc(String(q).trim()) }) + "</a>";
+      return tx(r.lead || "percents.q.other", { what: esc(r.what || "") }) + '<a href="' + esc(href) + '">' + tx(r.link || "percents.q.otherLink", { q: esc(String(q).trim()) }) + "</a>";
     }
 
     /* ===================== the problem on screen ===================== */
@@ -3417,8 +3464,10 @@
         if (r && r.other) {
           S.bad = otherMsg(r, q);
           S.badQ = q;
-        } else if (r) applyProb(r);
-        else {
+        } else if (r) {
+          applyProb(r);
+          if (r.note) $("qMsg").innerHTML = r.note; // how it was read: "after 20% off you pay 80%"
+        } else {
           S.bad = tx("percents.q.bad", { q: esc(q) });
           S.badQ = q;
         }
@@ -4125,7 +4174,7 @@
       paintMode();
       var said = "";
       try { said = solve(curProb()).text; } catch (e) { said = ""; }
-      msg.innerHTML = '<span class="ok">✓</span> ' + (said ? tx("percents.q.readingAs", { s: esc(said) }) : tx("percents.q.gotIt"));
+      msg.innerHTML = '<span class="ok">✓</span> ' + (said ? tx("percents.q.readingAs", { s: esc(said) }) : tx("percents.q.gotIt")) + (r.note ? " " + r.note : "");
       render();
       save();
     });

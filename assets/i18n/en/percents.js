@@ -78,6 +78,13 @@ HelperI18n.add("en", {
   "percents.q.otherWhat": "compound interest, loan payments and credit cards",
   "percents.q.other": "That looks like {what}, which this page doesn’t do (it works percents, percent change, discounts, tax, tips and simple interest). ",
   "percents.q.otherLink": "Work <b>{q}</b> on the money math page →",
+  "percents.q.conv": "That’s writing one number another way. The Fraction Bar turns fractions, decimals and percents into each other, with every step. ",
+  "percents.q.convLink": "Work <b>{q}</b> on the Fraction Bar →",
+  "percents.q.noteOff": "After {p} off you pay 100% − {p} = {k} of the original price, so {a} is {k} of the original.",
+  "percents.q.noteOn": "After adding {p} you pay 100% + {p} = {k} of the original price, so {a} is {k} of the original.",
+  "percents.q.noteUp": "Increasing by {p} gives 100% + {p} = {k} of the number.",
+  "percents.q.noteDown": "Decreasing by {p} leaves 100% − {p} = {k} of the number.",
+  "percents.q.noteError": "Percent error is how far the measured value is from the actual value, as a percent of the actual value: the size of the percent change from {a} to {m}.",
 
   // ---- numbers that can't be read ----
   "percents.err.fill": "Fill in the <b>{what}</b> — every blank needs a number.",

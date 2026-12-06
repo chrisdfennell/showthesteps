@@ -77,6 +77,13 @@ HelperI18n.add("es", {
   "percents.q.otherWhat": "interés compuesto, pagos de préstamos y tarjetas de crédito",
   "percents.q.other": "Eso parece {what}, y esta página no hace eso (resuelve porcentajes, cambio porcentual, descuentos, impuestos, propinas e interés simple). ",
   "percents.q.otherLink": "Resuelve <b>{q}</b> en la página de matemáticas del dinero →",
+  "percents.q.conv": "Eso es escribir un número de otra forma. The Fraction Bar convierte fracciones, decimales y porcentajes entre sí, con cada paso. ",
+  "percents.q.convLink": "Resuelve <b>{q}</b> en The Fraction Bar →",
+  "percents.q.noteOff": "Con {p} de descuento pagas 100% − {p} = {k} del precio original, así que {a} es el {k} del original.",
+  "percents.q.noteOn": "Al sumar {p} pagas 100% + {p} = {k} del precio original, así que {a} es el {k} del original.",
+  "percents.q.noteUp": "Aumentar un {p} da 100% + {p} = {k} del número.",
+  "percents.q.noteDown": "Disminuir un {p} deja 100% − {p} = {k} del número.",
+  "percents.q.noteError": "El porcentaje de error es cuánto se aleja el valor medido del valor real, como porcentaje del valor real: el tamaño del cambio porcentual de {a} a {m}.",
 
   // ---- numbers that can't be read ----
   "percents.err.fill": "Llena la casilla de <b>{what}</b> — cada espacio necesita un número.",

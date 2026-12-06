@@ -1658,7 +1658,19 @@
         ["q=" + encodeURIComponent("37% of 800 people is how many people?"), ["296"]],
         ["q=" + encodeURIComponent("How many people is 37% of 800 people?"), ["296"]],
         ["q=" + encodeURIComponent("What is 37% of 800 people?"), ["296"]],
-        ["q=" + encodeURIComponent("What percent of 800 people is 296 people?"), ["37"]]
+        ["q=" + encodeURIComponent("What percent of 800 people is 296 people?"), ["37"]],
+        // the price after a discount or tax, asking for the one before: worked as 20% off $48 ($38.40)
+        ["q=" + encodeURIComponent("A price is $48 after a 20% discount. What was the original price?"), ["60"]],
+        ["q=" + encodeURIComponent("After 8% tax the total is $54. What was the price before tax?"), ["50"]],
+        ["q=" + encodeURIComponent("The price increased by 20% to $60. What was the original price?"), ["50"]],
+        // a number made bigger or smaller by a percent: couldn't be read
+        ["q=" + encodeURIComponent("increase 80 by 25%"), ["100"]],
+        ["q=" + encodeURIComponent("decrease 80 by 25%"), ["60"]],
+        ["q=" + encodeURIComponent("30% less than 50"), ["35"]],
+        // percent error was read as "what percent of 10 is 9.8" (98%)
+        ["q=" + encodeURIComponent("percent error measured 9.8 actual 10"), ["2"]],
+        // writing a decimal or a percent another way: couldn't be read; the Fraction Bar does it
+        ["q=" + encodeURIComponent("0.125 as a percent"), ["~on the fraction bar"], "notice"]
       ],
       "factors.html": [
         ["q=gcf 12 18", ["6", "36"]],
