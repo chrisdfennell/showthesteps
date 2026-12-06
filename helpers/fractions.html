@@ -2520,6 +2520,7 @@
         ]);
       }
       if (n === 0n) {
+        d2 = 1n; // 0/7 is just 0
         figStep = c.add([
             ["a", T("fractions.tag.zero"), T("fractions.simp.zero", { f: fpH })]
           ], null,
@@ -4428,7 +4429,7 @@
       "look like list arrange sort them first fill unknown").split(" ");
     var FILLS = {};
     FILL.forEach(function(w) { FILLS[w] = 1; });
-    var NUMRE = /(^|[^\d.\/])([-+]?(?:\d+ \d+ ?\/ ?\d+|\d+ ?\/ ?\d+|\d+ ?\/ ?\?|\? ?\/ ?\d+|\d*\.\d+(?: ?\(\d+\)|\.\.\.)?|\d+\.?)(?: ?%)?)(?![\d\/])/g;
+    var NUMRE = /(^|[^\d.\/])([-+]?(?:\d+ \d+ ?\/ ?\d+|\d+ ?\/ ?\d+|\d+ ?\/ ?\?|\? ?\/ ?\d+|\d*\.\d+(?: ?\(\d+\)|\.\.\.)?|\d*\.\(\d+\)|\d+\.?)(?: ?%)?)(?![\d\/])/g;
 
     function otherLink(page, q, what) {
       var p = "q=" + encodeURIComponent(q);
@@ -4438,7 +4439,7 @@
 
     function understand(raw) {
       var s = String(raw === null || raw === undefined ? "" : raw);
-      if (!/[a-z×*+÷:=<>]/i.test(s.replace(/\d\s*-\s*\d/g, "")) && !/\d\s*[-−–]\s*\d/.test(s.replace(/^\s*[-−–]/, ""))) return null;
+      if (!/[a-z×*+÷:=<>]/i.test(s.replace(/\d\s*-\s*\d/g, "")) && !/\d\s*[-−–]\s*\d/.test(s.replace(/^\s*[-−–]/, "")) && !/[-−–]\s*[(\[]|[)\]]\s*[-−–]/.test(s)) return null;
       s = s.toLowerCase().replace(/[’‘`´]/g, "'").replace(/[“”]/g, "\"").replace(/％/g, "%").replace(/[·⋅∙]/g, "*").replace(/×/g, "*");
       s = s.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, function(c) { return " " + VULGAR[c]; }).replace(/[−‒–—﹣－]/g, "-").replace(/[⁄∕]/g, "/");
       s = s.replace(/(\d)\s*÷\s*(\d+\s*\/)/g, "$1 ÷ $2").replace(/(\/\s*\d+)\s*÷\s*(\d)/g, "$1 ÷ $2");
@@ -4448,6 +4449,8 @@
         .replace(/^[^:]{0,60}\b(asks?|asked|says?|wants to know|question|problem|task)\s*:/, " ").replace(/\([a-z][^)]*\)/g, " ")
         .replace(/[_□▢■☐]+/g, " ? ").replace(/!/g, " ").replace(/([^\/\s]|^)\s*\?\s*$/, "$1 ").replace(/(\.\.\.|…)|[.;](?=\s|$)/g, function(m0, e) { return e || " "; }).replace(/:(?!\s*\d)/g, " ")
         .replace(/([a-z])-(?=[a-z])/g, "$1 ").replace(/\b(which|this|that|each|every|any) one\b/g, "$1").replace(/,(?=\s*[a-z])/g, " ").replace(/\s+/g, " ").trim();
+      // "0.3 repeating": one digit after the point is the one that repeats, 0.(3); with more, the page asks which ones
+      s = s.replace(/(\d*\.\d+)\s*(?:repeating|recurring|repeats|repeated)\b/g, function(m0, x) { return /\.\d$/.test(x) ? x.replace(/(\d)$/, "($1)") : x + "..."; });
       if (!/\d/.test(s)) s = wordsToDigits(s, true);
       else s = wordsToDigits(s, false);
       s = s.replace(/\b(?:what|how many|x|n)\s+(?=over\s+\d)/g, "? ").replace(/(\d)\s+over\s+(?:what|x|n)\b/g, "$1/?")
@@ -4460,6 +4463,16 @@
       // another page's problem: two numbers with an operation between them
       var N = "(?:\\d+ \\d+/\\d+|\\d+/\\d+|\\d*\\.\\d+|\\d+)%?";
       var opm = new RegExp("(" + N + ")\\s*(\\+|plus\\b|added to\\b|\\*|times\\b|multiplied by\\b|x(?=\\s*\\d)|÷|divided by\\b|minus\\b|take away\\b|-(?=\\s*\\d))\\s*(" + N + ")").exec(s);
+      // more than one operation, a negative number, brackets or a fraction with a decimal ("-1/2 + 3/4", "1/3 + 1/6 + 1/2",
+      // "2/3 - (-1/6)", "2 1/2 + 1.25"): the Order Stack works the whole of it (the pages below take two fractions or two
+      // decimals from 0 up, and would get only part of it)
+      var expr = /[\d)\]]\s*(?:[-+*÷]|x(?=\s*\d)|plus\b|minus\b|times\b)\s*[-(\[]*\s*\d/.test(s);
+      if (expr && !/=|\?/.test(s)) {
+        var outside = opm ? s.slice(0, opm.index) + " " + s.slice(opm.index + opm[0].length) : "",
+          both = opm ? opm[1] + " " + opm[3] : "";
+        if (!opm || /\d|[()\[\]]|-\s*$/.test(outside) || /-\s*$/.test(s.slice(0, opm.index)) || (/\//.test(both) && /\./.test(both)))
+          return otherLink("order-of-operations.html", String(raw).trim(), "expr");
+      }
       if (opm && !/=\s*\?|\?\s*\/|\/\s*\?/.test(s.replace(/=\s*\?\s*$/, ""))) {
         var op = opm[2],
           sym = /^\+|plus|added/.test(op) ? "+" : /^\*|times|multiplied|^x/.test(op) ? "×" : /÷|divided/.test(op) ? "÷" : "−";
@@ -4531,7 +4544,8 @@
         "division.html": "division",
         "percents.html": "percents",
         "factors.html": "factors",
-        "ratios.html": "ratios"
+        "ratios.html": "ratios",
+        "order-of-operations.html": "pemdas"
       } [page] || "another"));
     }
 
