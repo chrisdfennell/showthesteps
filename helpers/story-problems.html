@@ -5607,7 +5607,7 @@
         if (sgn(k) <= 0 || sgn(add(k, bb)) <= 0) throw new UserErr(tr("story-problems.alg.age.thoseNumbersDontGive"));
         var wEq = coefT(a, v) + pm + nt(b) + " = " + nt(c) + "(" + v + pm + nt(b) + ")";
         M.known = [{ q: tr("story-problems.alg.age.times", { a: nt(a) }), w: tr("story-problems.alg.age.ageNowComparedWith", { N2: N2, N: N }) }, { q: tr("story-problems.alg.age.years2", { b: nt(b) }), w: ago ? tr("story-problems.alg.age.howFarBackWe") : tr("story-problems.alg.age.howFarAheadWe") }, { q: tr("story-problems.alg.age.times2", { c: nt(c) }), w: tr("story-problems.alg.age.ageThenComparedWith", { N2: N2, N: N }) }];
-        M.ask = tr("story-problems.alg.age.howOldIsNow", { N: N });
+        M.ask = tr("story-problems.alg.age.howOldIsNow", { N: P.ask === "older" ? N2 : N });
         M.idea = algIdea(tr("story-problems.alg.age.bothAgesDependOn", { N: N, v: v, N2: N2, coefT: coefT(a, v), when: cap1(when), x: (ago ? tr("story-problems.alg.age.yearsYounger", { b: nt(b) }) : tr("story-problems.alg.age.getYearsOlder", { b: nt(b) })) }),
           tr("story-problems.alg.age.theYearsBothPeople", { x: (ago ? tr("story-problems.alg.age.take") : tr("story-problems.alg.age.add")), b: nt(b), x2: (ago ? tr("story-problems.alg.age.from") : tr("story-problems.alg.age.to")), coefT: coefT(a, v), pm: pm, v: v, c: nt(c), N: N }));
         M.eqn = eqnStep([
@@ -5630,9 +5630,9 @@
           rows = [{ o: "=", h: mvH(tr("story-problems.alg.age.multiplyOut")) + vH(lin, [v]), say: tr("story-problems.alg.age.multiplyOutTheBrackets", { lin: Be(lin) }) }].concat(stepRows(sol.steps, [v]));
         rows[0].h += solveLink(wEq);
         M.calc = rows;
-        M.ans = P.ask === "both" ? listAns([{ v: k, t: N + " " + vT(k, "n", tr("story-problems.alg.age.years")), lab: [N.toLowerCase()] }, { v: mul(a, k), t: N2 + " " + vT(mul(a, k), "n", tr("story-problems.alg.age.years")), lab: [N2.toLowerCase()] }], tr("story-problems.alg.age.isOldAndIs", { N: cap1(N), vT: Be(vT(k, "n", tr("story-problems.alg.age.years"))), N2: N2, vT2: Be(vT(mul(a, k), "n", tr("story-problems.alg.age.years"))) })) : { v: k, k: isInt(k) ? "n" : "q", w: tr("story-problems.alg.age.years"), say: tr("story-problems.alg.age.isOldNow", { N: cap1(N), vT: Be(vT(k, "n", tr("story-problems.alg.age.years"))) }) };
+        M.ans = P.ask === "older" ? { v: mul(a, k), k: isInt(mul(a, k)) ? "n" : "q", w: tr("story-problems.alg.age.years"), say: tr("story-problems.alg.age.isOldNow", { N: cap1(N2), vT: Be(vT(mul(a, k), "n", tr("story-problems.alg.age.years"))) }) } : P.ask === "both" ? listAns([{ v: k, t: N + " " + vT(k, "n", tr("story-problems.alg.age.years")), lab: [N.toLowerCase()] }, { v: mul(a, k), t: N2 + " " + vT(mul(a, k), "n", tr("story-problems.alg.age.years")), lab: [N2.toLowerCase()] }], tr("story-problems.alg.age.isOldAndIs", { N: cap1(N), vT: Be(vT(k, "n", tr("story-problems.alg.age.years"))), N2: N2, vT2: Be(vT(mul(a, k), "n", tr("story-problems.alg.age.years"))) })) : { v: k, k: isInt(k) ? "n" : "q", w: tr("story-problems.alg.age.years"), say: tr("story-problems.alg.age.isOldNow", { N: cap1(N), vT: Be(vT(k, "n", tr("story-problems.alg.age.years"))) }) };
         M.sense = tr("story-problems.alg.age.checkInTheStory", { N: N, chkV: Be(chkV(k)), N2: N2, a: nt(a), chkV2: chkV(k), chkV3: Be(chkV(mul(a, k))), when: cap1(when), x: (ago ? tr("story-problems.alg.age.were") : tr("story-problems.alg.age.llBe")), chkV4: Be(chkV(add(k, bb))), chkV5: Be(chkV(add(mul(a, k), bb))), chkV6: chkV(add(mul(a, k), bb)), c: nt(c), chkV7: chkV(add(k, bb)) });
-        M.diag = [{ v: mul(a, k), msg: tr("story-problems.alg.age.thatsAgeTheQuestion", { N2: N2, N: N }) }, { v: dvd(sub(mul(c, bb), bb), sub(a, ONE)), msg: tr("story-problems.alg.age.didYouForgetTo", { x: (ago ? tr("story-problems.alg.age.take2") : tr("story-problems.alg.age.add2")), b: nt(b), x2: (ago ? tr("story-problems.alg.age.from") : tr("story-problems.alg.age.to")), N: N }) }, { v: dvd(sub(bb, mul(c, bb)), sub(c, a)), msg: tr("story-problems.alg.age.checkTheBracketsTimes", { c: nt(c), v: v, pm: pm, b: nt(b) }) }];
+        M.diag = [P.ask === "older" ? { v: k, msg: tr("story-problems.alg.age.thatsAgeTheQuestion", { N2: N, N: N2 }) } : { v: mul(a, k), msg: tr("story-problems.alg.age.thatsAgeTheQuestion", { N2: N2, N: N }) }, { v: dvd(sub(mul(c, bb), bb), sub(a, ONE)), msg: tr("story-problems.alg.age.didYouForgetTo", { x: (ago ? tr("story-problems.alg.age.take2") : tr("story-problems.alg.age.add2")), b: nt(b), x2: (ago ? tr("story-problems.alg.age.from") : tr("story-problems.alg.age.to")), N: N }) }, { v: dvd(sub(bb, mul(c, bb)), sub(c, a)), msg: tr("story-problems.alg.age.checkTheBracketsTimes", { c: nt(c), v: v, pm: pm, b: nt(b) }) }];
         M.hint = tr("story-problems.alg.age.letBeAgeNow", { N: N, when: when });
         return M;
       }
@@ -6998,22 +6998,32 @@
         var L = X.L,
           m = /ratio of (?:the )?([a-z]+)\s+to\s+(?:the )?([a-z]+)\b[^.]*?\b(?:is|was|are)\s+(\d+)\s*(?:to|:)\s*(\d+)/.exec(L),
           parts, names, tot;
-        var m3 = /\bin the ratio (?:of )?(\d+)\s*:\s*(\d+)(?:\s*:\s*(\d+))?/.exec(L);
+        var m3 = /\bin (?:the|a) ratio (?:of )?(\d+)\s*(?::|to)\s*(\d+)(?:\s*(?::|to)\s*(\d+))?/.exec(L);
         if (m) {
           parts = [m[3], m[4]];
           names = [m[1], m[2]];
         } else if (m3) {
           parts = [m3[1], m3[2]].concat(m3[3] ? [m3[3]] : []);
-          names = null;
+          // "Tim and Sue share $60 in the ratio 2:3": the two people are the parts
+          var pp = /\b([A-Z][a-z]+) and ([A-Z][a-z]+) (?:share|shared|split|divide|divided)\b/.exec(X.A.D);
+          names = pp && !m3[3] ? [pp[1], pp[2]] : null;
         } else return null;
-        var t = /\b(?:there are|there were|has|have|a total of|total of|in all|altogether)\s+(\d+(?:\.\d+)?)\b/.exec(L) || /(\d+(?:\.\d+)?)\s+[a-z]+\s+(?:in (?:the|all|total)|altogether)/.exec(L) || /\b(?:perimeter|total|sum)\s+(?:of [a-z ]+?\s+)?(?:is|was|of)\s+(\d+(?:\.\d+)?)/.exec(L);
+        // "Split $60 in the ratio 2:3", "share 35 marbles in the ratio 3:4": the amount split is the total
+        var t = /\b(?:there are|there were|has|have|a total of|total of|in all|altogether)\s+(\d+(?:\.\d+)?)\b/.exec(L) || /(\d+(?:\.\d+)?)\s+[a-z]+\s+(?:in (?:the|all|total)|altogether)/.exec(L) || /\b(?:perimeter|total|sum)\s+(?:of [a-z ]+?\s+)?(?:is|was|of)\s+(\d+(?:\.\d+)?)/.exec(L) ||
+          /\b(?:split|splits|share|shares|shared|divide|divides|divided)\s+(?:up\s+)?(?:a total of\s+)?\$?(\d+(?:\.\d+)?)\b/.exec(L);
         if (!t) return null;
         tot = nv(t[1]);
         if (parts.some(function(p) { return eqR(nv(p), tot); })) return null;
+        // "The ratio of boys to girls is 3:4. There are 12 boys": 12 is one of the parts, not the total
+        if (names && new RegExp("^\\s*(?:" + names.map(function(n) { return singular(n.toLowerCase()) + "s?"; }).join("|") + ")\\b").test(L.slice(t.index + t[0].length))) return null;
         var ask = "all";
-        if (names) { var q = new RegExp("how many\\s+(" + names[0] + "|" + names[1] + ")").exec(X.Q); if (q) ask = q[1] === names[0] ? "first" : "second"; }
+        if (names) { var q = new RegExp("how (?:many|much)\\s+(?:money\\s+)?(?:(?:does|did|will|would|should|do)\\s+)?(" + names.join("|").toLowerCase() + ")").exec(X.Q); if (q) ask = q[1] === names[0].toLowerCase() ? "first" : "second"; }
+        // "How much is the larger share?": the bigger (or smaller) of two parts
+        var bigQ = /\b(?:larger|largest|bigger|biggest|greater|greatest)\s+(?:share|part|amount|number)\b/.test(X.Q),
+          smallQ = /\b(?:smaller|smallest|lesser)\s+(?:share|part|amount|number)\b/.test(X.Q);
+        if (!parts[2] && (bigQ || smallQ) && +parts[0] !== +parts[1]) ask = (+parts[0] > +parts[1]) === bigQ ? "first" : "second";
         var un = /\bperimeter\b/.test(L) ? ((/(\d+(?:\.\d+)?)\s+(inches|feet|cm|meters|m|ft|in|yards|mm)\b/.exec(L) || ["", "", ""])[2] || "") : "";
-        return { a: nv(parts[0]), b: nv(parts[1]), c: parts[2] ? nv(parts[2]) : ZERO, d: tot, ask: ask, rw: { names: names, u: un, sides: /\bsides?\b/.test(L) } };
+        return { a: nv(parts[0]), b: nv(parts[1]), c: parts[2] ? nv(parts[2]) : ZERO, d: tot, ask: ask, rw: { names: names, u: un, sides: /\bsides?\b/.test(L), money: /\$/.test(t[0]) } };
       },
       build: function(P, W) {
         var ps = [P.a, P.b].concat(P.c && sgn(P.c) ? [P.c] : []),
@@ -7026,8 +7036,8 @@
           v: "k",
           let: tr("story-problems.eq.ratioshare.theSizeOfOne"),
           unit: u,
-          known: [kn(ps.map(nt).join(" : "), tr("story-problems.eq.ratioshare.theRatio", { x: (W.names ? tr("story-problems.eq.ratioshare.ofTo", { nm: nm[0], nm2: nm[1] }) : "") })), kn(nt(T) + (u ? " " + u : ""), tr("story-problems.eq.ratioshare.theTotal2"))],
-          ask: P.ask === "first" ? tr("story-problems.eq.ratioshare.howMany", { nm: nm[0] }) : P.ask === "second" ? tr("story-problems.eq.ratioshare.howMany", { nm: nm[1] }) : tr("story-problems.eq.ratioshare.eachPart"),
+          known: [kn(ps.map(nt).join(" : "), tr("story-problems.eq.ratioshare.theRatio", { x: (W.names ? tr("story-problems.eq.ratioshare.ofTo", { nm: nm[0], nm2: nm[1] }) : "") })), kn(W.money ? fmtK(T, "$") : nt(T) + (u ? " " + u : ""), tr("story-problems.eq.ratioshare.theTotal2"))],
+          ask: P.ask === "first" || P.ask === "second" ? tr(!W.names ? "story-problems.eq.ratioshare.theNm" : W.money ? "story-problems.eq.ratioshare.howMuchGets" : "story-problems.eq.ratioshare.howMany", { nm: nm[P.ask === "first" ? 0 : 1] }) : tr("story-problems.eq.ratioshare.eachPart"),
           idea: tr("story-problems.eq.ratioshare.ratioMeansTheAmounts", { map: ps.map(nt).join(" : "), map2: ps.map(function(p) { return nt(p) + "k"; }).join(", "), S: nt(S), T: nt(T) }),
           trap: tr("story-problems.eq.ratioshare.theRatioIsntThe", { ps: nt(ps[0]), nm: nm[0] }),
           pieces: [
@@ -7042,13 +7052,69 @@
             if (P.ask === "first" || P.ask === "second") {
               var i = P.ask === "first" ? 0 : 1,
                 v = mul(ps[i], k);
+              if (W.money) return { v: v, k: "$", w: "", say: tr(W.names ? "story-problems.eq.ratioshare.getsMoney" : "story-problems.eq.ratioshare.thePartIs", { nm: nm[i], x: Be(fmtK(v, "$")) }) };
+              if (!W.names) return { v: v, k: "n", w: "", say: tr("story-problems.eq.ratioshare.thePartIs", { nm: nm[i], x: Be(dv(v)) }) }; // "the smaller share"
               return { v: v, k: "n", w: nm[i], say: tr("story-problems.eq.ratioshare.thereAre", { dvU: Be(dvU(v, nm[i])) }) };
             }
-            return listAns(ps.map(function(p, i) { return one(mul(p, k), dvU(mul(p, k), u) + " (" + nm[i] + ")", [nm[i]]); }), tr("story-problems.eq.ratioshare.thePartsAre", { andList: andList(ps.map(function(p, i) { return Be(dvU(mul(p, k), u)); })) }));
+            var amt = function(v) { return W.money ? fmtK(v, "$") : dvU(v, u); };
+            return listAns(ps.map(function(p, i) { return one(mul(p, k), amt(mul(p, k)) + " (" + nm[i] + ")", [nm[i]]); }), tr("story-problems.eq.ratioshare.thePartsAre", { andList: andList(ps.map(function(p, i) { return Be(amt(mul(p, k))); })) }));
           },
           sense: function(k) { return tr("story-problems.eq.ratioshare.check", { x: Be(ps.map(function(p) { return dv(mul(p, k)); }).join(" + ") + " = " + nt(T)) }); },
           diag: function(k) { return [{ v: k, msg: tr("story-problems.eq.ratioshare.thatsOnePartMultiply") }, { v: dvd(mul(T, ps[0]), ps[1]), msg: tr("story-problems.eq.ratioshare.useTheTotalNumber", { S: nt(S) }) }]; },
           hint: tr("story-problems.eq.ratioshare.addThePartsOf", { S: nt(S), T: nt(T) })
+        };
+      }
+    });
+
+    // one amount of a ratio known, the other asked: "boys to girls is 3:4. There are 12 boys. How many girls?"
+    EQ("ratiopart", {
+      label: tr("story-problems.eq.ratiopart.oneAmountOfA"),
+      fields: [
+        ["a", tr("story-problems.eq.ratiopart.knownPart"), "n"],
+        ["b", tr("story-problems.eq.ratiopart.askedPart"), "n"],
+        ["c", tr("story-problems.eq.ratiopart.knownAmount"), "n"]
+      ],
+      read: function(X) {
+        var L = X.L,
+          m = /ratio of (?:the )?([a-z]+)\s+to\s+(?:the )?([a-z]+)\b[^.]*?\b(?:is|was|are)\s+(\d+)\s*(?:to|:)\s*(\d+)\b(?!\s*:)/.exec(L);
+        if (!m) return null;
+        var names = [m[1], m[2]],
+          nre = function(n) { return singular(n) + "s?"; },
+          t = new RegExp("\\b(\\d+(?:\\.\\d+)?)\\s+(" + nre(names[0]) + "|" + nre(names[1]) + ")\\b").exec(L.slice(m.index + m[0].length)),
+          q = new RegExp("how many\\s+(" + nre(names[0]) + "|" + nre(names[1]) + ")\\b").exec(X.Q);
+        if (!t || !q) return null;
+        var j = singular(t[2]) === singular(names[0]) ? 0 : 1;
+        if ((singular(q[1]) === singular(names[0]) ? 0 : 1) === j) return null;
+        return { a: nv(m[3 + j]), b: nv(m[4 - j]), c: nv(t[1]), rw: { names: [names[j], names[1 - j]], first: j === 0 } };
+      },
+      build: function(P, W) {
+        var a = P.a,
+          b = P.b,
+          c = P.c,
+          nm = W.names || [tr("story-problems.eq.ratioshare.firstPart"), tr("story-problems.eq.ratioshare.secondPart2")],
+          ps = W.first === false ? [b, a] : [a, b],
+          map = ps.map(nt).join(" : ");
+        if (!a || !b || !c) throw new UserErr(tr("story-problems.eq.ratiopart.thisStoryNeedsThe"));
+        return {
+          v: "k",
+          let: tr("story-problems.eq.ratioshare.theSizeOfOne"),
+          unit: "",
+          known: [kn(map, tr("story-problems.eq.ratioshare.theRatio", { x: W.names ? tr("story-problems.eq.ratioshare.ofTo", { nm: W.first === false ? nm[1] : nm[0], nm2: W.first === false ? nm[0] : nm[1] }) : "" })), kn(nt(c), tr("story-problems.eq.ratiopart.howManyThereAre", { nm: nm[0] }))],
+          ask: tr("story-problems.eq.ratioshare.howMany", { nm: nm[1] }),
+          idea: tr("story-problems.eq.ratiopart.theRatioMeans", { a: nt(a), b: nt(b), nm: nm[0], nm2: nm[1], c: nt(c) }),
+          trap: tr("story-problems.eq.ratiopart.dontAdd", { a: nt(a), b: nt(b), c: nt(c) }),
+          pieces: [
+            [tr("story-problems.eq.ratiopart.partsOf", { nm: nm[0], a: nt(a) }), nt(a) + "k"],
+            [tr("story-problems.eq.ratiopart.thereAre", { nm: nm[0], c: nt(c) }), nt(a) + "k = " + nt(c)]
+          ],
+          L: LX(a, ZERO),
+          R: LX(ZERO, c),
+          then: function(k) { return [{ o: "×", h: mvH(nm[1]) + esc(nt(b) + " × " + dv(k) + " = " + dv(mul(b, k))), say: tr("story-problems.eq.ratiopart.multiplyBy", { nm: nm[1], b: nt(b), k: dv(k), x: Be(dv(mul(b, k))) }) }]; },
+          fig: function(k) { return { svg: barsSVG({ rows: [{ name: nm[0], segs: [sg(k, dv(k), "k", null, Number(a.n))] }, { name: nm[1], segs: [sg(k, dv(k), "b", null, Number(b.n))] }] }, tr("story-problems.eq.ratioshare.barModelTheParts")), lead: tr("story-problems.eq.ratiopart.oneBoxForEach", { a: nt(a), nm: nm[0], c: nt(c) }) }; },
+          ans: function(k) { var v = mul(b, k); return { v: v, k: "n", w: nm[1], say: tr("story-problems.eq.ratioshare.thereAre", { dvU: Be(dvU(v, nm[1])) }) }; },
+          sense: function(k) { return tr("story-problems.eq.ratioshare.check", { x: Be(nt(c) + " : " + dv(mul(b, k)) + " = " + nt(a) + " : " + nt(b)) }); },
+          diag: function(k) { return [{ v: add(c, sub(b, a)), msg: tr("story-problems.eq.ratiopart.thatAddsTheDifference") }, { v: k, msg: tr("story-problems.eq.ratioshare.thatsOnePartMultiply") }, { v: add(c, b), msg: tr("story-problems.eq.ratiopart.thatAddsTheDifference") }]; },
+          hint: tr("story-problems.eq.ratiopart.divideThenMultiply", { a: nt(a), b: nt(b), c: nt(c) })
         };
       }
     });
@@ -12268,7 +12334,7 @@
       A.toks.forEach(function(t) {
         if (t.k !== "n") return;
         // a homework list's numbers: "… is $21.20. 1. Write an equation … 2. How many minutes …"
-        if (/(?:^|[\n.?!:])\s*$/.test(D.slice(Math.max(0, t.i - 4), t.i)) && /^[.)]\s+[A-Z]/.test(D.slice(t.end, t.end + 4)) && isInt(t.v) && t.v.n < 30n) {
+        if (/(?:^|[\n.?!:])\s*$/.test(D.slice(Math.max(0, t.i - 4), t.i)) && !/\d:\s*$/.test(D.slice(Math.max(0, t.i - 4), t.i)) && /^[.)]\s+[A-Z]/.test(D.slice(t.end, t.end + 4)) && isInt(t.v) && t.v.n < 30n) {
           t.x0 = true;
           t.what0 = tr("story-problems.read.theNumberOfA");
           return;
@@ -13868,11 +13934,15 @@
         if (!nowF || !thenF || eqR(nowF.k, thenF.k)) return null;
         var s0 = A.sents[0] ? A.D.slice(A.sents[0].i, A.sents[0].end) : "",
           bigN = A.names.filter(function(n) { return s0.indexOf(n) === 0 || s0.indexOf(n) < s0.indexOf("as old"); })[0],
-          smN = (/\bas old as\s+((?:(?:Mr|Mrs|Ms|Dr|Miss)\.\s+)?[A-Z][a-z]+)/.exec(A.D) || [])[1];
+          smN = (/\bas old as\s+((?:(?:Mr|Mrs|Ms|Dr|Miss)\.\s+)?[A-Z][a-z]+|(?:his|her|their) (?:son|daughter|child|brother|sister|nephew|niece|grandson|granddaughter|cousin))\b/.exec(A.D) || [])[1];
+        // "A father is 4 times as old as his daughter": people told by who they are, not by name
+        if (!bigN) bigN = (/^(?:an?|the)\s+(father|mother|dad|mom|grandfather|grandmother|grandpa|grandma|uncle|aunt|man|woman|teacher)\b/i.exec(s0) || [])[1];
         var tp2 = P("age", yrs ? "times" : "ago", { a: nowF.k, b: R(+(yrs || ago)[1]), c: thenF.k });
+        var inQ = function(n) { return !!n && new RegExp("\\b" + n.toLowerCase().replace(/^(?:his|her|their) /, "") + "\\b").test(Q); };
         if (/\b(they|each|both|their ages)\b/.test(Q)) tp2.ask = "both";
+        else if (inQ(bigN) && !inQ(smN)) tp2.ask = "older"; // "How old is Jake now?": the older one, not the letter
         if (smN) tp2.name = smN;
-        if (bigN && bigN !== smN) tp2.name2 = bigN;
+        if (bigN && bigN !== smN) tp2.name2 = /^[a-z]/.test(bigN) ? "the " + bigN : bigN;
         return tp2;
       }
       // perimeter of a rectangle: the length described with the width, and the distance around
