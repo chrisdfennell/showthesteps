@@ -4096,6 +4096,16 @@
         x0 = 14,
         span = 312,
         out = "";
+      if (P.task === "deck") {
+        var dl = qv(P.len),
+          dw = qv(P.wid),
+          dk = Math.min(300 / dl, 190 / dw),
+          ew = qv(R.each);
+        out += rect(x0, 16, dl * dk, dw * dk, "cp-wood2");
+        for (var b = 0; b < R.n && b < 400; b++) out += rect(x0, 16 + b * ew * dk, dl * dk, Math.min(qv(P.w), dw - b * ew) * dk, b === R.n - 1 && qcmp(R.rip, P.w) < 0 ? "cp-mb" : "cp-wood");
+        out += dim(x0, 16 + dw * dk + 12, x0 + dl * dk, 16 + dw * dk + 12, tx("carpentry.sp.dkFigLong", { l: ftInT(P.len, true) }), 1) + dim(x0 + dl * dk + 10, 16, x0 + dl * dk + 10, 16 + dw * dk, ftInT(P.wid, true), 1);
+        return xs(svgWrap(W, 16 + dw * dk + 34, tx("carpentry.sp.dkAria", { n: R.n, l: ftInT(P.len, true), w: ftInT(P.wid, true) }), out));
+      }
       if (P.task === "bal") {
         var S = qv(P.span),
           k = span / (S + 7),
@@ -4128,6 +4138,15 @@
       read: function(t) {
         var T = new Txt(t),
           m;
+        if (DECKB.test(" " + t.toLowerCase() + " ")) {
+          // "1/8 inch gap" or "gap of 1/8 inch", "5.5 inch boards" or "boards 5.5 inches": before the deck's size, so "16 feet 5.5 inch" isn't one length
+          var dg = T.lenAfter(/\b(?:gaps?|spac(?:ing|ed|e)|apart)\s*(?:of|is|=|:|at)?\s*(?=[\d.])/i, "in") || T.lenBefore(/\b(?:gaps?|spacing|spaces?|apart)\b/i, "in");
+          var dw = T.lenAfter(/\bboards?\s*(?:are|of|=|:)?\s*(?=\d[\d\s\/.]*\s*(?:"|in|inch))/i, "in") || T.lenBefore(/\b(?:wide\s+)?(?:deck(?:ing)?\s+)?boards?\b|\bwide\b/i, "in");
+          var dp = T.byPair("ft");
+          if (!dp) throw new UserErr(tx("carpentry.sp.errDeck"));
+          var lng = qcmp(dp[0].q, dp[1].q) >= 0;
+          return { mode: "spacing", task: "deck", len: lng ? dp[0].q : dp[1].q, wid: lng ? dp[1].q : dp[0].q, w: dw ? dw.q : Q(11, 2), gap: dg ? dg.q : Q(1, 8) };
+        }
         if (/\b(?:balusters?|spindles?|pickets?|railing)\b/i.test(t)) {
           var gap = T.lenAfter(/\b(?:max(?:imum)?\.?\s+)?(?:gap|space|spacing|opening)s?\s*(?:of|is|=|:|under|less\s+than)?\s*/i, "in") || T.lenBefore(/\b(?:max(?:imum)?\.?\s+)?(?:gap|space|opening)s?\b/i, "in");
           var w = T.lenBefore(/\b(?:wide|width)\b/i, "in") || T.lenAfter(/\b(?:balusters?|spindles?|pickets?)\s*(?:are|of)?\s*(?=\d[\d\s\/.]*\s*(?:"|in|inch)\S*\s*(?:wide|square))/i, "in");
@@ -4146,25 +4165,42 @@
         var task = sp.get("task");
         if (!task) return null;
         if (task === "bal") return { mode: "spacing", task: "bal", span: pl(sp, "span"), w: pl(sp, "w", true) || Q(3, 2), gap: pl(sp, "gap", true) || Q(4) };
+        if (task === "deck") return { mode: "spacing", task: "deck", len: pl(sp, "len", false, "ft"), wid: pl(sp, "wid", false, "ft"), w: pl(sp, "w", true) || Q(11, 2), gap: pl(sp, "gap", true) || Q(1, 8) };
         if (task !== "oc") throw new UserErr(LINKBAD);
         var w = sp.get("what");
         return { mode: "spacing", task: "oc", len: pl(sp, "len", false, "ft"), oc: pl(sp, "oc", true) || Q(16), what: /^(joists|rafters|trusses)$/.test(w) ? w : "studs" };
       },
       params: function(P) {
         if (P.task === "bal") return "mode=spacing&task=bal&span=" + lenA(P.span) + "&w=" + lenA(P.w) + "&gap=" + lenA(P.gap);
+        if (P.task === "deck") return "mode=spacing&task=deck&len=" + lenA(P.len, true) + "&wid=" + lenA(P.wid, true) + "&w=" + lenA(P.w) + "&gap=" + lenA(P.gap);
         return "mode=spacing&task=oc&len=" + lenA(P.len, true) + "&oc=" + lenA(P.oc) + "&what=" + P.what;
       },
       text: function(P) {
+        if (P.task === "deck") return "deck " + lenFt(P.wid) + " x " + lenFt(P.len) + " " + frT(P.w) + " inch boards " + frT(P.gap) + " inch gap how many boards";
         if (P.task === "bal") return "balusters " + inT(P.span).replace("\"", " inch") + " span " + frT(P.w) + " inch wide max gap " + frT(P.gap);
         return P.what + " " + frT(P.oc) + " on center " + lenFt(P.len) + (P.what === "studs" ? " wall" : "");
       },
       reads: function(P) {
         var dot = ' <span class="nm">·</span> ';
+        if (P.task === "deck") return tx("carpentry.sp.rdDeck", { l: esc(lenFt(P.len)), w: esc(lenFt(P.wid)) }) + dot + tx("carpentry.sp.rdBoard", { v: esc(inT(P.w)) }) + dot + tx("carpentry.sp.rdDeckGap", { v: esc(inT(P.gap)) });
         if (P.task === "bal") return tx("carpentry.sp.betweenPosts", { v: esc(bothT(P.span)) }) + dot + tx("carpentry.sp.rdBal", { v: esc(inT(P.w)) }) + dot + tx("carpentry.sp.rdGaps", { v: esc(inT(P.gap)) });
         return wW(P.what, 0) + dot + tx("carpentry.sp.rdOc", { v: esc(inT(P.oc)) }) + dot + tx("carpentry.lum.rdLong", { l: esc(bothT(P.len)) });
       },
       compute: function(P) {
         var R = {};
+        if (P.task === "deck") {
+          need(P.len.n > 0 && P.wid.n > 0 && qv(P.len) <= 12 * 200, tx("carpentry.sp.err200"));
+          need(P.w.n > 0 && qcmp(P.w, Q(12)) <= 0, tx("carpentry.sp.errBoard"));
+          need(P.gap.n >= 0 && qcmp(P.gap, Q(1)) <= 0, tx("carpentry.sp.errDeckGap"));
+          R.each = qa(P.w, P.gap);
+          R.ratio = qdv(P.wid, R.each);
+          R.n = qceil(R.ratio);
+          need(R.n <= 2000, BIG);
+          R.lin = qm(qdv(P.len, Q12), Q(R.n));
+          R.other = qceil(qdv(P.len, R.each));
+          R.rip = qs(P.wid, qm(R.each, Q(R.n - 1))); // what the last board covers
+          return R;
+        }
         if (P.task === "bal") {
           need(P.span.n > 0 && qv(P.span) <= 12 * 40, tx("carpentry.sp.err40"));
           need(P.w.n > 0 && qcmp(P.w, Q(8)) <= 0, tx("carpentry.sp.err8"));
@@ -4194,6 +4230,7 @@
       draw: function(P, R) {
         var W = new Work();
         if (P.task === "bal") return spBal(W, P, R);
+        if (P.task === "deck") return spDeck(W, P, R);
         var what = P.what,
           one = what.replace(/s$/, ""),
           wd = wW(what, 0),
@@ -4236,6 +4273,11 @@
         return finish(W, '<div class="ck">' + tx("carpentry.sp.closer", { n: R.n, w: wd, o: inT(P.oc), l: esc(ftInT(P.len)) }) + "</div>");
       },
       record: function(P, R) {
+        if (P.task === "deck") {
+          var da = tx("carpentry.sp.recDeckA", { n: R.n, l: lenFt(P.len) }),
+            dv = { l: lenFt(P.len), w: lenFt(P.wid), b: inT(P.w), g: inT(P.gap) };
+          return { text: tx("carpentry.sp.recDeck", dv), html: tx("carpentry.sp.recDeck", { l: "<b>" + esc(dv.l) + "</b>", w: "<b>" + esc(dv.w) + "</b>", b: "<b>" + esc(dv.b) + "</b>", g: "<b>" + esc(dv.g) + "</b>" }), short: M.spacing.text(P), answer: da, answerHtml: "<b>" + esc(da) + "</b>" };
+        }
         if (P.task === "bal") {
           var a = tx("carpentry.sp.recBalA", { n: R.n, g: (qeq(R.gap, R.gap16) ? "" : "≈ ") + inT(R.gap16), d: decOf(R.gap, 3) });
           return { text: tx("carpentry.sp.recBal", { w: inT(P.w), s: bothT(P.span), g: inT(P.gap) }), html: tx("carpentry.sp.recBalH", { w: "<b>" + esc(inT(P.w)) + "</b>", s: "<b>" + esc(bothT(P.span)) + "</b>", g: "<b>" + esc(inT(P.gap)) + "</b>" }), short: M.spacing.text(P), answer: a, answerHtml: "<b>" + esc(a) + "</b>" };
@@ -4244,13 +4286,14 @@
         return { text: tx("carpentry.sp.recOc", { w: wW(P.what, 0), q: wW(P.what, 3), o: inT(P.oc), l: bothT(P.len) }), html: tx("carpentry.sp.recOcH", { q: wW(P.what, 3), w: "<b>" + wW(P.what, 0) + "</b>", o: "<b>" + tx("carpentry.sp.rdOc", { v: esc(inT(P.oc)) }) + "</b>", l: "<b>" + esc(bothT(P.len)) + "</b>" }), short: M.spacing.text(P), answer: b, answerHtml: "<b>" + esc(b) + "</b>" };
       },
       fields: function(P, R) {
+        if (P.task === "deck") return [{ k: "n", label: tx("carpentry.lbl.deckBoards"), type: "int", want: R.n, tol: 0, alts: [{ v: qfloor(R.ratio), msg: tx("carpentry.sp.altDeckUp") }, { v: qceil(qdv(P.wid, P.w)), msg: tx("carpentry.sp.altDeckGap", { g: inT(P.gap) }) }, { v: R.other, msg: tx("carpentry.sp.altDeckWay", { l: lenFt(P.len), w: lenFt(P.wid) }) }].filter(function(a) { return a.v !== R.n; }) }];
         if (P.task === "bal") return [{ k: "n", label: tx("carpentry.lbl.balusters"), type: "int", want: R.n, tol: 0, alts: [{ v: R.n - 1, msg: tx("carpentry.sp.altFewer", { n: R.n - 1, g: nf(qv(qdv(qs(P.span, qm(P.w, Q(R.n - 1))), Q(R.n))), 3), m: inT(P.gap) }) }] },
           { k: "gap", label: tx("carpentry.lbl.eachGap"), type: "len", want: R.gap, tol: 1 / 32, alts: [{ v: qv(qdv(qs(P.span, qm(P.w, Q(R.n))), Q(R.n))), tol: 1 / 64, msg: tx("carpentry.sp.altGaps", { n: R.n + 1 }) }] }
         ];
         return [{ k: "n", label: cap(wW(P.what, 0)), type: "int", want: R.n, tol: 0, alts: [{ v: R.sp, msg: tx("carpentry.sp.altSpaces", { o: wW(P.what, 1), u: wW(P.what, 2) }) }].concat(!qint(R.spaces) ? [{ v: qfloor(R.spaces) + 1, msg: tx("carpentry.sp.altUp", { o: wW(P.what, 1), u: wW(P.what, 2) }) }] : []) }];
       },
       note: tx("carpentry.sp.note"),
-      hint: function(P, R) { return P.task === "bal" ? tx("carpentry.sp.hintBal") : tx("carpentry.sp.hintOc", { o: frT(P.oc) }); },
+      hint: function(P, R) { return P.task === "deck" ? tx("carpentry.sp.hintDeck", { w: frT(P.w), g: frT(P.gap) }) : P.task === "bal" ? tx("carpentry.sp.hintBal") : tx("carpentry.sp.hintOc", { o: frT(P.oc) }); },
       gen: function(G) {
         var task = G.task === "any" ? pickOf(["studs", "studs", "joists", "bal"]) : G.task;
         if (task === "bal") return { mode: "spacing", task: "bal", span: Q(rint(30, 96)), w: pickOf([Q(3, 2), Q(3, 2), Q(2), Q(5, 4)]), gap: Q(4) };
@@ -4258,6 +4301,50 @@
         return { mode: "spacing", task: "oc", len: qa(Q(rint(6, 30) * 12), Q(pickOf([0, 0, 0, 4, 6, 8]))), oc: oc, what: task === "joists" ? "joists" : "studs" };
       }
     };
+
+    function spDeck(W, P, R) {
+      var acrossIn = frT(P.wid) + "\"",
+        eachT = frT(R.each) + "\"";
+      W.add(tx("carpentry.sp.dkHave", { l: esc(lenFt(P.len)), w: esc(lenFt(P.wid)) }),
+        eqL(esc(lenFt(P.wid)) + " × " + esc(lenFt(P.len)) + opS("·") + tx("carpentry.sp.rdBoard", { v: inT(P.w) }) + opS("·") + tx("carpentry.sp.rdDeckGap", { v: inT(P.gap) })),
+        [
+          ["p", tx("carpentry.tag.read"), tx("carpentry.sp.dkRead", { d: B(esc(lenFt(P.wid)) + " × " + esc(lenFt(P.len))), b: B(inT(P.w)), g: B(inT(P.gap)) })]
+        ],
+        tx("carpentry.sp.dkWay", { l: esc(lenFt(P.len)), w: esc(lenFt(P.wid)) }));
+      W.add(tx("carpentry.sp.dkAcross"),
+        eqL(lenFt(P.wid) + " × 12 = " + res(acrossIn)),
+        [
+          ["m", "×", B(lenFt(P.wid) + " × 12 = " + acrossIn) + "."]
+        ]);
+      W.add(tx("carpentry.sp.dkEach"),
+        eqL(inT(P.w) + " + " + inT(P.gap) + " = " + res(eachT) + (exactDec(R.each) && !qint(R.each) ? " = " + decOf(R.each, 4) + "\"" : "")),
+        [
+          ["m", "+", tx("carpentry.sp.dkEachSay", { v: B(eachT) })]
+        ]);
+      W.add(tx("carpentry.sp.dkCount"),
+        eqL(acrossIn + " ÷ " + eachT + eqDec(R.ratio, 2) + decOf(R.ratio, 2) + (qint(R.ratio) ? "" : " → ") + res(tx("carpentry.sp.nBoards", { n: R.n }))),
+        [
+          ["v", "÷", B(frT(P.wid) + " ÷ " + decOf(R.each, 4) + eqDec(R.ratio, 2) + decOf(R.ratio, 2)) + "."],
+          ["r", tx("carpentry.tag.roundUp"), tx(qint(R.ratio) ? "carpentry.sp.dkEven" : "carpentry.sp.dkRip", { n: R.n, r: inT(n16(R.rip)) })]
+        ]);
+      W.add(tx("carpentry.sp.dkCheck"),
+        eqL(R.n + " × " + decOf(R.each, 4) + " = " + decOf(qm(R.each, Q(R.n)), 4) + "\" ≥ " + acrossIn + OKM),
+        [
+          ["a", tx("carpentry.tag.check"), tx("carpentry.sp.dkCheckSay", { v: B(R.n + " × " + eachT + " = " + frT(qm(R.each, Q(R.n))) + "\""), w: acrossIn })]
+        ]);
+      W.add(tx("carpentry.sp.dkLin"),
+        eqL(R.n + " × " + esc(lenFt(P.len)) + " = " + res(frT(R.lin) + " ft")),
+        [
+          ["m", "×", tx("carpentry.sp.dkLinSay", { n: R.n, l: B(esc(lenFt(P.len))), v: B(frT(R.lin) + " ft") })]
+        ],
+        tx("carpentry.sp.dkOther", { w: esc(lenFt(P.wid)), l: esc(lenFt(P.len)), n: R.other }));
+      W.add(tx("carpentry.picture"), spaceFig(P, R),
+        [
+          ["a", tx("carpentry.tag.picture"), tx("carpentry.sp.dkPic", { v: B(tx("carpentry.sp.nBoards", { n: R.n })), l: B(esc(lenFt(P.len))) })]
+        ]);
+      bandCells([{ k: tx("carpentry.lbl.deckBoards"), v: String(R.n) }, { k: tx("carpentry.lbl.boardLong"), v: lenFt(P.len) }, { k: tx("carpentry.lbl.linFt"), v: frT(R.lin) + " ft" }], [tx("carpentry.sp.dkFact", { v: B(eachT) })]);
+      return finish(W, '<div class="ck">' + tx("carpentry.sp.dkCloser", { n: R.n, l: esc(lenFt(P.len)) }) + "</div>");
+    }
 
     function spBal(W, P, R) {
       W.add(tx("carpentry.sp.balHave"),
@@ -5290,13 +5377,16 @@
     }
 
     /* ===================== which tab a typed problem belongs to ===================== */
+    // deck boards to count: "deck 12 x 16 5.5 inch boards", not their board feet
+    var DECKB = /\bdeck(?:ing)?\b(?=.*\bboards?\b)(?!.*\b(?:board\s*-?\s*(?:feet|foot|ft)|bd\.?\s*ft|bf|stairs?|steps?|risers?)\b)|\bdecking\b(?!.*\b(?:board\s*-?\s*(?:feet|foot|ft)|stairs?)\b)/;
+
     function kindOf(q) {
       var s = " " + clean(q).toLowerCase() + " ";
       if (/\b(?:concrete|slabs?|footings?|post\s*holes?|sonotubes?|cubic\s+(?:yards?|feet|foot|ft)|cu\.?\s*(?:yd|ft)|yd3|ready[-\s]?mix|quikrete|sakrete)\b|\b(?:40|60|80)\s*-?\s*(?:lb|pound)\s+bags?\b/.test(s)) return "concrete";
       if (/\b(?:stairs?|stairways?|staircases?|risers?|treads?|stringers?|total\s+rise|steps?)\b/.test(s)) return "stairs";
       if (/\b(?:ramps?|slopes?|grade|drain(?:age)?)\b/.test(s) && !/\b(?:roofs?|rafters?|pitch)\b/.test(s)) return "angles";
       if (/\b(?:roofs?|rafters?|ridge|overhangs?|eaves?|pitch)\b|\b\d+(?:\.\d+)?\s*(?:\/|:|\s+in\s+)\s*12\b/.test(s)) return "roof";
-      if (/\b(?:on\s*cent(?:er|re)s?|o\.?\s*c\.?|studs?|joists?|balusters?|spindles?|pickets?|evenly\s+spaced|equal\s+spacing)\b/.test(s)) return "spacing";
+      if (/\b(?:on\s*cent(?:er|re)s?|o\.?\s*c\.?|studs?|joists?|balusters?|spindles?|pickets?|evenly\s+spaced|equal\s+spacing)\b/.test(s) || DECKB.test(s)) return "spacing";
       if (/\b(?:tiles?|flooring|floor|sheathing|plywood|osb|drywall|sheetrock|sheets?|paint(?:ing)?|gallons?|coats?|carpet|waste|boxes?)\b|\bsq(?:uare)?\.?\s*(?:ft|feet|foot)\b|\bft2\b|ft²/.test(s)) return "area";
       if (/\b(?:board\s*-?\s*(?:feet|foot|ft)|bd\.?\s*ft|bf|fbm|lumber|boards?)\b|\b\d+\s*\/\s*4\s*(?:x|by)\b|\b\d+(?:\.\d+)?\s*(?:x|by)\s*\d+(?:\.\d+)?\s*(?:x|by)\s*\d+/.test(s) || /\b[1-8]\s*x\s*(?:[2-9]|1[02])s?\b/.test(s) && /\b(?:ft|feet|foot|'|\$|each|pieces?|boards?|cost|price|long)\b|'/.test(s)) return "lumber";
       if (/\bsquare\b(?!\s*(?:ft|feet|foot|inch(?:es)?|in|yards?|yd|meters?|m)\b)|\bsquaring\b|\b3\s*-\s*4\s*-\s*5\b|\b3\s*,\s*4\s*,\s*5\b|\bdiagonals?\b|\bout\s+of\s+square\b/.test(s)) return "square";
