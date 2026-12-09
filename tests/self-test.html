@@ -820,7 +820,11 @@
         // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
         ["q=" + encodeURIComponent("board feet 2x6 12,5 ft"), ["12 1/2"]],
         // "1 gallon covers 400 sq ft" used to be missed, so 350 sq ft a gallon was used
-        ["q=" + encodeURIComponent("paint 12 x 12 room 8 ft walls 1 gallon covers 400 sq ft"), ["384", "1.92", "2"]]
+        ["q=" + encodeURIComponent("paint 12 x 12 room 8 ft walls 1 gallon covers 400 sq ft"), ["384", "1.92", "2"]],
+        // drywall for a room used to cover the floor (168 sq ft); the walls are 2 × (12 + 14) × 8 = 416 sq ft
+        ["q=" + encodeURIComponent("drywall sheets for 12 x 14 room 8 ft ceiling"), ["416", "13"]],
+        ["q=" + encodeURIComponent("drywall 12 x 14 room 8 ft walls and ceiling"), ["584", "19"]],
+        ["q=" + encodeURIComponent("drywall sheets for a 12 x 14 room"), ["!How high are the walls"]]
       ],
       "electrical.html": [
         ["q=" + encodeURIComponent("12 V across 4 ohms"), ["3"]],

@@ -4327,7 +4327,7 @@
       var W = 340,
         H = 240,
         out = "";
-      if (P.task === "paint") {
+      if (P.task === "paint" || P.task === "drywall") {
         var walls = [qv(P.len), qv(P.wid), qv(P.len), qv(P.wid)],
           tot = walls.reduce(function(a, b) { return a + b; }, 0),
           k = Math.min(312 / tot, 120 / qv(P.ht)),
@@ -4388,6 +4388,12 @@
         var ht = paint ? (T.lenBefore(/\b(?:walls?|high|tall|ceilings?)\b/i, "ft", true) || T.lenAfter(/\b(?:walls?|height|ceilings?)\s*(?:are|is|of|=|:)?\s*/i, "ft")) : null;
         var pair = T.byPair("ft");
         if (!pair) throw new UserErr(tx("carpentry.ar.errSize"));
+        // drywall goes on the walls: "8 ft ceiling" is how high they are; without a height, only a ceiling is the floor's size
+        if (!paint && /\b(?:drywall|sheetrock|gypsum\s+board|wallboard)\b/i.test(t)) {
+          var dh = T.lenBefore(/\b(?:walls?|high|tall|ceilings?)\b/i, "ft", true) || T.lenAfter(/\b(?:walls?|height|ceilings?)\s*(?:are|is|of|=|:)?\s*/i, "ft");
+          if (dh) return { mode: "area", task: "drywall", len: pair[0].q, wid: pair[1].q, ht: dh.q, ceil: ceil, waste: waste || 0, box: null };
+          if (!/\bceilings?\b/i.test(t)) throw new UserErr(tx("carpentry.ar.errHighDry"));
+        }
         var P = { mode: "area", task: "floor", len: pair[0].q, wid: pair[1].q, waste: waste || 0, box: box };
         if (paint) {
           if (!ht) throw new UserErr(tx("carpentry.ar.errHigh"));
@@ -4414,11 +4420,16 @@
           P.doors = pn(sp, "doors", true) || 0;
           P.windows = pn(sp, "windows", true) || 0;
           P.ceil = sp.get("ceil") === "1";
+        } else if (task === "drywall") {
+          P.ht = pl(sp, "ht", false, "ft");
+          P.ceil = sp.get("ceil") === "1";
+          P.box = null;
         } else if (task !== "floor" && task !== "sheets") throw new UserErr(LINKBAD);
         return P;
       },
       params: function(P) {
         var s = "mode=area&task=" + P.task + "&len=" + lenA(P.len, true) + "&wid=" + lenA(P.wid, true);
+        if (P.task === "drywall") return s + "&ht=" + lenA(P.ht, true) + (P.ceil ? "&ceil=1" : "") + (P.waste ? "&waste=" + nA(P.waste) : "");
         if (P.task === "paint") return s + "&ht=" + lenA(P.ht, true) + "&coats=" + P.coats + "&cov=" + nA(P.cov) + (P.doors ? "&doors=" + P.doors : "") + (P.windows ? "&windows=" + P.windows : "") + (P.ceil ? "&ceil=1" : "");
         return s + (P.waste ? "&waste=" + nA(P.waste) : "") + (P.box ? "&box=" + nA(P.box) : "") + (P.task === "tile" ? "&tl=" + lenA(P.tl) + "&tw=" + lenA(P.tw) : "");
       },
@@ -4426,12 +4437,14 @@
         var size = (inFeet([P.len, P.wid]) ? uT(P.len, 1) + " by " + uT(P.wid, 1) + " feet" : ftInT(P.len, true) + " by " + ftInT(P.wid, true));
         if (P.task === "paint") return "paint " + size + " room " + lenFt(P.ht) + " walls " + P.coats + " coat" + (P.coats === 1 ? "" : "s") + (P.cov !== 350 ? " " + gv(P.cov) + " sq ft per gallon" : "") + (P.doors ? " " + P.doors + " door" + (P.doors > 1 ? "s" : "") : "") + (P.windows ? " " + P.windows + " window" + (P.windows > 1 ? "s" : "") : "") + (P.ceil ? " and ceiling" : "");
         var w = P.waste ? " " + gv(P.waste) + "% waste" : "";
+        if (P.task === "drywall") return "drywall " + size + " room " + lenFt(P.ht) + " walls" + (P.ceil ? " and ceiling" : "") + w;
         if (P.task === "tile") return (qeq(P.tl, P.tw) ? frT(P.tl) + " inch tiles " : frT(P.tl) + "x" + frT(P.tw) + " tiles ") + size + w;
         if (P.task === "sheets") return size + " floor 4x8 sheets" + w;
         return "flooring " + size + w + (P.box ? " boxes of " + gv(P.box) + " sq ft" : "");
       },
       reads: function(P) {
         var dot = ' <span class="nm">·</span> ';
+        if (P.task === "drywall") return tx("carpentry.ar.rdWalls", { l: esc(lenFt(P.len)), w: esc(lenFt(P.wid)), h: esc(lenFt(P.ht)) }) + (P.ceil ? dot + tx("carpentry.ar.rdCeil") : "") + dot + tx("carpentry.ar.rdSheets") + dot + tx("carpentry.ar.rdWaste", { w: gv(P.waste) });
         if (P.task === "paint") return tx("carpentry.ar.rdWalls", { l: esc(lenFt(P.len)), w: esc(lenFt(P.wid)), h: esc(lenFt(P.ht)) }) + dot + tx("carpentry.ar.nCoats", { n: P.coats }) + dot + tx("carpentry.ar.rdCov", { c: gv(P.cov) }) + (P.doors || P.windows ? dot + (P.doors ? tx("carpentry.ar.rdDoors", { n: P.doors }) : "") + (P.windows ? tx("carpentry.ar.rdWindows", { n: P.windows }) : "") : "") + (P.ceil ? dot + tx("carpentry.ar.rdCeil") : "");
         return esc(ftInT(P.len, true)) + " × " + esc(ftInT(P.wid, true)) + dot + { floor: tx("carpentry.ar.rdFloor"), tile: P.task === "tile" ? tx("carpentry.ar.rdTiles", { a: esc(frT(P.tl || Q0)), b: esc(frT(P.tw || Q0)) }) : "", sheets: tx("carpentry.ar.rdSheets") } [P.task] + dot + tx("carpentry.ar.rdWaste", { w: gv(P.waste) }) + (P.box ? dot + tx("carpentry.ar.rdBoxes", { b: gv(P.box) }) : "");
       },
@@ -4440,6 +4453,18 @@
         need(P.waste >= 0 && P.waste <= 50, tx("carpentry.ar.errWaste"));
         var R = {};
         R.area = sqft(qm(P.len, P.wid));
+        if (P.task === "drywall") {
+          need(P.ht.n > 0 && qv(P.ht) <= 12 * 40, tx("carpentry.ar.errHt"));
+          R.per = qm(qa(P.len, P.wid), Q(2));
+          R.walls = sqft(qm(R.per, P.ht));
+          R.net = qa(R.walls, P.ceil ? R.area : Q0);
+          R.mult = qa(Q(1), Q(Math.round(P.waste * 100), 10000));
+          R.with = qm(R.net, R.mult);
+          R.sheetsQ = qdv(R.with, Q(SHEET));
+          R.sheets = qceil(R.sheetsQ);
+          R.sheets0 = qceil(qdv(R.net, Q(SHEET)));
+          return R;
+        }
         if (P.task === "paint") {
           need(P.ht.n > 0 && qv(P.ht) <= 12 * 40, tx("carpentry.ar.errHt"));
           need(P.coats >= 1 && P.coats <= 5 && isWhole(P.coats), tx("carpentry.ar.errCoats"));
@@ -4480,6 +4505,7 @@
       draw: function(P, R) {
         var W = new Work();
         if (P.task === "paint") return areaPaint(W, P, R);
+        if (P.task === "drywall") return areaDry(W, P, R);
         var ft = inFeet([P.len, P.wid]),
           what = tx("carpentry.ar.what." + P.task);
         W.add(tx(P.waste ? "carpentry.ar.have" : "carpentry.ar.haveNone", { l: esc(ftInT(P.len, true)), w: esc(ftInT(P.wid, true)), m: what, p: gv(P.waste) }),
@@ -4540,6 +4566,11 @@
         return finish(W, '<div class="ck">' + tx("carpentry.ar.closer", { a: aT(R.area), w: aT(R.with), m: main }) + "</div>");
       },
       record: function(P, R) {
+        if (P.task === "drywall") {
+          var d = tx("carpentry.ar.recAns", { a: aT(R.with), m: tx("carpentry.ar.nSheets", { n: R.sheets }) }),
+            dk = P.ceil ? "carpentry.ar.recDryC" : "carpentry.ar.recDry";
+          return { text: tx(dk, { l: lenFt(P.len), w: lenFt(P.wid), h: lenFt(P.ht), p: gv(P.waste) }), html: tx(dk, { l: "<b>" + esc(lenFt(P.len)), w: esc(lenFt(P.wid)) + "</b>", h: "<b>" + esc(lenFt(P.ht)) + "</b>", p: gv(P.waste) }), short: M.area.text(P), answer: d, answerHtml: "<b>" + esc(d) + "</b>" };
+        }
         if (P.task === "paint") {
           var a = tx("carpentry.ar.recPaintA", { n: R.buy, g: nf(R.gal, 2), a: aT(R.paint) });
           return { text: tx(P.ceil ? "carpentry.ar.recPaintC" : "carpentry.ar.recPaint", { l: lenFt(P.len), w: lenFt(P.wid), h: lenFt(P.ht) }) + ", " + tx("carpentry.ar.nCoats", { n: P.coats }) + ", " + tx("carpentry.ar.rdCov", { c: gv(P.cov) }) + (P.doors ? tx("carpentry.ar.recDoors", { n: P.doors }) : "") + (P.windows ? tx("carpentry.ar.recWindows", { n: P.windows }) : "") + tx("carpentry.ar.recHowGal"), html: tx("carpentry.ar.recPaintH", { r: "<b>" + esc(lenFt(P.len)) + " × " + esc(lenFt(P.wid)) + "</b>", h: "<b>" + esc(lenFt(P.ht)) + "</b>", c: "<b>" + tx("carpentry.ar.nCoats", { n: P.coats }) + "</b>", v: gv(P.cov) }), short: M.area.text(P), answer: a, answerHtml: "<b>" + esc(a) + "</b>" };
@@ -4550,6 +4581,9 @@
       },
       fields: function(P, R) {
         if (P.task === "paint") return [{ k: "gal", label: tx("carpentry.lbl.galBuy"), type: "int", want: R.buy, tol: 0, alts: [{ v: Math.ceil(qv(R.net) / P.cov - 1e-9), msg: tx("carpentry.ar.altOneCoat", { n: P.coats }) }, { v: Math.floor(R.gal), msg: tx("carpentry.ar.altGalUp", { g: nf(R.gal, 2) }) }] }];
+        if (P.task === "drywall") return [{ k: "with", label: tx("carpentry.lbl.toCover"), unit: "sq ft", type: "num", want: qv(R.with), tol: 0.0051, alts: [{ v: qv(R.area), msg: tx("carpentry.ar.altFloor") }].concat(P.waste ? [{ v: qv(R.net), msg: tx("carpentry.ar.altLeaves") }] : []) },
+          { k: "n", label: tx("carpentry.lbl.sheets"), type: "int", want: R.sheets, tol: 0, alts: [{ v: qceil(qdv(R.area, Q(SHEET))), msg: tx("carpentry.ar.altFloor") }, { v: qfloor(R.sheetsQ), msg: tx("carpentry.ar.altSheetsUp") }] }
+        ];
         var alts = [{ v: qv(R.area), msg: tx("carpentry.ar.altNoWaste", { m: nf(qv(R.mult), 2), p: gv(P.waste) }) }, { v: qv(R.area) + P.waste, msg: tx("carpentry.ar.altPct", { p: gv(P.waste), m: nf(qv(R.mult), 2) }) }];
         var f = [{ k: "with", label: P.waste ? tx("carpentry.lbl.areaWaste") : tx("carpentry.lbl.area"), unit: "sq ft", type: "num", want: qv(R.with), tol: 0.0051, also: [R.buySq], alts: P.waste ? alts : [] }];
         if (P.task === "tile") f.push({ k: "n", label: tx("carpentry.lbl.tiles"), type: "int", want: R.tiles, tol: 0, alts: [{ v: R.tilesNoWaste, msg: tx("carpentry.ar.altLeaves") }, { v: qfloor(R.tilesQ), msg: tx("carpentry.ar.altTileUp") }, { v: Math.ceil(qv(R.with) / (qv(P.tl) * qv(P.tw)) - 1e-9), msg: tx("carpentry.ar.altTileIn", { a: frT(P.tl), b: frT(P.tw) }) }] });
@@ -4558,7 +4592,7 @@
         return f;
       },
       note: tx("carpentry.ar.note"),
-      hint: function(P, R) { return P.task === "paint" ? tx("carpentry.ar.hintPaint", { l: lenFt(P.len), w: lenFt(P.wid), h: lenFt(P.ht), c: gv(P.cov) }) : tx(P.task === "tile" ? "carpentry.ar.hintTile" : P.task === "sheets" ? "carpentry.ar.hintSheets" : "carpentry.ar.hint", { m: nf(qv(R.mult), 2) }); },
+      hint: function(P, R) { return P.task === "drywall" ? tx("carpentry.ar.hintDry", { l: lenFt(P.len), w: lenFt(P.wid), h: lenFt(P.ht), m: nf(qv(R.mult), 2) }) : P.task === "paint" ? tx("carpentry.ar.hintPaint", { l: lenFt(P.len), w: lenFt(P.wid), h: lenFt(P.ht), c: gv(P.cov) }) : tx(P.task === "tile" ? "carpentry.ar.hintTile" : P.task === "sheets" ? "carpentry.ar.hintSheets" : "carpentry.ar.hint", { m: nf(qv(R.mult), 2) }); },
       gen: function(G) {
         var task = G.task === "any" ? pickOf(["floor", "tile", "sheets", "paint"]) : G.task;
         var L = Q(rint(8, 24) * 12 + pickOf([0, 0, 0, 6])),
@@ -4618,6 +4652,52 @@
         ]);
       bandCells([{ k: tx("carpentry.lbl.gallons"), v: String(R.buy) }, { k: tx("carpentry.lbl.toPaint"), v: aT(R.net) }, { k: tx("carpentry.lbl.paintNeeded"), v: nf(R.gal, 2) + " gal" }], [tx("carpentry.ar.pFact", { c: tx("carpentry.ar.nCoats", { n: P.coats }), a: aT(R.net), p: B(aT(R.paint)) }), tx("carpentry.ar.rdCov", { c: gv(P.cov) })]);
       return finish(W, '<div class="ck">' + tx("carpentry.ar.pCloser", { n: R.buy, g: nf(R.gal, 2) }) + "</div>");
+    }
+
+    function areaDry(W, P, R) {
+      W.add(tx(P.ceil ? "carpentry.ar.dHaveCeil" : "carpentry.ar.dHave", { l: esc(lenFt(P.len)), w: esc(lenFt(P.wid)), h: esc(lenFt(P.ht)) }),
+        eqL(esc(lenFt(P.len)) + " × " + esc(lenFt(P.wid)) + opS("·") + tx("carpentry.ar.hWalls", { h: esc(lenFt(P.ht)) }) + (P.ceil ? opS("·") + tx("carpentry.ar.rdCeil") : "") + opS("·") + tx("carpentry.ar.rdWaste", { w: gv(P.waste) })),
+        [
+          ["p", tx("carpentry.tag.read"), tx(P.ceil ? "carpentry.ar.dReadC" : "carpentry.ar.dRead", { r: B(esc(lenFt(P.len)) + " × " + esc(lenFt(P.wid))), h: B(esc(lenFt(P.ht))) })]
+        ],
+        P.ceil ? "" : tx("carpentry.ar.dHigh", { h: esc(lenFt(P.ht)) }));
+      W.add(tx("carpentry.ar.pWall"),
+        eqL("2 × (" + lenFt(P.len) + " + " + lenFt(P.wid) + ") = " + lenFt(R.per) + opS("×") + lenFt(P.ht) + " = " + res(aT(R.walls))),
+        [
+          ["m", "×", tx("carpentry.ar.pWallSay", { p: B(lenFt(R.per)), h: B(lenFt(P.ht)), a: B(aT(R.walls)) })]
+        ],
+        tx("carpentry.ar.dNotFloor", { f: aT(R.area) }));
+      if (P.ceil) {
+        W.add(tx("carpentry.ar.dCeil"),
+          eqL(aT(R.walls) + " + " + aT(R.area) + " = " + res(aT(R.net))),
+          [
+            ["m", "+", tx("carpentry.ar.dCeilSay", { c: B(aT(R.area)), v: B(aT(R.net)) })]
+          ]);
+      }
+      if (P.waste) {
+        W.add(tx("carpentry.ar.addWaste", { p: gv(P.waste), m: nf(qv(R.mult), 4) }),
+          eqL(nf(qv(R.net), 4) + " × " + nf(qv(R.mult), 4) + " = " + res(aT(R.with))),
+          [
+            ["e", "+ %", tx("carpentry.ar.toBuyFor", { v: B(nf(qv(R.net), 2) + " × " + nf(qv(R.mult), 4) + " = " + nf(qv(R.with), 2) + " sq ft") })]
+          ]);
+      }
+      W.add(tx("carpentry.ar.sheets"),
+        eqL(nf(qv(R.with), 4) + " ÷ 32" + eqDec(R.sheetsQ, 2) + decOf(R.sheetsQ, 2) + " → " + res(tx("carpentry.ar.nSheets", { n: R.sheets }))),
+        [
+          ["v", "÷", B(nf(qv(R.with), 2) + " ÷ 32" + eqDec(R.sheetsQ, 2) + decOf(R.sheetsQ, 2)) + "."],
+          ["r", tx("carpentry.tag.roundUp"), tx("carpentry.ar.buy", { v: B(tx("carpentry.ar.nSheets", { n: R.sheets })) })]
+        ]);
+      W.add(tx("carpentry.ar.dCheck"),
+        eqL(R.sheets + " × 32 = " + R.sheets * 32 + " ≥ " + nf(qv(R.with), 2) + " sq ft" + OKM),
+        [
+          ["a", tx("carpentry.tag.check"), tx("carpentry.ar.enough", { v: B(aT(R.with)) })]
+        ]);
+      W.add(tx("carpentry.ar.pPicture"), areaFig(P, R),
+        [
+          ["a", tx("carpentry.tag.picture"), tx("carpentry.ar.pStrip", { v: B(lenFt(R.per)) })]
+        ]);
+      bandCells([{ k: tx("carpentry.lbl.toCover"), v: aT(R.with) }, { k: tx("carpentry.lbl.sheets"), v: String(R.sheets) }], [P.waste ? tx("carpentry.ar.noWasteSheets", { n: R.sheets0 }) : "", tx("carpentry.ar.dFact", { f: aT(R.area) })]);
+      return finish(W, '<div class="ck">' + tx("carpentry.ar.dCloser", { a: aT(R.with), m: tx("carpentry.ar.nSheets", { n: R.sheets }) }) + "</div>");
     }
 
     /* ---------- concrete: cubic feet, cubic yards and bags ---------- */
