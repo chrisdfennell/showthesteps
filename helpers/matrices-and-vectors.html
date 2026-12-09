@@ -3189,7 +3189,7 @@
         mw = sysMethodWords(s),
         M, vars, m; // "… = 5 and 4x + 3y = 11": two equations
       s = s.replace(/\bX\s*=\s*A\s*\^\s*-1\s*B\b/g, " ").replace(/\bA\s*\^\s*-1\s*B\b/g, " ");
-      var body = s.replace(/gauss[\s-]*jordan/gi, " ").replace(/[A-Za-z']{2,}/g, " ").replace(/[?!:]/g, " ");
+      var body = s.replace(/gauss[\s-]*jordan|row[\s-]*reduc\w*|row[\s-]*echelon/gi, " ").replace(/[A-Za-z']{2,}/g, " ").replace(/[?!:]/g, " ");
       if (/=/.test(body) && /[a-z]/.test(body.replace(/\b[A-Z]\s*=/g, ""))) {
         var eqs = body.split(/\n|;|,(?![^\[(]*[\])])/).map(function(e) { return e.trim().replace(/\.$/, ""); }).filter(Boolean);
         var rowsL = [],
@@ -3223,6 +3223,7 @@
       } else {
         var R0 = readMats(s, 6, 6),
           N = nameLits(R0);
+        if (!N.list.length) N = nameLits(readMats(body, 6, 6)); // "rref 1 2 | 3; 4 5 | 6": the words set aside
         if (N.list.length === 2 && N.all[N.list[1]].M[0].length === 1 && N.all[N.list[1]].M.length === N.all[N.list[0]].M.length && N.all[N.list[0]].aug < 0) {
           var A = N.all[N.list[0]].M,
             b = N.all[N.list[1]].M;
@@ -3234,6 +3235,7 @@
           if (one.M[0].length < 2) throw UE(tx("matrices-and-vectors.err.augCols"));
           M = one.M;
           if (one.aug > 0 && one.aug !== one.M[0].length - 1) throw UE(tx("matrices-and-vectors.err.augBar"));
+          if (one.aug < 0 && plainRref(s)) return plainSys(M);
         }
         vars = defVars(M[0].length - 1);
       }
@@ -3244,6 +3246,11 @@
       if (M.every(function(r) { return r.slice(0, n).every(isZ); })) throw UE(tx("matrices-and-vectors.err.allZero"));
       return { mode: "sys", M: M, n: n, vars: vars, how: mw || how || "gauss" };
     }
+
+    // a matrix on its own (no bar, no equations) to row reduce: its reduced row-echelon form, not a system
+    function plainRref(s) { return /\brref\b|\bref\b|reduced\s+row|row[\s-]*(?:reduc|echelon)/i.test(s) && !/\bsolve\b|\bsystems?\b|\bequations?\b|\baugmented\b|\bunknowns?\b|gauss/i.test(s); }
+
+    function plainSys(M) { return { mode: "sys", plain: true, M: M, n: M[0].length, vars: [], how: "gj" }; }
 
     /* vectors: ⟨3, 4⟩, (3, 4), [3, 4], 3i + 4j − k; named u = …; points P(1, 2) */
     function ijkToAngle(s, pad3) {
@@ -3575,7 +3582,7 @@
       if (/\bcross\b|\bdot\b|\bproj|\bprojection\b|\bonto\b|\bangle\s+between\b|\bperpendicular\b|\borthogonal\b|\bparallel\b|\bparallelogram\b|\btriangle\b/.test(s)) return "dot";
       if (/\bunit\s+vector\b|\bmagnitude\b|\bdirection\b|\bvector\b|<|\bfrom\b.*\bto\b|\bpoints?\b/.test(s) || /(^|[^a-z])[+-]?\s*\d*\s*[ij](?![a-z])/.test(s)) return /\bcross\b|\bdot\b/.test(s) ? "dot" : "vec";
       if (/^\s*(?:[a-z']+\s+)*\|[^|]*\|\s*\.?\s*$/.test(s)) return "det"; // "evaluate |3 −2; 5 1|"
-      if (/\bcramer|\bgauss|\brref\b|\bsystem\b|\bequations?\b|\bsolve\b|\baugmented\b|\|/.test(s)) return "sys";
+      if (/\bcramer|\bgauss|\brref\b|\bref\b|row[\s-]*(?:reduc|echelon)|reduced\s+row|\bsystem\b|\bequations?\b|\bsolve\b|\baugmented\b|\|/.test(s)) return "sys";
       var body = normQ(raw).replace(/[A-Za-z']{2,}/g, " ").replace(/\b[A-Za-z]\s*=\s*[\[(<]/g, " ");
       if (/=/.test(body) && /[a-z]/.test(body)) return "sys";
       if (/\bsarrus\b|\bcofactor/.test(s)) return "det";
@@ -3753,7 +3760,7 @@
       var opsH = g.ops.length ? '<div class="opsl">' + g.ops.map(opChip).join("") + "</div>" : "";
       var capt, lines = [];
       if (g.none) {
-        capt = tx(kind === "det" ? "matrices-and-vectors.red.noneDet" : "matrices-and-vectors.red.none", { c: g.c + 1, r: g.r + 1 });
+        capt = tx(kind === "det" ? "matrices-and-vectors.red.noneDet" : kind === "mat" ? "matrices-and-vectors.red.noneMat" : "matrices-and-vectors.red.none", { c: g.c + 1, r: g.r + 1 });
         lines.push(["n", tx("matrices-and-vectors.tag.noPivot"), tx("matrices-and-vectors.red.noneSay", { c: g.c + 1, r: g.r + 1 })]);
       } else if (!g.ops.length) {
         capt = tx("matrices-and-vectors.red.done", { c: g.c + 1, rn: Rn(g.r), v: kind === "det" ? numH(g.M[g.r][g.c]) : "1" });
@@ -4238,7 +4245,28 @@
       return { how: P.how };
     }
 
+    function drawRref(P) {
+      var W = new Work(),
+        M = P.M,
+        Rd = reduce(M, P.n, "rref"),
+        Rm = Rd.M,
+        cols = listAnd(Rd.pivots.map(function(p) { return String(p.c + 1); })),
+        rank = tx(Rd.rank === 0 ? "matrices-and-vectors.sy.matRank0" : Rd.rank === 1 ? "matrices-and-vectors.sy.matRank1" : "matrices-and-vectors.sy.matRankN", { r: Rd.rank, cols: cols });
+      W.add(tx("matrices-and-vectors.sy.matHead"), xs(mrow([rowLabs(M.length), mxH(M)], "nowrap")),
+        [
+          ["n", tx("matrices-and-vectors.tag.plan"), tx("matrices-and-vectors.sy.planSay")]
+        ], "", ' data-ops="" data-m="' + esc(mA(M)) + '"');
+      Rd.groups.forEach(function(g) { reduceSect(W, g, 0, "mat"); });
+      W.add(tx("matrices-and-vectors.sy.matDone") + (Rm.some(function(r) { return r.every(isZ); }) ? tx("matrices-and-vectors.sy.matZero") : "."), xs(mrow([mxH(Rm)])),
+        [
+          ["a", "RREF", rank]
+        ]);
+      bandCells([{ k: "RREF", v: mxW(Rm), a: mxT(Rm) }], [rank]);
+      return finish(W, tx("matrices-and-vectors.sy.matCloser"), "sys");
+    }
+
     function drawSys(P) {
+      if (P.plain) return drawRref(P);
       var W = new Work(),
         M = P.M,
         n = P.n,
@@ -4793,6 +4821,7 @@
       if (P.mode === "mult") return "mode=mult&A=" + enc(mA(P.A)) + "&B=" + enc(mA(P.B)) + (P.ba ? "&ba=1" : "") + nmParam(P.names, ["A", "B"]);
       if (P.mode === "det") return "mode=det&A=" + enc(mA(P.A)) + (P.how !== "auto" ? "&how=" + P.how : "") + (P.row ? "&row=" + P.row : "") + nmParam([P.name], ["A"]);
       if (P.mode === "inv") return "mode=inv&A=" + enc(mA(P.A)) + (P.how !== "auto" ? "&how=" + P.how : "") + nmParam([P.name], ["A"]);
+      if (P.mode === "sys" && P.plain) return "mode=sys&plain=1&M=" + enc(mA(P.M));
       if (P.mode === "sys") return "mode=sys&M=" + enc(mA(P.M)) + (P.how !== "gauss" ? "&how=" + P.how : "") + (sameList(P.vars, defVars(P.n)) ? "" : "&vars=" + enc(P.vars.join(",")));
       if (P.mode === "vec") {
         if (P.task === "points") return "mode=vec&task=points&P=" + enc(vecA(P.P)) + "&Q=" + enc(vecA(P.Q)) + nmParam([P.pn, P.qn], ["P", "Q"]);
@@ -4815,6 +4844,7 @@
       }
       if (P.mode === "det") return "det " + (P.name !== "A" ? P.name + " = " : "") + mxQ(P.A) + (DETW[P.how] || "") + (P.row ? " along row " + P.row : "");
       if (P.mode === "inv") return "inverse of " + (P.name !== "A" ? P.name + " = " : "") + mxQ(P.A) + (INVW[P.how] || "");
+      if (P.mode === "sys" && P.plain) return "rref " + mxQ(P.M);
       if (P.mode === "sys") {
         var t = P.M.map(function(r) { return eqF(r, P.vars, "t"); }).join("\n") + (P.how !== "gauss" ? "\n" + SYSW[P.how].trim() : "");
         try { var Q = readSys(t, "gauss"); if (mEq(Q.M, P.M) && sameList(Q.vars, P.vars) && Q.how === P.how) return t; } catch (e) { if (!e || !e.user) throw e; }
@@ -4880,6 +4910,7 @@
       }
       if (mode === "sys" && g("M") !== null) {
         var Mx = readMatrixText(g("M"), 6, 6).M;
+        if (g("plain") !== null) return plainSys(Mx);
         return validateSys(Mx, g("vars") ? g("vars").split(",").map(function(s) { return s.trim(); }) : null, String(g("how") || "gauss").toLowerCase());
       }
       var task = String(g("task") || "").toLowerCase(),
@@ -4971,6 +5002,13 @@
         a = Ai ? mxT(Ai) : "no inverse (det = 0)";
         ah = Ai ? mxH(Ai, { sm: true }) : tx("matrices-and-vectors.rec.noInverseH");
         o.short = tx("matrices-and-vectors.rec.shortInv", { m: mxT(P.A) });
+      } else if (P.mode === "sys" && P.plain) {
+        var Rr = reduce(P.M, P.n, "rref").M;
+        t = tx("matrices-and-vectors.rec.rref", { m: mxT(P.M) });
+        h = tx("matrices-and-vectors.rec.rref", { m: mxH(P.M, { sm: true }) });
+        a = mxT(Rr);
+        ah = mxH(Rr, { sm: true });
+        o.short = tx("matrices-and-vectors.rec.shortRref", { m: mxT(P.M) });
       } else if (P.mode === "sys") {
         var S2 = sysAnswer(P);
         t = tx("matrices-and-vectors.rec.sys", { w: sysWL(P.how), e: P.M.map(function(r) { return eqF(r, P.vars, "t"); }).join("; ") });
@@ -5826,6 +5864,7 @@
         return { grid: { rows: P.A.length, cols: P.A.length, label: mN(P.name) + "<sup>−1</sup>", want: Ai, name: P.name, mist: invMists(P), noneMsg: tx("matrices-and-vectors.ck.hasInverse", { a: mN(P.name), d: numH(d) }), generic: tx("matrices-and-vectors.ck.genInv", { a: mN(P.name) }) } };
       }
       if (P.mode === "det") return { fields: [{ k: "v", label: "det " + P.name }] };
+      if (P.mode === "sys" && P.plain) return { grid: { rows: P.M.length, cols: P.n, label: "RREF", want: reduce(P.M, P.n, "rref").M, mist: [], generic: tx("matrices-and-vectors.ck.genRref") } };
       if (P.mode === "sys") return { fields: P.vars.map(function(v) { return { k: v, label: v + " =" }; }) };
       var L = P.mode === "vec" ? (P.task === "points" ? tx("matrices-and-vectors.vec.kVector", { n: P.pn + P.qn }) : P.task === "combo" ? stripTags(combF(P.names, P.ks, "t")) : { mag: "|" + P.un + "|", unit: tx("matrices-and-vectors.vec.kUnit"), dir: tx("matrices-and-vectors.ck.labDir") } [P.task]) : { dot: P.un + " · " + P.vn, angle: tx("matrices-and-vectors.ck.labAngle"), test: tx("matrices-and-vectors.dot.kTest"), proj: tx("matrices-and-vectors.dot.kProj", { u: P.un, v: P.vn }), cross: P.un + " × " + P.vn, area: tx("matrices-and-vectors.ck.labArea") } [P.task];
       return { fields: [{ k: "v", label: lab(L) }] };
@@ -5918,6 +5957,7 @@
       if (P.mode === "mult") return tx("matrices-and-vectors.hint.mult", { a: mN(P.names[0]), b: mN(P.names[1]), e: B(sumH(prodSum(P.A[0], P.B.map(function(r) { return r[0]; })).prods.map(function(x) { return x; }))) });
       if (P.mode === "det") return P.A.length === 2 ? "det = ad − bc: " + B(pnum(P.A[0][0], "h") + "·" + pnum(P.A[1][1], "h") + " − " + pnum(P.A[0][1], "h") + "·" + pnum(P.A[1][0], "h")) + "." : tx("matrices-and-vectors.hint.detN");
       if (P.mode === "inv") return isZ(mDet(P.A)) ? tx("matrices-and-vectors.hint.inv0") : P.A.length === 2 ? tx("matrices-and-vectors.hint.inv2", { d: B(numH(mDet(P.A))) }) : tx("matrices-and-vectors.hint.invN");
+      if (P.mode === "sys" && P.plain) return tx("matrices-and-vectors.hint.rref");
       if (P.mode === "sys") {
         var S2 = sysAnswer(P);
         return tx(S2.kind === "none" ? "matrices-and-vectors.hint.sysNone" : S2.kind === "many" ? "matrices-and-vectors.hint.sysMany" : "matrices-and-vectors.hint.sysOne");
@@ -5968,7 +6008,7 @@
       $("ckHint").innerHTML = CK.hint;
       $("ckMore").hidden = CK.ok || CK.revealed;
       $("hintBtn").hidden = !!CK.hint;
-      $("ckNote").textContent = CK.revealed ? "" : tx("matrices-and-vectors.ck.hidden") + CKNOTES[P.mode];
+      $("ckNote").textContent = CK.revealed ? "" : tx("matrices-and-vectors.ck.hidden") + (P.plain ? CKNOTES.arith : CKNOTES[P.mode]);
     }
 
     function report(verdict) {
