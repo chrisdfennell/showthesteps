@@ -2391,8 +2391,8 @@
         }
         var unitW = ux * uy > 1 ? 150 : 280;
         var sv = { an: a.n, ad: a.d, bn: b.n, bd: b.d, hit: hit, P: P, m1: mText(m1), m2: mText(m2), s: fracTxt(simp.n, simp.d) };
-        var say = ux * uy === 1 ? T("multiplication.sayOne", sv) :
-          T(fracTxt(simp.n, simp.d) !== hit + "/" + P ? "multiplication.sayManyOr" : "multiplication.sayMany", sv);
+        var reduces = fracTxt(simp.n, simp.d) !== hit + "/" + P;
+        var say = T("multiplication." + (ux * uy === 1 ? "sayOne" : "sayMany") + (reduces ? "Or" : ""), sv);
         html += '<div class="area"><div class="grid" style="grid-template-columns:repeat(' + gc + ",1fr);width:min(" +
           (unitW * ux) + "px,100%);aspect-ratio:" + (1.15 * ux / uy).toFixed(3) + '" role="img" aria-label="' +
           T("multiplication.areaAria", { hit: hit, P: P }) + '">' + cells + "</div>" +

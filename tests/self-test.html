@@ -1632,7 +1632,10 @@
         ["q=" + encodeURIComponent("47 x 38"), ["1786", "^about 50 × 40 = 2,000"]],
         // a number next to parentheses: "Type a number in both boxes"
         ["q=" + encodeURIComponent("3(4)"), ["12"]],
-        ["q=" + encodeURIComponent("(2.5)(4)"), ["10"]]
+        ["q=" + encodeURIComponent("(2.5)(4)"), ["10"]],
+        // the area model's caption stopped at 6/20 while the answer was 3/10; and its whole was called a square
+        ["q=2/5*3/4", ["3/10", "@which is exactly 6/20, and that simplifies to 3/10", "@2 × 3 = 6 boxes out of 20", "@one whole group of 3/4"]],
+        ["q=1/2*1/3", ["1/6", "@1 × 1 = 1 box out of 6 — which is exactly 1/6."]]
       ],
       "division.html": [
         ["q=847%C3%B712&ans=remainder", ["70", "7"]],
@@ -11141,6 +11144,7 @@
             var miss = c[1].filter(function(w) {
               if (typeof w === "string" && w.charAt(0) === "^") return all.indexOf(w.slice(1)) < 0; // words anywhere in the answer area, its facts too
               if (typeof w === "string" && w.charAt(0) === "~") return text.toLowerCase().indexOf(w.slice(1)) < 0; // a word to find
+              if (typeof w === "string" && w.charAt(0) === "@") return docOf(fr).body.textContent.replace(/\s+/g, " ").indexOf(w.slice(1)) < 0; // words anywhere on the page: the work's captions too
               return !has(toks, typeof w === "string" ? X(w) : w);
             });
             drop(fr);
