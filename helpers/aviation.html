@@ -4848,6 +4848,13 @@
           return { mode: "turns", task: "glide", ratio: +r[1], alt: toNum(a[1]) };
         }
         var bank = T.take(/(\d+(?:\.\d+)?)\s*°?\s*(?:degrees?\s+)?(?:of\s+)?bank/i) || T.take(/\bbank(?:\s+angle)?\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)/i);
+        // the stall speed in a bank: the wings-level stall speed × √(load factor)
+        if (/\bstall/.test(low)) {
+          var vs = takeSpeed(T) || (function() { var m = T.take(/\bv\s*s[o1]?\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)/i); return m ? { v: +m[1], u: "kt" } : null; })();
+          if (!vs || !bank) throw new UserErr(tx("aviation.turns.errStall"));
+          if (vs.u !== "kt") throw new UserErr(tx("aviation.turns.errKnots"));
+          return { mode: "turns", task: "stall", vs: vs.v, bank: +bank[1] };
+        }
         var sp = takeSpeed(T),
           tas = sp || (function() { var m = T.take(/\b(?:tas|true\s+air\s*speed)\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)/i); return m ? { v: +m[1], u: "kt" } : null; })();
         if (!tas) throw new UserErr(tx("aviation.turns.errTas"));
@@ -4861,11 +4868,12 @@
         if (task === "glide") return { mode: "turns", task: task, ratio: pn(sp, "ratio"), alt: pn(sp, "alt") };
         if (task === "radius") return { mode: "turns", task: task, tas: pn(sp, "tas"), bank: pn(sp, "bank") };
         if (task === "std") return { mode: "turns", task: task, tas: pn(sp, "tas") };
+        if (task === "stall") return { mode: "turns", task: task, vs: pn(sp, "vs"), bank: pn(sp, "bank") };
         throw new UserErr(LINKBAD);
       },
-      params: function(P) { return "mode=turns&task=" + P.task + (P.task === "glide" ? "&ratio=" + nA(P.ratio) + "&alt=" + nA(P.alt) : "&tas=" + nA(P.tas) + (P.task === "radius" ? "&bank=" + nA(P.bank) : "")); },
-      text: function(P) { return P.task === "glide" ? "glide ratio " + nA(P.ratio) + " from " + nA(P.alt) + " ft" : P.task === "radius" ? "turn radius at " + nA(P.tas) + " knots, " + nA(P.bank) + "° bank" : "standard-rate turn at " + nA(P.tas) + " knots"; },
-      reads: function(P) { var dot = ' <span class="nm">·</span> '; return P.task === "glide" ? tx("aviation.turns.readsGlide", { r: gv(P.ratio), dot: dot, alt: nf(P.alt, 0) }) : P.task === "radius" ? tx("aviation.turns.readsRadius", { tas: gv(P.tas), dot: dot, bank: gv(P.bank) }) : tx("aviation.turns.readsStd", { tas: gv(P.tas), dot: dot }); },
+      params: function(P) { return "mode=turns&task=" + P.task + (P.task === "stall" ? "&vs=" + nA(P.vs) + "&bank=" + nA(P.bank) : P.task === "glide" ? "&ratio=" + nA(P.ratio) + "&alt=" + nA(P.alt) : "&tas=" + nA(P.tas) + (P.task === "radius" ? "&bank=" + nA(P.bank) : "")); },
+      text: function(P) { return P.task === "stall" ? "stall speed " + nA(P.vs) + " knots, " + nA(P.bank) + "° bank" : P.task === "glide" ? "glide ratio " + nA(P.ratio) + " from " + nA(P.alt) + " ft" : P.task === "radius" ? "turn radius at " + nA(P.tas) + " knots, " + nA(P.bank) + "° bank" : "standard-rate turn at " + nA(P.tas) + " knots"; },
+      reads: function(P) { var dot = ' <span class="nm">·</span> '; return P.task === "stall" ? tx("aviation.turns.readsStall", { vs: gv(P.vs), dot: dot, bank: gv(P.bank) }) : P.task === "glide" ? tx("aviation.turns.readsGlide", { r: gv(P.ratio), dot: dot, alt: nf(P.alt, 0) }) : P.task === "radius" ? tx("aviation.turns.readsRadius", { tas: gv(P.tas), dot: dot, bank: gv(P.bank) }) : tx("aviation.turns.readsStd", { tas: gv(P.tas), dot: dot }); },
       compute: function(P) {
         var R = {};
         if (P.task === "glide") {
@@ -4875,6 +4883,17 @@
           R.nm = R.d / FT_NM;
           R.sm = R.d / 5280;
           R.nmR = rnd(R.nm, 1);
+          return R;
+        }
+        if (P.task === "stall") {
+          need(P.vs > 0 && P.vs <= 300, tx("aviation.turns.needVs"));
+          need(P.bank > 0 && P.bank <= 80, tx("aviation.turns.needBank"));
+          R.cos = Math.cos(P.bank * D2R);
+          R.n = 1 / R.cos;
+          R.sq = Math.sqrt(R.n);
+          R.vb = P.vs * R.sq;
+          R.vbR = rnd(R.vb, 1);
+          R.up = (R.sq - 1) * 100;
           return R;
         }
         need(P.tas > 0 && P.tas <= 700, tx("aviation.turns.needTas"));
@@ -4923,6 +4942,23 @@
           ]);
           bandCells([{ k: tx("aviation.turns.bGlide"), v: nf(R.nmR, 1, true) + " nm" }, { k: tx("aviation.turns.bSm"), v: nf(R.sm, 1, true) + " sm" }, { k: tx("aviation.turns.bFeet"), v: nf(R.d, 0) + " ft" }], [tx("aviation.turns.bNoWind")]);
           return finish(W, tx("aviation.turns.gCloser", { nm: nf(R.nmR, 1, true), sm: nf(R.sm, 1), alt: nf(P.alt, 0) }));
+        }
+        if (P.task === "stall") {
+          W.add(tx("aviation.turns.have"), eqL(M.turns.reads(P)), [
+            ["p", tx("aviation.tag.read"), tx("aviation.turns.vRead", { vs: B(gv(P.vs) + " kt"), bank: B(gv(P.bank) + "°") })]
+          ]);
+          W.add(tx("aviation.turns.vLoad"), eqL(tx("aviation.turns.rEqLoad", { bank: gv(P.bank), n: "1 ÷ " + nf(R.cos, 4) + " = " + res(nf(R.n, 3)) })), [
+            ["v", "1 ÷ cos", tx("aviation.turns.vLoadSay", { n: B(nf(R.n, 3) + " g") })]
+          ]);
+          W.add(tx("aviation.turns.vRoot"), eqL("V<sub>s</sub> = " + gv(P.vs) + " × √" + nf(R.n, 3) + " = " + gv(P.vs) + " × " + nf(R.sq, 4) + " = " + nf(R.vb, 2) + opS("≈") + res(nf(R.vbR, 1, true) + " kt")), [
+            ["m", "× √n", tx("aviation.turns.vRootSay", { x: B(gv(P.vs) + " × √" + nf(R.n, 3) + " ≈ " + nf(R.vbR, 1, true) + " kt") })],
+            ["r", tx("aviation.tag.round"), tx("aviation.turns.vRound")]
+          ], tx("aviation.turns.vNotN", { v: nf(P.vs * R.n, 1) }));
+          W.add(tx("aviation.turns.vMore"), eqL(nf(R.vbR, 1, true) + " − " + gv(P.vs) + " = " + nf(R.vbR - P.vs, 1) + " kt" + opS("·") + nf(R.up, 0) + "%"), [
+            ["a", tx("aviation.tag.check"), tx("aviation.turns.vMoreSay", { d: B(nf(R.vbR - P.vs, 1) + " kt"), p: nf(R.up, 0) })]
+          ]);
+          bandCells([{ k: tx("aviation.turns.bStall"), v: nf(R.vbR, 1, true) + " kt" }, { k: tx("aviation.turns.bLoad"), v: nf(R.n, 2) + " g" }, { k: tx("aviation.turns.bUp"), v: "+" + nf(R.up, 0) + "%" }], [tx("aviation.turns.bLevel", { vs: B(gv(P.vs) + " kt") })]);
+          return finish(W, tx("aviation.turns.vCloser", { v: nf(R.vbR, 1, true), vs: gv(P.vs), bank: gv(P.bank) }));
         }
         var Vt = nf(R.V, 2);
         if (P.task === "std") {
@@ -4982,6 +5018,9 @@
         if (P.task === "glide") {
           t = tx("aviation.turns.recGlide", { r: gv(P.ratio), alt: nf(P.alt, 0) });
           a = nf(R.nmR, 1, true) + " nm";
+        } else if (P.task === "stall") {
+          t = tx("aviation.turns.recStall", { vs: gv(P.vs), bank: gv(P.bank) });
+          a = nf(R.vbR, 1, true) + " kt";
         } else if (P.task === "std") {
           t = tx("aviation.turns.recStd", { tas: gv(P.tas) });
           a = tx("aviation.turns.recStdAns", { r: nf(R.ruleR, 0), b: nf(R.bank, 1), rad: nf(R.rR, 0) });
@@ -4992,6 +5031,7 @@
         return { text: t, html: esc(t).replace(/(\d[\d,.]*\s*(?:ft|knots|nudos|°|: 1))/g, "<b>$1</b>"), short: M.turns.text(P), answer: a, answerHtml: "<b>" + a + "</b>" };
       },
       fields: function(P, R) {
+        if (P.task === "stall") return [{ k: "v", label: tx("aviation.turns.bStall"), unit: "kt", type: "num", want: R.vb, tol: 0.51, alts: [{ v: P.vs * R.n, msg: tx("aviation.turns.altN") }, { v: P.vs * R.cos, msg: tx("aviation.turns.altCos") }] }];
         if (P.task === "glide") return [{ k: "g", label: tx("aviation.turns.bGlide"), unit: "nm", type: "num", want: R.nm, tol: 0.11, alts: [{ v: R.sm, msg: tx("aviation.turns.altSm") }, { v: R.d / 1000, msg: tx("aviation.turns.altK") }] }];
         if (P.task === "std") return [{ k: "b", label: tx("aviation.turns.fBank"), unit: "°", type: "num", want: R.rule, tol: 1, also: [R.bank], alts: [] },
           { k: "r", label: tx("aviation.turns.bRadius"), unit: "ft", type: "num", want: R.r, tol: Math.max(R.r * 0.01, 1), alts: [] }
@@ -4999,7 +5039,7 @@
         return [{ k: "r", label: tx("aviation.turns.bRadius"), unit: "ft", type: "num", want: R.r, tol: Math.max(R.r * 0.01, 1), also: [R.hb], alts: [{ v: P.tas * P.tas / (G_FT * R.tan), msg: tx("aviation.turns.altFts") }] }];
       },
       note: tx("aviation.turns.note"),
-      hint: function(P) { return P.task === "glide" ? tx("aviation.turns.hintGlide") : P.task === "std" ? tx("aviation.turns.hintStd") : tx("aviation.turns.hintRadius"); },
+      hint: function(P) { return P.task === "stall" ? tx("aviation.turns.hintStall") : P.task === "glide" ? tx("aviation.turns.hintGlide") : P.task === "std" ? tx("aviation.turns.hintStd") : tx("aviation.turns.hintRadius"); },
       gen: function(G) {
         var task = G.task === "any" ? pickOf(["std", "radius", "glide"]) : G.task;
         if (task === "glide") return { mode: "turns", task: "glide", ratio: pickOf([7, 8, 9, 10, 11, 12, 14, 15]), alt: rint(10, 100) * 100 };

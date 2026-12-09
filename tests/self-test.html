@@ -721,7 +721,10 @@
         // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
         ["q=" + encodeURIComponent("pressure altitude elevation 5000 altimeter 29,82"), ["5100"]],
         // an altimeter setting with "8000 ft" used to be dropped, so 8,000 was taken as the pressure altitude
-        ["q=" + encodeURIComponent("density altitude 8000 ft 25 C altimeter 30.12"), ["10872", "7800"]]
+        ["q=" + encodeURIComponent("density altitude 8000 ft 25 C altimeter 30.12"), ["10872", "7800"]],
+        // the stall speed in a bank used to be worked as a turn radius: 221 ft, not 59.5 kt
+        ["q=" + encodeURIComponent("stall speed 50 knots 45 degree bank"), ["59.5", "1.41"]],
+        ["q=" + encodeURIComponent("Vs is 60 kt. What is the stall speed in a 60° bank?"), ["84.9", "2"]]
       ],
       "nursing.html": [
         ["q=" + encodeURIComponent("15 mg/kg for a 44 lb child"), ["20", "300"]],
