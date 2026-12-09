@@ -2464,6 +2464,13 @@
         ["q=" + encodeURIComponent("Mateo has 18 marbles. Has 7 fewer marbles than Aisha. How many marbles does Aisha have?"), ["25"]],
         ["q=" + encodeURIComponent("Mateo tiene 18 canicas. Él tiene 7 canicas menos que Aisha. ¿Cuántas canicas tiene Aisha?") + "&lang=es", ["25"]],
         ["q=" + encodeURIComponent("Una libreta cuesta $2.75. Andrés compra 4 libretas. ¿Cuánto paga en total?") + "&lang=es", ["11"]],
+        // a Spanish answer says what the story is about in Spanish: "la película", "el carro", not "the movie", "the car"
+        // (nor "it"), and "a" + "el grupo" is "al grupo"
+        ["q=" + encodeURIComponent("Una película empieza a las 3:45 p.m. y dura 105 minutos. ¿A qué hora termina?") + "&lang=es", ["~5:30 p.m.", "^la película termina a las 5:30"]],
+        ["q=" + encodeURIComponent("Empieza a las 3:45 p.m. y dura 105 minutos. ¿A qué hora termina?") + "&lang=es", ["~5:30 p.m.", "^eso termina a las 5:30"]],
+        ["q=" + encodeURIComponent("Un carro recorre 240 millas en 4 horas. ¿Cuántas millas recorre en 1 hora?") + "&lang=es", ["60", "^el carro recorre 60 millas"]],
+        ["q=" + encodeURIComponent("A train travels 300 miles in 5 hours. How many miles does it travel in 1 hour?") + "&lang=es", ["60", "^el tren recorre 60 millas"]],
+        ["q=" + encodeURIComponent("Un panadero hizo 36 panes. Vendió 29 panes. ¿Cuántos panes le quedan?") + "&lang=es", ["7", "^al grupo le quedan 7 panes"]],
         // amounts in different units, changed to one unit first (a user's story, 2026-10-28); an answer in feet and inches
         ["q=" + encodeURIComponent("Kayla has 13 gallons 1 quart of gas in her gas storage tank. She uses 38 quarts of gas to fill the tank of her snowmobile. How many quarts of gas remain in the storage tank?"), ["15"]],
         ["q=" + encodeURIComponent("A ribbon is 3 ft 4 in long. Mia cuts off 2 in. How long is the ribbon now, in feet and inches?"), ["3", "2", "~feet"]],

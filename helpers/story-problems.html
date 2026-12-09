@@ -2256,7 +2256,10 @@
         }
         v = o;
       }
-      return HelperI18n.t(k, v);
+      var s = HelperI18n.t(k, v);
+      // Spanish joins "a"/"de" and the article "el" before a noun: "a el grupo" → "al grupo", "de el tren" → "del tren"
+      if (LOC && HelperI18n.lang === "es" && typeof s === "string") s = s.replace(/(^|[^A-Za-zÀ-ÿ])([Aa]|[Dd]e) [Ee]l (?=[a-zñáéíóú])/g, function(m, p, w) { return p + w.charAt(0) + (w.length > 1 ? "el " : "l "); });
+      return s;
     }
     var NOUNW = null,
       NOUN1 = null; // the language's noun table: plural → "g singular", and singular → plural
@@ -10800,9 +10803,9 @@
       for (k in src)
         if (has(src, k)) W[k] = src[k];
       W.N = P.name || (P.text ? "they" : "Maya");
+      W.N2 = P.name2 || (P.text ? (P.name ? tr("story-problems.setting.theOther") : tr("story-problems.setting.theOthers")) : (W.N === "Leo" ? tr("story-problems.setting.maya") : tr("story-problems.setting.leo")));
       if (LOC && P.text) locTyped(W, P.rd && P.rd.back, T.typed);
       if (LOC && !has(W, "years")) W.years = tr("story-problems.setting.yearsLoc");
-      W.N2 = P.name2 || (P.text ? (P.name ? tr("story-problems.setting.theOther") : tr("story-problems.setting.theOthers")) : (W.N === "Leo" ? tr("story-problems.setting.maya") : tr("story-problems.setting.leo")));
       if (P.item) W.it = P.item;
       if (P.unit) W.u = P.unit;
       W.it = W.it || "";
@@ -10825,15 +10828,26 @@
     // the story's own words (W) in the language: the words of the language's story (back), else the language's
     // story-problems.verbWords (the verbs the reader picks out, V, Vp, Vm) and itemWords; a verb it has no word for
     // becomes the story kind's own (typed: "regaló"), never English inside the language's sentence
+    // A noun with the reader's English article ("the movie", "a train": who the story is about) becomes the language's
+    // noun with its own article ("la película", "el tren"); English "it" becomes the story kind's own word ("eso")
     function locTyped(W, back, typed) {
       var D = HelperI18n.raw("story-problems.itemWords") || {},
         VB = HelperI18n.raw("story-problems.verbWords") || {};
+      var mine = function(ws) { return back && ws.every(function(x) { return has(back, x); }) ? ws.map(function(x) { return back[x]; }).join(" ") : null; };
       for (var k in W)
         if (Object.prototype.hasOwnProperty.call(W, k) && typeof W[k] === "string") {
           var lo = W[k].toLowerCase(),
             ws = lo.split(" "),
-            verb = /^V[pm0]?$/.test(k);
-          if (back && ws.every(function(x) { return has(back, x); })) W[k] = ws.map(function(x) { return back[x]; }).join(" ");
+            verb = /^V[pm0]?$/.test(k),
+            am = /^(the|an?) (.+)$/.exec(lo),
+            nn = am ? mine(ws.slice(1)) || (Object.prototype.hasOwnProperty.call(D, am[2]) ? D[am[2]] : null) : null;
+          if (nn) {
+            var o = {},
+              h = nn.split(" ")[0].toLowerCase();
+            gram(o, "x", nn);
+            W[k] = (am[1] !== "the" ? o["x.un"] : has(NOUNW, h) || !has(NOUN1, h) && /s$/.test(h) ? o["x.los"] : o["x.el"]) + " " + nn;
+          } else if (lo === "it" && typed && Object.prototype.hasOwnProperty.call(typed, k)) W[k] = typed[k];
+          else if (mine(ws)) W[k] = mine(ws);
           else if (verb && Object.prototype.hasOwnProperty.call(VB, lo)) W[k] = VB[lo];
           else if (Object.prototype.hasOwnProperty.call(D, lo)) W[k] = D[lo];
           else if (verb && typed && Object.prototype.hasOwnProperty.call(typed, k)) W[k] = typed[k];
