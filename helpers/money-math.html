@@ -3920,6 +3920,8 @@
           tp = grab(T, re("N_%\\s*(?:tip|gratuity)|(?:tip|gratuity)\\s*(?:of\\s+|is\\s+)?N_%"));
         P.tax = tx ? D(tx[1] || tx[2]) : ZERO;
         P.tip = need(tp ? D(tp[1] || tp[2]) : null, tr("money-math.err.hTip"));
+        var sp = grab(T, re("\\b(?:split|divided?|shared?)\\b[^\\d$%]{0,24}N_|N_\\s*(?:ways|people|persons|friends)\\b"));
+        P.split = sp ? D(sp[1] || sp[2]) : null;
         P.bill = need(money(T), tr("money-math.err.hBill"));
         return P;
       }
@@ -4002,6 +4004,12 @@
         X.oTip = mc(pct(P.tip), X.oBase);
         X.mt = X.oTip !== X.tip ? [mist(X.oTip, P.on === "post" ? tr("money-math.h.m.tipPre") : tr("money-math.h.m.tipPost"))] : [];
         X.m = (X.oTip !== X.tip ? [mist(X.b + X.tax + X.oTip, X.mt[0].msg)] : []).concat([mist(X.b + X.tip, tr("money-math.h.m.addTax")), mist(X.b + X.tax, tr("money-math.h.m.addTip"))]);
+        if (P.split) {
+          if (!isInt(P.split) || cmpR(P.split, R(2)) < 0 || cmpR(P.split, R(50)) > 0) throw new UserErr(tr("money-math.err.hSplit"));
+          X.n = P.split.n / P.split.d;
+          X.tipEach = cents(dvd(C2R(X.tip), P.split));
+          X.each = cents(dvd(C2R(X.tot), P.split));
+        }
         return P;
       }
       if (t === "unit") {
@@ -4131,7 +4139,13 @@
           [
             ["p", tr("money-math.tag.total"), tr("money-math.h.l.total", { v: B(usd(X.tot)) })]
           ]);
-        bandCells([{ k: tr("money-math.k.tip"), v: usd(X.tip), s: usdA(X.tip) }, { k: tr("money-math.k.total"), v: usd(X.tot), s: usdA(X.tot) }], [tr("money-math.h.f.tax", { v: B(usd(X.tax)) }), P.on === "post" ? tr("money-math.h.f.with") : tr("money-math.h.f.before")]);
+        var eqS = function(c, w) { return c * X.n === w ? " = " : " ≈ "; };
+        if (P.split) W.add(tr("money-math.h.split", { n: String(X.n) }),
+          eqL(usd(X.tip) + " ÷ " + X.n + eqS(X.tipEach, X.tip) + B(usd(X.tipEach)), tr("money-math.h.tipEach")) + eqL(usd(X.tot) + " ÷ " + X.n + eqS(X.each, X.tot) + B(usd(X.each)), tr("money-math.h.each")),
+          [
+            ["v", "÷ " + X.n, tr("money-math.h.l.split", { n: String(X.n), t: B(usd(X.tipEach)), e: B(usd(X.each)) })]
+          ]);
+        bandCells([{ k: tr("money-math.k.tip"), v: usd(X.tip), s: usdA(X.tip) }, { k: tr("money-math.k.total"), v: usd(X.tot), s: usdA(X.tot) }].concat(P.split ? [{ k: tr("money-math.k.tipEach"), v: usd(X.tipEach), s: usdA(X.tipEach) }, { k: tr("money-math.k.each"), v: usd(X.each), s: usdA(X.each) }] : []), [tr("money-math.h.f.tax", { v: B(usd(X.tax)) }), P.on === "post" ? tr("money-math.h.f.with") : tr("money-math.h.f.before")]);
         return finish(W, '<div class="ck">' + tr("money-math.check", { eq: B(usd(X.b)) + " + " + B(usd(X.tax)) + " + " + B(usd(X.tip)) + " = " + B(usd(X.tot)) + OK }) + "</div>", "shop");
       }
       if (t === "unit") {
@@ -4224,7 +4238,7 @@
       if (t === "stack") return [{ k: "v", label: tr("money-math.k.sale"), type: "money", c: X.v, mists: X.m, parts: X.stepC !== X.v ? [mist(X.stepC, tr("money-math.h.m.stepRound", { v: B(usd(X.v)) }))] : [], generic: tr("money-math.h.g.stack") },
         { k: "p", label: tr("money-math.k.totalOffPct"), type: "pct", want: X.off, dp: Math.min(2, Math.max(0, termK(X.off.d) < 0 ? 2 : termK(X.off.d))), mists: [{ v: X.sum, msg: tr("money-math.h.m.noAdd") }], generic: tr("money-math.h.g.off") }
       ];
-      if (t === "taxtip") return [{ k: "t", label: tr("money-math.k.tip"), type: "money", c: X.tip, mists: X.mt, generic: P.on === "post" ? tr("money-math.h.g.tipPost") : tr("money-math.h.g.tipPre") }, { k: "v", label: tr("money-math.k.total"), type: "money", c: X.tot, mists: X.m, generic: tr("money-math.h.g.total") }];
+      if (t === "taxtip") return [{ k: "t", label: tr("money-math.k.tip"), type: "money", c: X.tip, mists: X.mt, generic: P.on === "post" ? tr("money-math.h.g.tipPost") : tr("money-math.h.g.tipPre") }, { k: "v", label: tr("money-math.k.total"), type: "money", c: X.tot, mists: X.m, generic: tr("money-math.h.g.total") }].concat(P.split ? [{ k: "e", label: tr("money-math.k.each"), type: "money", c: X.each, mists: [mist(X.tot, tr("money-math.h.m.splitAll"))], generic: tr("money-math.h.g.each") }] : []);
       if (t === "unit") return [{ k: "b", label: P.items.length > 2 ? tr("money-math.h.k.better3") : tr("money-math.h.k.better2"), type: "choice", P: P }, { k: "u", label: tr("money-math.h.k.unit", { u: X.u }), type: "pct", unitp: true, want: P.items[X.best].up, dp: 2, mists: P.items.filter(function(it, i) { return i !== X.best; }).map(function(it) { return { v: it.up, msg: tr("money-math.h.m.other", { it: esc(itemTT(it)) }) }; }).concat([{ v: dvd(P.items[X.best].q2, P.items[X.best].price), msg: tr("money-math.h.m.perDollar", { u: X.u }) }]), generic: tr("money-math.h.g.unit") }];
       if (t === "markup") return [{ k: "p", label: tr("money-math.k.marked"), type: "money", c: X.pc, mists: X.m, generic: tr("money-math.h.g.marked") }].concat(P.down !== null ? [{ k: "f", label: tr("money-math.k.afterDown"), type: "money", c: X.fc, mists: X.mf.concat([mist(cents(P.cost), tr("money-math.h.m.noBack"))]).filter(function(m) { return m.c !== X.fc; }), generic: tr("money-math.h.g.down") }] : []);
       if (t === "markpct") return [{ k: "v", label: tr("money-math.k.pctMarkupPct"), type: "pct", want: X.p, dp: 1, dec100: true, mists: [{ v: X.mg, msg: tr("money-math.h.m.margin") }, { v: mul(dvd(P.price, P.cost), H100), msg: tr("money-math.h.m.asPct") }], generic: tr("money-math.h.g.markpct") }];
@@ -4426,6 +4440,7 @@
           a("tax", numA(P.tax));
           a("tip", numA(P.tip));
           if (P.on === "post") a("on", "post");
+          if (P.split) a("split", numA(P.split));
         } else if (P.task === "unit") a("items", P.items.map(function(it) { return usdNA(it.price) + ":" + numA(it.qty) + ":" + enc(it.unit); }).join(","));
         else if (P.task === "markup") {
           a("cost", usdNA(P.cost));
@@ -4529,6 +4544,7 @@
           P.tax = N("tax", true) || ZERO;
           P.tip = N("tip");
           P.on = g("on") === "post" ? "post" : "pre";
+          P.split = N("split", true);
         } else if (P.task === "unit") P.items = (g("items") || "").split(",").filter(Boolean).map(function(x) {
           var p = x.split(":"),
             pr = parseDecStr(p[0] || ""),
@@ -4575,7 +4591,7 @@
         return "budget for " + usdN(P.inc) + " income: " + P.items.map(function(it) { return it.name + " " + usdN(it.amt); }).join(", ");
       }
       if (P.task === "stack") return P.d.map(function(d) { return pctS(d) + " off"; }).join(" then ") + " " + usdN(P.price);
-      if (P.task === "taxtip") return usdN(P.bill) + " bill, " + pctS(P.tax) + " tax, " + pctS(P.tip) + " tip" + (P.on === "post" ? " on the total after tax" : "");
+      if (P.task === "taxtip") return usdN(P.bill) + " bill, " + pctS(P.tax) + " tax, " + pctS(P.tip) + " tip" + (P.on === "post" ? " on the total after tax" : "") + (P.split ? ", split " + numS(P.split) + " ways" : "");
       if (P.task === "unit") return P.items.map(itemT).join(" vs ");
       if (P.task === "markup") return "cost " + usdN(P.cost) + ", marked up " + pctS(P.up) + (P.down !== null ? ", then " + pctS(P.down) + " off" : "");
       if (P.task === "markpct") return "cost " + usdN(P.cost) + ", sold for " + usdN(P.price) + ": percent markup";
@@ -4658,7 +4674,7 @@
           ans(tr("money-math.rec.a.stack", { v: usd(X.v), p: pctOf(X.off, 2) }));
         } else if (tk === "taxtip") {
           both(tr(P.on === "post" ? "money-math.rec.taxtipWith" : "money-math.rec.taxtip", { b: usdN(P.bill), t: pctS(P.tax), p: pctS(P.tip) }));
-          ans(tr("money-math.rec.a.taxtip", { t: usd(X.tip), s: usd(X.tot) }));
+          ans(tr("money-math.rec.a.taxtip", { t: usd(X.tip), s: usd(X.tot) }) + (P.split ? tr("money-math.rec.a.split", { t: usd(X.tipEach), e: usd(X.each) }) : ""));
         } else if (tk === "unit") {
           both(tr("money-math.rec.unit", { list: P.items.map(function(it, i) { return LETTER[i] + ") " + itemTT(it); }).join(", ") }));
           var bi = P.items[X.best];
@@ -4946,7 +4962,7 @@
       else if (m === "budget") out = P.task === "rule" ? [rd("rule", { sp: P.split.join("/") }), rd("income", { v: usdN(P.inc) })] : P.task === "pct" ? [itemS(P.item) + " " + usdN(P.amt), rd("income", { v: usdN(P.inc) })] : [rd("income", { v: usdN(P.inc) })].concat(P.items.map(function(it) { return itemS(it.name) + " " + usdN(it.amt); }));
       else {
         var t = P.task;
-        out = t === "stack" ? [usdN(P.price)].concat(P.d.map(function(d) { return tr("money-math.rec.off", { d: pctS(d) }); })) : t === "taxtip" ? [rd("bill", { v: usdN(P.bill) }), rd("tax", { v: pctS(P.tax) }), P.on === "post" ? rd("tipPost", { v: pctS(P.tip) }) : rd("tipPre", { v: pctS(P.tip) })] :
+        out = t === "stack" ? [usdN(P.price)].concat(P.d.map(function(d) { return tr("money-math.rec.off", { d: pctS(d) }); })) : t === "taxtip" ? [rd("bill", { v: usdN(P.bill) }), rd("tax", { v: pctS(P.tax) }), P.on === "post" ? rd("tipPost", { v: pctS(P.tip) }) : rd("tipPre", { v: pctS(P.tip) })].concat(P.split ? [rd("split", { n: numS(P.split) })] : []) :
           t === "unit" ? P.items.map(function(it, i) { return LETTER[i] + ": " + itemTT(it); }) : t === "markup" ? [rd("cost", { v: usdN(P.cost) }), rd("up", { v: pctS(P.up) })].concat(P.down !== null ? [rd("thenOff", { v: pctS(P.down) })] : []) :
           t === "markpct" ? [rd("cost", { v: usdN(P.cost) }), rd("price", { v: usdN(P.price) })] : [usdN(P.amt), rd("inflation", { v: pctS(P.r) }), tr("money-math.nYears", { n: numS(P.t) }), P.dir === "power" ? rd("buys") : rd("costs")];
       }

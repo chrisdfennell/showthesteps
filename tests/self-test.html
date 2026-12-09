@@ -1243,7 +1243,10 @@
         ["q=" + encodeURIComponent("present value of $10,000 in 5 years at 5%"), ["~present value"], "notice"],
         // a yearly figure asked for used to be left at the week: $15 an hour, 40 hours a week showed $600
         ["q=" + encodeURIComponent("$15 an hour 40 hours a week yearly"), ["31200"]],
-        ["q=" + encodeURIComponent("45 hours a week at $20 an hour, how much a month?"), ["4116.67", "950"]]
+        ["q=" + encodeURIComponent("45 hours a week at $20 an hour, how much a month?"), ["4116.67", "950"]],
+        // a split check used to be dropped: the whole tip and total, not each person's share
+        ["q=" + encodeURIComponent("15% tip on $80 split 4 ways"), ["12", "3", "23"]],
+        ["q=" + encodeURIComponent("$100 dinner, 8% tax, 20% tip, split between 3 people"), ["20", "128", "6.67", "42.67"]]
       ],
       "unit-conversions.html": [
         ["mode=length&m=5ft7in&to=in", ["67"]],
