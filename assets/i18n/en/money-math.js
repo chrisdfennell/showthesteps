@@ -462,6 +462,7 @@ HelperI18n.add("en", {
   "money-math.tag.gross": "gross",
   "money-math.p.l.gross": "Gross pay: {v}.",
   "money-math.p.year": "A year of weeks like this one (52 weeks):",
+  "money-math.p.month": "A month is one twelfth of that year (a month is about 4.33 weeks, not 4):",
   "money-math.p.l.year": "Every week like this adds up to {v} a year.",
   "money-math.p.noPremium": "Without the overtime premium, {h} × {r} would be only {v}.",
   "money-math.k.gross": "Gross pay",
@@ -540,6 +541,7 @@ HelperI18n.add("en", {
   "money-math.p.g.chk": "Salary ÷ the number of paychecks in a year.",
   "money-math.p.k.pay": "{Adj} pay",
   "money-math.p.g.cv": "Multiply up to a year, then divide down.",
+  "money-math.p.m.week": "That’s the pay for one week. Multiply it by the 52 weeks in a year first.",
   "money-math.p.n.stub": "(A pay stub rounds each line to the cent, which can move the last cent: {v}.)",
   "money-math.p.g.net": "Gross − 401(k) − income taxes (on gross − 401(k)) − FICA (on gross).",
 
@@ -852,6 +854,7 @@ HelperI18n.add("en", {
   "money-math.rec.payoff": "A credit card owes {b} at {r} APR. Paying {pay}, how many months until it’s paid off, and how much interest is paid?",
   "money-math.rec.a.payoff": "{n} {n|month|months}; interest {i}",
   "money-math.rec.hourly": "Find the gross pay for {h} hours at {r} an hour (time and a half over 40 hours).",
+  "money-math.rec.hourlyTo": "Find the {adj} gross pay for {h} hours a week at {r} an hour (time and a half over 40 hours).",
   "money-math.rec.salary": "A salary of {s} a year: find the hourly rate (2,080 hours) and the {adj} paycheck.",
   "money-math.rec.a.salary": "{h} an hour; {c} {adj}",
   "money-math.rec.convert": "Convert {a} {from} pay to {to} pay.",

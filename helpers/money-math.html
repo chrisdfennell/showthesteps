@@ -3437,9 +3437,12 @@
       var reH = re("N_\\s*(?:hours?|hrs?|h)\\b(?!\\s*(?:a|per)\\s*(?:day))"),
         reR = re("\\$N_(?![\\d.])\\s*(?:an|per|a|each|\\/)\\s*(?:hour|hr|h)\\b|\\$N_(?![\\d.])\\s*hourly|\\bat\\s+\\$N_(?![\\d.])");
       if (reH.test(T.s) && reR.test(T.s)) {
-        var mr = grab(T, reR),
-          mh = grab(T, reH);
-        return { mode: "pay", task: "hourly", hrs: D(mh[1]), rate: D(mr[1] || mr[2] || mr[3]) };
+        var inMonth = re("N_\\s*(?:hours?|hrs?|h)\\s+(?:a|an|per|each|every)\\s+(?:month|year)\\b").test(T.s),
+          mr = grab(T, reR),
+          mh = grab(T, reH),
+          // "… a week yearly": the week's pay is the way there, the year (or month) is the answer
+          mt = inMonth ? null : grab(T, /\b(?:year(?:ly)?|annual(?:ly)?|annum|salary|month(?:ly)?)\b/);
+        return { mode: "pay", task: "hourly", hrs: D(mh[1]), rate: D(mr[1] || mr[2] || mr[3]), to: mt ? perOf(mt[0]) : null };
       }
       if (/\bsalary\b/.test(T.s) && /\bpay ?checks?\b/.test(T.s)) {
         grab(T, /\bsalary\b/);
@@ -3496,6 +3499,7 @@
           X.m.push(mist(cents(add(X.regPay, mul(X.otH, mul(P.rate, R(1, 2))))), tr("money-math.p.m.half")));
           X.step = cents(add(X.regPay, mul(X.otH, C2R(cents(X.otRate)))));
         }
+        if (P.to) X.toV = P.to === "year" ? X.gross * 52n : cents(dvd(C2R(X.gross * 52n), R(12)));
         return P;
       }
       if (t === "salary") {
@@ -3582,7 +3586,11 @@
           [
             ["n", tr("money-math.tag.aYear"), tr("money-math.p.l.year", { v: B(usd(X.gross * 52n)) })]
           ], X.ot ? tr("money-math.p.noPremium", { h: numS(P.hrs), r: usdN(P.rate), v: usdR(mul(P.hrs, P.rate)) }) : "");
-        bandCells([{ k: tr("money-math.k.gross"), v: usd(X.gross), s: usdA(X.gross) }], [X.ot ? tr("money-math.p.f.ot", { h: B(numS(X.otH)), r: B(usdX(X.otRate)) }) : tr("money-math.p.f.noOt"), tr("money-math.p.f.before")]);
+        if (P.to === "month") W.add(tr("money-math.p.month"), eqL(usd(X.gross * 52n) + " ÷ 12 = " + B(usd(X.toV)), PERADJT.month),
+          [
+            ["p", PERADJT.month, cap(PERADJT.month) + ": " + B(usd(X.gross * 52n) + " ÷ 12 = " + usd(X.toV)) + "."]
+          ]);
+        bandCells((P.to ? [{ k: tr("money-math.p.k.pay", { Adj: cap(PERADJT[P.to]), adj: PERADJT[P.to] }), v: usd(X.toV), s: usdA(X.toV) }] : []).concat([{ k: tr("money-math.k.gross"), v: usd(X.gross), s: usdA(X.gross) }]), [X.ot ? tr("money-math.p.f.ot", { h: B(numS(X.otH)), r: B(usdX(X.otRate)) }) : tr("money-math.p.f.noOt"), tr("money-math.p.f.before")]);
         return finish(W, '<div class="ck">' + (X.ot ? tr("money-math.p.ckOt", { a: B(numS(P.hrs) + " × " + usdN(P.rate)), b: B(usdR(mul(P.hrs, P.rate))), h: numS(X.otH), x: B(usdR(mul(X.otH, mul(P.rate, R(1, 2))))), g: B(usd(X.gross)) }) : tr("money-math.p.ck", { a: B(numS(P.hrs) + " × " + usdN(P.rate)), b: B(usdR(mul(P.hrs, P.rate))), g: B(usd(X.gross)) })) + OK + "</div>", "pay");
       }
       if (t === "salary") {
@@ -3675,7 +3683,7 @@
     function fieldsPay(P) {
       var X = P.X,
         t = P.task;
-      if (t === "hourly") return [{ k: "v", label: tr("money-math.k.gross"), type: "money", c: X.gross, mists: X.m, parts: X.step && X.step !== X.gross ? [mist(X.step, tr("money-math.p.m.step", { r: numS(X.otRate), g: B(usd(X.gross)) }))] : [], generic: tr("money-math.p.g.hourly") }];
+      if (t === "hourly") return [{ k: "v", label: tr("money-math.k.gross"), type: "money", c: X.gross, mists: X.m, parts: X.step && X.step !== X.gross ? [mist(X.step, tr("money-math.p.m.step", { r: numS(X.otRate), g: B(usd(X.gross)) }))] : [], generic: tr("money-math.p.g.hourly") }].concat(P.to ? [{ k: "y", label: tr("money-math.p.k.pay", { Adj: cap(PERADJT[P.to]), adj: PERADJT[P.to] }), type: "money", c: X.toV, mists: [mist(X.gross, tr("money-math.p.m.week"))].concat(P.to === "month" ? [mist(X.gross * 4n, tr("money-math.p.m.4weeks"))] : []), generic: tr("money-math.p.g.cv") }] : []);
       if (t === "salary") return [{ k: "h", label: tr("money-math.k.hourly"), type: "money", c: X.hr, mists: X.mh, generic: tr("money-math.p.g.hr") }, { k: "c", label: tr("money-math.p.k.chk", { Adj: cap(PERADJT[P.per]), adj: PERADJT[P.per] }), type: "money", c: X.chk, mists: X.mc, generic: tr("money-math.p.g.chk") }];
       if (t === "convert") return [{ k: "v", label: tr("money-math.p.k.pay", { Adj: cap(PERADJT[P.to]), adj: PERADJT[P.to] }), type: "money", c: X.v, mists: X.m, generic: tr("money-math.p.g.cv") }];
       return [{ k: "v", label: tr("money-math.k.net"), type: "money", c: X.net, alts: X.alt !== X.net ? [{ c: X.alt, note: tr("money-math.p.n.stub", { v: usd(X.net) }) }] : [], mists: X.m, generic: tr("money-math.p.g.net") }];
@@ -4388,6 +4396,7 @@
         if (P.task === "hourly") {
           a("hrs", numA(P.hrs));
           a("rate", usdNA(P.rate));
+          if (P.to) a("to", P.to);
         } else if (P.task === "salary") {
           a("sal", usdNA(P.sal));
           a("per", P.per);
@@ -4482,6 +4491,7 @@
         if (P.task === "hourly") {
           P.hrs = N("hrs");
           P.rate = N("rate");
+          P.to = g("to") === "year" || g("to") === "month" ? g("to") : null;
         } else if (P.task === "salary") {
           P.sal = N("sal");
           P.per = g("per") || "biweek";
@@ -4554,7 +4564,7 @@
       if (m === "loan") return (P.price ? usdN(P.price) + " " + (P.kind === "home" ? "home" : P.kind === "car" ? "car" : P.kind === "loan" ? "purchase loan" : KINDW[P.kind]) + ", " + usdN(P.down) + " down," : usdN(P.amt) + " " + KINDW[P.kind]) + " at " + pctS(P.r) + " for " + yrsE(P.t) + (P.extra ? ", paying " + usdN(P.extra) + " extra a month" : "");
       if (m === "card") return P.task === "month" ? "interest for one month on a " + usdN(P.bal) + " credit card balance at " + pctS(P.apr) + " APR" : "credit card " + usdN(P.bal) + " at " + pctS(P.apr) + " APR paying " + (P.pay === "min" ? "the minimum" : usdN(P.pay) + " a month");
       if (m === "pay") {
-        if (P.task === "hourly") return numS(P.hrs) + " hours at " + usdN(P.rate) + " an hour";
+        if (P.task === "hourly") return numS(P.hrs) + " hours at " + usdN(P.rate) + " an hour" + (P.to ? ", " + PERADJ[P.to] : "");
         if (P.task === "salary") return usdN(P.sal) + " salary: hourly rate and " + PERADJ[P.per] + " paycheck";
         if (P.task === "convert") return usdN(P.amt) + " " + PERADJ[P.from] + " to " + PERADJ[P.to];
         return "net pay on " + usdN(P.gross) + " " + PERADJ[P.per] + " gross, " + pctS(P.fed) + " federal, " + pctS(P.state) + " state, " + pctS(P.fica) + " FICA" + (sgn(P.ret) ? ", " + pctS(P.ret) + " to a 401(k)" : "");
@@ -4618,8 +4628,8 @@
         }
       } else if (m === "pay") {
         if (P.task === "hourly") {
-          both(tr("money-math.rec.hourly", { h: numS(P.hrs), r: usdN(P.rate) }));
-          ans(usd(X.gross));
+          both(tr(P.to ? "money-math.rec.hourlyTo" : "money-math.rec.hourly", { h: numS(P.hrs), r: usdN(P.rate), adj: P.to ? PERADJT[P.to] : "" }));
+          ans(P.to ? usd(X.toV) + " " + PERADJT[P.to] : usd(X.gross));
         } else if (P.task === "salary") {
           both(tr("money-math.rec.salary", { s: usdN(P.sal), adj: PERADJT[P.per] }));
           ans(tr("money-math.rec.a.salary", { h: usd(X.hr), c: usd(X.chk), adj: PERADJT[P.per] }));
@@ -4932,7 +4942,7 @@
       } else if (m === "save") out = [P.task === "goal" ? rd("goal", { v: usdN(P.goal) }) : rd("deposit", { v: usdN(P.pmt), each: SEACHT[P.n] })].concat(P.task === "goal" ? [SEACHT[P.n]] : []).concat(["r = " + pctS(P.r), "t = " + yrsS(P.t)]).concat(sgn(P.start) ? [rd("start", { v: usdN(P.start) })] : []).concat(P.due ? [rd("due")] : []);
       else if (m === "loan") out = [(P.price ? rd("loanDown", { kind: KINDT[P.kind], L: usdN(X.L), p: usdN(P.price), d: usdN(P.down) }) : rd("loan", { kind: KINDT[P.kind], L: usdN(X.L) })), "APR " + pctS(P.r), rd("payments", { n: X.N })].concat(P.extra ? [rd("extra", { v: usdN(P.extra) })] : []);
       else if (m === "card") out = [rd("balance", { v: usdN(P.bal) }), "APR " + pctS(P.apr), P.task === "month" ? rd("month") : P.pay === "min" ? rd("min") : rd("paying", { v: usdN(P.pay) })];
-      else if (m === "pay") out = P.task === "hourly" ? [rd("hours", { n: numS(P.hrs) }), rd("anHour", { v: usdN(P.rate) }), rd("ot")] : P.task === "salary" ? [rd("aYear2", { v: usdN(P.sal) }), rd("checks", { adj: PERADJT[P.per] })] : P.task === "convert" ? [usdN(P.amt) + " " + PERADJT[P.from], "→ " + PERADJT[P.to]] : [rd("gross", { v: usdN(P.gross), adj: PERADJT[P.per] }), rd("fed", { v: pctS(P.fed) }), rd("state", { v: pctS(P.state) }), "FICA " + pctS(P.fica)].concat(sgn(P.ret) ? ["401(k) " + pctS(P.ret)] : []);
+      else if (m === "pay") out = P.task === "hourly" ? [rd("hours", { n: numS(P.hrs) }), rd("anHour", { v: usdN(P.rate) }), rd("ot")].concat(P.to ? ["→ " + PERADJT[P.to]] : []) : P.task === "salary" ? [rd("aYear2", { v: usdN(P.sal) }), rd("checks", { adj: PERADJT[P.per] })] : P.task === "convert" ? [usdN(P.amt) + " " + PERADJT[P.from], "→ " + PERADJT[P.to]] : [rd("gross", { v: usdN(P.gross), adj: PERADJT[P.per] }), rd("fed", { v: pctS(P.fed) }), rd("state", { v: pctS(P.state) }), "FICA " + pctS(P.fica)].concat(sgn(P.ret) ? ["401(k) " + pctS(P.ret)] : []);
       else if (m === "budget") out = P.task === "rule" ? [rd("rule", { sp: P.split.join("/") }), rd("income", { v: usdN(P.inc) })] : P.task === "pct" ? [itemS(P.item) + " " + usdN(P.amt), rd("income", { v: usdN(P.inc) })] : [rd("income", { v: usdN(P.inc) })].concat(P.items.map(function(it) { return itemS(it.name) + " " + usdN(it.amt); }));
       else {
         var t = P.task;

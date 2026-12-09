@@ -461,6 +461,7 @@ HelperI18n.add("es", {
   "money-math.tag.gross": "bruto",
   "money-math.p.l.gross": "Pago bruto: {v}.",
   "money-math.p.year": "Un año de semanas como esta (52 semanas):",
+  "money-math.p.month": "Un mes es la doceava parte de ese año (un mes tiene unas 4.33 semanas, no 4):",
   "money-math.p.l.year": "Cada semana así suma {v} al año.",
   "money-math.p.noPremium": "Sin el pago adicional por horas extra, {h} × {r} serían solo {v}.",
   "money-math.k.gross": "Pago bruto",
@@ -539,6 +540,7 @@ HelperI18n.add("es", {
   "money-math.p.g.chk": "Salario ÷ el número de cheques en un año.",
   "money-math.p.k.pay": "Pago {adj}",
   "money-math.p.g.cv": "Multiplica hasta un año y luego divide.",
+  "money-math.p.m.week": "Ese es el pago de una semana. Primero multiplícalo por las 52 semanas de un año.",
   "money-math.p.n.stub": "(Un talón de pago redondea cada línea al centavo, lo que puede mover el último centavo: {v}.)",
   "money-math.p.g.net": "Bruto − 401(k) − impuestos sobre la renta (sobre bruto − 401(k)) − FICA (sobre el bruto).",
 
@@ -851,6 +853,7 @@ HelperI18n.add("es", {
   "money-math.rec.payoff": "Una tarjeta de crédito debe {b} con una APR de {r}. Pagando {pay}, ¿cuántos meses toma liquidarla y cuánto interés se paga?",
   "money-math.rec.a.payoff": "{n} {n|mes|meses}; interés {i}",
   "money-math.rec.hourly": "Halla el pago bruto por {h} horas a {r} la hora (tiempo y medio después de 40 horas).",
+  "money-math.rec.hourlyTo": "Halla el pago bruto {adj} por {h} horas a la semana a {r} la hora (tiempo y medio después de 40 horas).",
   "money-math.rec.salary": "Un salario de {s} al año: halla la tarifa por hora (2,080 horas) y el cheque {adj}.",
   "money-math.rec.a.salary": "{h} la hora; {c} {adj}",
   "money-math.rec.convert": "Convierte un pago {from} de {a} a pago {to}.",
