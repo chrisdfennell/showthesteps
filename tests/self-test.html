@@ -1150,7 +1150,11 @@
         ["q=" + encodeURIComponent("cost $12,50 price $20 markup and margin"), ["7.50", "60", "37.5"]],
         // "plus 5 hours overtime" used to be dropped; depreciation was read as a cost and a price
         ["q=" + encodeURIComponent("40 hours at $15 plus 5 hours overtime"), ["712.50", "112.50"]],
-        ["q=" + encodeURIComponent("straight line depreciation $50,000 salvage $5,000 5 years"), ["~depreciation isn"], "notice"]
+        ["q=" + encodeURIComponent("straight line depreciation $50,000 salvage $5,000 5 years"), ["~depreciation isn"], "notice"],
+        // return on investment used to be read as a cost and a price: markup 30%, margin 23.08%
+        ["q=" + encodeURIComponent("ROI invested $5,000 returned $6,500"), ["1500", "30", "^return on investment"]],
+        ["q=" + encodeURIComponent("return on investment: $2,000 invested with a $500 gain"), ["500", "25"]],
+        ["q=" + encodeURIComponent("what is the ROI if I invested $10,000 and got back $8,000"), ["-2000", "-20"]]
       ],
       "real-estate.html": [
         ["q=" + encodeURIComponent("living room 15 x 20, kitchen 12 x 14, two bedrooms 11 x 12 square feet"), ["732"]],

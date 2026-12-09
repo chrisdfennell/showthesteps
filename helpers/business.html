@@ -2499,11 +2499,28 @@
     var RE_MARKUP = /(\d+(?:\.\d+)?)\s*(?:%|percent)\s*mark-?\s*up|\bmark-?\s*up\s*(?:of|is|=|:|at|by)?\s*(\d+(?:\.\d+)?)\s*(?:%|percent)|\bmark(?:ed|s)?\s+(?:it\s+|them\s+)?up\s+(?:by\s+)?(\d+(?:\.\d+)?)\s*(?:%|percent)/;
 
     function mkPct(m) { return m ? qOf(m[1] || m[2] || m[3]) : null; }
+    var RE_ROI = /\broi\b|\breturn\s+on\s+(?:the\s+|an\s+|your\s+|my\s+)?investment\b/;
+
+    // return on investment: the gain over the money put in ("invested $5,000, returned $6,500", or "… profit $1,500")
+    function readRoi(s) {
+      var iv = moneyAfter(s, "\\binvest(?:ed|ment|s)?|\\bput\\s+in|\\bspent|\\bcost"),
+        rest = iv ? s.replace(iv.m[0], " | ") : s,
+        rt = moneyAfter(rest, "\\breturn(?:ed|s)?|\\bgot\\s+back|\\bcame\\s+back|\\bworth|\\bsold\\s+(?:it\\s+)?(?:for|at)|\\bgrew\\s+to|\\bnow"),
+        gn = rt ? null : moneyAfter(rest, "\\bprofit|\\bgain(?:ed)?|\\bearned|\\bmade"),
+        loose = dollarsIn(rt || gn ? rest.replace((rt || gn).m[0], " | ") : rest);
+      var c = iv ? iv.q : loose.length ? loose.shift().q : null,
+        // a gain said with no label ("$2,000 invested with a $500 gain") is added to the money put in
+        gain = gn ? gn.q : !rt && loose.length && /\b(?:profit|gain(?:ed)?|earned|made)\b/.test(rest) ? loose[0].q : null,
+        p = rt ? rt.q : gain ? (c ? qAdd(c, gain) : null) : loose.length ? loose[0].q : null;
+      if (!c || !p) throw new UserErr(tr("business.roi.err"));
+      return { mode: "markup", task: "roi", cost: c, price: p };
+    }
     M.markup = {
       read: function(t) {
         var s = " " + flat(t).toLowerCase() + " ",
           mg = RE_MARGIN.exec(s),
           mu = RE_MARKUP.exec(s);
+        if (RE_ROI.test(s)) return readRoi(s);
         var gP = mkPct(mg),
           uP = mkPct(mu);
         var rest = s;
@@ -2537,7 +2554,7 @@
       fromSp: function(sp) {
         var task = String(sp.get("task") || "").toLowerCase();
         if (!task) return null;
-        if (task === "both") return { mode: "markup", task: task, cost: pn(sp, "cost"), price: pn(sp, "price") };
+        if (task === "both" || task === "roi") return { mode: "markup", task: task, cost: pn(sp, "cost"), price: pn(sp, "price") };
         if (task === "margin" || task === "markup") return { mode: "markup", task: task, cost: pn(sp, "cost"), pct: pn(sp, "pct") };
         if (task === "cost") return { mode: "markup", task: task, from: sp.get("from") === "markup" ? "markup" : "margin", price: pn(sp, "price"), pct: pn(sp, "pct") };
         if (task === "conv") return { mode: "markup", task: task, from: sp.get("from") === "margin" ? "margin" : "markup", pct: pn(sp, "pct") };
@@ -2545,13 +2562,14 @@
       },
       params: function(P) {
         var s = "mode=markup&task=" + P.task;
-        if (P.task === "both") return s + "&cost=" + mA(P.cost) + "&price=" + mA(P.price);
+        if (P.task === "both" || P.task === "roi") return s + "&cost=" + mA(P.cost) + "&price=" + mA(P.price);
         if (P.task === "margin" || P.task === "markup") return s + "&cost=" + mA(P.cost) + "&pct=" + pctA(P.pct);
         if (P.task === "cost") return s + "&from=" + P.from + "&price=" + mA(P.price) + "&pct=" + pctA(P.pct);
         return s + "&from=" + P.from + "&pct=" + pctA(P.pct);
       },
       text: function(P) {
         if (P.task === "both") return "cost " + mQ(P.cost) + " price " + mQ(P.price) + " markup and margin";
+        if (P.task === "roi") return "ROI: invested " + mQ(P.cost) + ", returned " + mQ(P.price);
         if (P.task === "margin") return "cost " + mQ(P.cost) + " for a " + pctG(P.pct) + " margin";
         if (P.task === "markup") return "cost " + mQ(P.cost) + " with a " + pctG(P.pct) + " markup";
         if (P.task === "cost") return "price " + mQ(P.price) + " with a " + pctG(P.pct) + " " + P.from + ", what cost";
@@ -2559,6 +2577,7 @@
       },
       reads: function(P) {
         if (P.task === "both") return tr("business.mk.reads.both", { c: mQ(P.cost), dot: DOT, p: mQ(P.price) });
+        if (P.task === "roi") return tr("business.roi.reads", { c: mQ(P.cost), dot: DOT, p: mQ(P.price) });
         if (P.task === "margin") return tr("business.mk.reads.margin", { c: mQ(P.cost), dot: DOT, p: pctG(P.pct) });
         if (P.task === "markup") return tr("business.mk.reads.markup", { c: mQ(P.cost), dot: DOT, p: pctG(P.pct) });
         if (P.task === "cost") return tr("business.mk.reads.cost", { pr: mQ(P.price), dot: DOT, p: pctG(P.pct), w: mw(P.from) });
@@ -2566,7 +2585,12 @@
       },
       compute: function(P) {
         var R = {};
-        if (P.task === "both") {
+        if (P.task === "roi") {
+          need(qV(P.cost) > 0 && qV(P.price) >= 0, tr("business.roi.errPos"));
+          need(qV(P.cost) <= 1e9 && qV(P.price) <= 1e9, tr("business.err.billion"));
+          R.cost = P.cost;
+          R.price = P.price;
+        } else if (P.task === "both") {
           need(qV(P.cost) > 0 && qV(P.price) > 0, tr("business.mk.err.cpPos"));
           need(qV(P.cost) <= 1e9 && qV(P.price) <= 1e9, tr("business.err.billion"));
           R.cost = P.cost;
@@ -2644,6 +2668,23 @@
         var cost = R.cost,
           price = R.price,
           profit = R.profit;
+        if (P.task === "roi") {
+          W.add(tr("business.roi.have"), eqL(M.markup.reads(P)), [
+            ["p", "read", tr("business.roi.say", { c: B(mQ(cost)), p: B(mQ(price)) })]
+          ]);
+          W.add(tr("business.roi.gain"), eqL(mQ(price) + " − " + mQ(cost) + " = " + res(mQ(profit))), [
+            ["v", "−", tr(qV(profit) < 0 ? "business.mk.say.aLoss" : "business.roi.sayGain", { x: B(mQ(price) + " − " + mQ(cost) + " = " + mQ(profit)) })]
+          ]);
+          W.add(tr("business.roi.pct"), eqL(frH(mQ(profit), mQ(cost)) + " × 100" + eqp(R.markup)), [
+            ["v", "÷ " + tr("business.roi.inv"), tr("business.roi.sayPct", { x: B(mQ(profit) + " ÷ " + mQ(cost) + eqp(R.markup)) })]
+          ], pMix(R.markup) ? tr("business.exactlyShown", { x: pMix(R.markup) }) : "");
+          var back = tr("business.roi.check", { x: mQ(qAdd(cost, profit)), m: OKM });
+          W.add(tr("business.checkPic"), eqL(mQ(cost) + " + " + mQ(profit) + " = " + mQ(price)) + whyH(back + " " + tr("business.roi.why", { g: pT(R.markup), d: mQ(qDiv(price, cost)) })), [
+            ["a", "check", stripTags(back).replace(/\s*✓/g, "").trim()]
+          ]);
+          bandCells([{ k: tr("business.roi.gainCap"), v: mQ(profit) }, { k: tr("business.roi.cap"), v: pT(R.markup) }], [tr("business.roi.fact")]);
+          return finish(W, '<div class="ck">' + tr("business.roi.ck", { u: "<b>" + pT(R.markup) + "</b>" }) + "</div>");
+        }
         if (P.task === "both") {
           W.add(tr("business.mk.have.both"), eqL(M.markup.reads(P)), [
             ["p", "read", tr("business.mk.say.both", { c: B(mQ(cost)), p: B(mQ(price)) })]
@@ -2703,7 +2744,10 @@
       },
       record: function(P, R) {
         var t, a;
-        if (P.task === "both") {
+        if (P.task === "roi") {
+          t = tr("business.roi.q", { c: mQ(P.cost), p: mQ(P.price) });
+          a = tr("business.roi.a", { u: pT(R.markup) });
+        } else if (P.task === "both") {
           t = tr("business.mk.q.both", { c: mQ(P.cost), p: mQ(P.price) });
           a = tr("business.mk.a.both", { u: pT(R.markup), g: pT(R.margin) });
         } else if (P.task === "margin") {
@@ -2723,6 +2767,7 @@
       },
       fields: function(P, R) {
         var pctF = function(k, label, want, alts) { return { k: k, label: label, unit: "%", type: "pct", want: qV(want) * 100, tol: 0.051, also: [rnd(qV(want) * 100, 0)], alts: alts }; };
+        if (P.task === "roi") return [pctF("u", tr("business.roi.cap"), R.markup, [{ v: qV(R.margin) * 100, msg: tr("business.roi.m.ofReturn") }, { v: qV(R.profit), tol: 0.006, msg: tr("business.roi.m.dollars") }, { v: qV(qDiv(R.price, R.cost)) * 100, msg: tr("business.roi.m.ratio") }])];
         if (P.task === "conv") return [pctF("o", P.from === "markup" ? tr("business.mk.marginCap") : tr("business.mk.markupCap"), R.other, [{ v: qV(P.pct), msg: tr("business.mk.m.same") }, { v: 100 - qV(P.pct), msg: tr(P.from === "markup" ? "business.mk.m.shareP" : "business.mk.m.shareC", { p: pctG(P.pct) }) }])];
         if (P.task === "both") return [
           pctF("u", tr("business.mk.markupCap"), R.markup, [{ v: qV(R.margin) * 100, msg: tr("business.mk.m.isMargin") }, { v: qV(R.profit), tol: 0.006, msg: tr("business.mk.m.dollarsC") }, { v: qV(qDiv(R.price, R.cost)) * 100, msg: tr("business.mk.m.priceCost") }]),
@@ -2736,6 +2781,7 @@
       note: tr("business.mk.note"),
       hint: function(P, R) {
         if (P.task === "both") return tr("business.mk.hint.both");
+        if (P.task === "roi") return tr("business.roi.hint");
         if (P.task === "margin") return tr("business.mk.hint.margin", { q: pctG(qSub(HUNDRED, P.pct)), d: dec(R.share, 6) });
         if (P.task === "markup") return tr("business.mk.hint.markup", { d: dec(qAdd(ONE, R.u), 6) });
         if (P.task === "cost") return P.from === "margin" ? tr("business.mk.hint.costMg", { d: dec(qSub(ONE, R.f), 6) }) : tr("business.mk.hint.costMk", { d: dec(qAdd(ONE, R.f), 6) });
@@ -4761,6 +4807,7 @@
     /* ===================== which tab a typed problem belongs to ===================== */
     function kindOf(q) {
       var s = " " + flat(q).toLowerCase() + " ";
+      if (RE_ROI.test(s)) return "markup";
       if (/\bcommissions?\b|\bovertime\b|\btime\s+and\s+a\s+half\b|\bdouble[-\s]time\b|\blunch\b|\bclock(?:ed)?\s+(?:in|out)\b|\btime\s*cards?\b|\btimesheets?\b|\bhours\s+worked\b|\bin\s+\d{1,2}(?::\d\d)?\s*(?:am|pm|a\.m\.|p\.m\.)?\s*,?\s*(?:and\s+)?out\s+\d|\d\s*(?:hours?|hrs?)\s+(?:at|@)\s+\$|\$\s*\d+(?:\.\d+)?\s*(?:\/|an?|per)\s*(?:hr|hour)\b/.test(s) ||
         /\d(?::\d\d)?\s*(?:am|pm|a\.m\.|p\.m\.)\s*(?:to|-|–|until|till)\s*\d{1,2}(?::\d\d)?\s*(?:am|pm|a\.m\.|p\.m\.)/.test(s) || /\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\s+\d{1,2}(?::\d\d)?\s*(?:am|pm)?\s*(?:-|–|to)\s*\d/.test(s) ||
         /\d:\d\d\s*(?:am|pm)?\s*(?:-|–|to|until)\s*\d{1,2}(?::\d\d)?\b[^$%]*\b(?:break|lunch|shift)\b|\bworked\s+(?:from\s+)?\d{1,2}(?::\d\d)?\s*(?:am|pm)?\s*(?:-|–|to|until)\s*\d/.test(s)) return "payroll";
