@@ -1021,7 +1021,10 @@
         ["mode=heater&task=time&gal=40&dt=60&rate=40000&ru=btuh&eff=80", ["0.62", "19992"]],
         ["mode=heater&task=rec&dt=90&rate=40000&ru=btuh&eff=76", ["40.5"]],
         // a decimal comma (1,5 or 0,125) used to be read as two numbers or as thousands: 0,125 mg was 125 mg
-        ["q=" + encodeURIComponent("1,5 tons to BTU"), ["18000"]]
+        ["q=" + encodeURIComponent("1,5 tons to BTU"), ["18000"]],
+        // a SEER running cost used to be read as tons to BTU: 36,000 BTU/h ÷ 16 = 2,250 W × 1000 h = 2,250 kWh × $0.15
+        ["q=" + encodeURIComponent("SEER 16 3 ton 1000 hours cost at $0.15"), ["337.50", "2250", "2.25"]],
+        ["q=" + encodeURIComponent("16 SEER 36000 BTU 8 hours a day for 90 days at 15 cents per kWh"), ["243.00", "1620"]]
       ],
       "machining.html": [
         ["q=" + encodeURIComponent("SFM 100 drill 1/2 inch rpm"), ["764"]],

@@ -2712,8 +2712,125 @@
       });
       return xs(h + "</div>");
     }
+    /* ---------- running an air conditioner: SEER = BTU of cooling per watt-hour, so BTU/hr ÷ SEER = watts ---------- */
+    function seerRead(t) {
+      var T = new Txt(t),
+        m;
+      var seer = T.q("seer2?") || T.qAfter("\\bseer2?(?:\\s+rating)?"); // "16 SEER" first, so "16 SEER 36000 BTU" doesn't read SEER 36000
+      if (!seer) throw new UserErr(tx("hvac-plumbing.seer.errSeer"));
+      var days = T.q("days?"),
+        hrs = T.q("hours?|hrs?"),
+        rate = null;
+      if ((m = T.take(new RegExp("\\$\\s*" + NUMS, "i")))) rate = numQ(m[1]);
+      else if ((rate = T.q("cents?|¢"))) rate = qdv(rate, Q(100));
+      var cap = scanUnits(T.s).filter(function(u) { return u.n && /^(?:ton|btuh|btu|mbh)$/.test(u.code); })[0];
+      if (!cap) throw new UserErr(tx("hvac-plumbing.seer.errCap"));
+      if (rate && !hrs) throw new UserErr(tx("hvac-plumbing.seer.errHrs"));
+      return { mode: "heat", task: "seer", x: cap.n, u: cap.code === "btu" ? "btuh" : cap.code, seer: seer, hrs: hrs, days: hrs ? days : null, rate: rate };
+    }
+
+    function seerDraw(P, R) {
+      var W = new Work(),
+        capT = gv(qv(P.x)) + " " + huS(P.u),
+        wT = nf(qv(R.w), 2) + " W",
+        kwT = nf(qv(R.kw), 4) + " kW";
+      W.add(tx("hvac-plumbing.seer.have", { c: esc(capT), s: gv(qv(P.seer)) }),
+        eqL(esc(capT) + opS("·") + "SEER " + gv(qv(P.seer)) + (P.hrs ? opS("·") + tx("hvac-plumbing.seer.hrs", { h: gv(qv(P.hrs)) }) + (P.days ? " × " + tx("hvac-plumbing.seer.days", { d: gv(qv(P.days)) }) : "") : "") + (P.rate ? opS("·") + tx("hvac-plumbing.seer.perKwh", { r: esc(money(qv(P.rate))) }) : "")),
+        [
+          ["p", tx("hvac-plumbing.tag.read"), tx("hvac-plumbing.seer.read", { c: B(esc(capT)), s: B(gv(qv(P.seer))) })]
+        ],
+        tx("hvac-plumbing.seer.what"));
+      if (P.u !== "btuh") W.add(tx("hvac-plumbing.heat.intoBase", { bu: "BTU/hr", f: nf(qv(HU[P.u].f), 4), one: esc(huS(P.u).replace(/s$/, "")) }),
+        eqL(gv(qv(P.x)) + " × " + nf(qv(HU[P.u].f), 4) + " = " + res(nf(qv(R.btuh), 2) + " BTU/hr")),
+        [
+          ["m", "×", B(gv(qv(P.x)) + " × " + nf(qv(HU[P.u].f), 4) + " = " + nf(qv(R.btuh), 2) + " BTU/hr") + "."]
+        ]);
+      W.add(tx("hvac-plumbing.seer.watts"),
+        eqL(nf(qv(R.btuh), 2) + " ÷ " + gv(qv(P.seer)) + qEq(R.w, 2) + res(wT) + opS("÷ 1,000 =") + kwT),
+        [
+          ["v", "÷", tx("hvac-plumbing.seer.wattsSay", { e: B(nf(qv(R.btuh), 2) + " ÷ " + gv(qv(P.seer)) + qEq(R.w, 2) + wT), k: B(kwT) })]
+        ]);
+      if (P.hrs) {
+        if (P.days) W.add(tx("hvac-plumbing.seer.allHrs"),
+          eqL(gv(qv(P.hrs)) + " × " + gv(qv(P.days)) + " = " + res(tx("hvac-plumbing.seer.hrs", { h: nf(qv(R.h), 4) }))),
+          [
+            ["m", "×", B(gv(qv(P.hrs)) + " × " + gv(qv(P.days)) + " = " + tx("hvac-plumbing.seer.hrs", { h: nf(qv(R.h), 4) })) + "."]
+          ]);
+        W.add(tx("hvac-plumbing.seer.energy"),
+          eqL(kwT + " × " + nf(qv(R.h), 4) + " h" + qEq(R.kwh, 2) + res(nf(qv(R.kwh), 2) + " kWh")),
+          [
+            ["m", "×", B(kwT + " × " + nf(qv(R.h), 4) + " h" + qEq(R.kwh, 2) + nf(qv(R.kwh), 2) + " kWh") + "."]
+          ]);
+      }
+      if (P.rate) {
+        W.add(tx("hvac-plumbing.seer.cost"),
+          eqL(nf(qv(R.kwh), 2) + " × " + money(qv(P.rate)) + (isWhole(qv(R.cost) * 100) ? " = " : " ≈ ") + res(money(qv(R.cost)))),
+          [
+            ["m", "×", B(nf(qv(R.kwh), 2) + " kWh × " + money(qv(P.rate)) + " = " + money(qv(R.cost))) + "."],
+            ["r", tx("hvac-plumbing.tag.round"), tx("hvac-plumbing.seer.cents")]
+          ]);
+      }
+      var last = P.rate ? money(qv(R.cost)) + " ÷ " + money(qv(P.rate)) + " = " + nf(qv(R.kwh), 2) + " kWh" + opS("÷") + nf(qv(R.h), 4) + " h = " + kwT : P.hrs ? nf(qv(R.kwh), 2) + " kWh ÷ " + nf(qv(R.h), 4) + " h = " + kwT : "";
+      W.add(tx("hvac-plumbing.seer.checkCap"),
+        eqL((last ? last + opS("·") : "") + wT + " × " + gv(qv(P.seer)) + " = " + nf(qv(R.btuh), 2) + " BTU/hr" + OKM),
+        [
+          ["a", tx("hvac-plumbing.tag.check"), tx("hvac-plumbing.seer.backTo", { v: B(nf(qv(R.btuh), 2) + " BTU/hr") })]
+        ]);
+      var cells = [];
+      if (P.rate) cells.push({ k: tx("hvac-plumbing.seer.lblCost"), v: money(qv(R.cost)) });
+      if (P.hrs) cells.push({ k: tx("hvac-plumbing.seer.lblKwh"), v: nf(qv(R.kwh), 2) + " kWh" });
+      cells.push({ k: tx("hvac-plumbing.seer.lblPower"), v: kwT + " (" + wT + ")" });
+      bandCells(cells, [tx("hvac-plumbing.seer.fact")]);
+      return finish(W, '<div class="ck">' + (P.rate ? tx("hvac-plumbing.seer.closeCost", { c: "<b>" + money(qv(R.cost)) + "</b>", e: nf(qv(R.kwh), 2) }) : P.hrs ? tx("hvac-plumbing.seer.closeKwh", { e: "<b>" + nf(qv(R.kwh), 2) + "</b>" }) : tx("hvac-plumbing.seer.closeW", { k: "<b>" + kwT + "</b>" })) + "</div>");
+    }
+    var SEER = {
+      fromSp: function(sp) {
+        var u = String(sp.get("u") || "");
+        if (!/^(?:ton|btuh|mbh)$/.test(u)) throw new UserErr(LINKBAD);
+        var P = { mode: "heat", task: "seer", x: pq(sp, "x"), u: u, seer: pq(sp, "seer"), hrs: pq(sp, "hrs", true), days: pq(sp, "days", true), rate: pq(sp, "rate", true) };
+        if (P.rate && !P.hrs) throw new UserErr(LINKBAD);
+        return P;
+      },
+      params: function(P) { return "mode=heat&task=seer&x=" + qA(P.x) + "&u=" + P.u + "&seer=" + qA(P.seer) + (P.hrs ? "&hrs=" + qA(P.hrs) : "") + (P.days ? "&days=" + qA(P.days) : "") + (P.rate ? "&rate=" + qA(P.rate) : ""); },
+      text: function(P) { return "SEER " + qA(P.seer) + " " + qA(P.x) + " " + HU[P.u].s + (P.hrs ? " " + qA(P.hrs) + " hours" + (P.days ? " a day for " + qA(P.days) + " days" : "") : "") + (P.rate ? " cost at $" + qA(P.rate) + " per kWh" : ""); },
+      reads: function(P) { return B(gv(qv(P.x)) + " " + esc(huS(P.u))) + ' <span class="nm">·</span> SEER ' + gv(qv(P.seer)) + (P.hrs ? ' <span class="nm">·</span> ' + tx("hvac-plumbing.seer.hrs", { h: gv(qv(P.hrs)) }) + (P.days ? " × " + tx("hvac-plumbing.seer.days", { d: gv(qv(P.days)) }) : "") : "") + (P.rate ? ' <span class="nm">·</span> ' + tx("hvac-plumbing.seer.perKwh", { r: esc(money(qv(P.rate))) }) : ""); },
+      compute: function(P) {
+        need(P.x.n > 0 && qv(P.x) <= 1e9, tx("hvac-plumbing.posNum"));
+        need(qv(P.seer) >= 5 && qv(P.seer) <= 40, tx("hvac-plumbing.seer.errRange"));
+        need(!P.hrs || (P.hrs.n > 0 && qv(P.hrs) <= 1e6), tx("hvac-plumbing.posNum"));
+        need(!P.days || (P.days.n > 0 && qv(P.days) <= 3660), tx("hvac-plumbing.posNum"));
+        need(!P.rate || (P.rate.n > 0 && qv(P.rate) <= 10), tx("hvac-plumbing.seer.errRate"));
+        var R = {};
+        R.btuh = qm(P.x, HU[P.u].f);
+        R.w = qdv(R.btuh, P.seer);
+        R.kw = qdv(R.w, Q(1000));
+        if (P.hrs) {
+          R.h = P.days ? qm(P.hrs, P.days) : P.hrs;
+          R.kwh = qm(R.kw, R.h);
+        }
+        if (P.rate) R.cost = qm(R.kwh, P.rate);
+        return R;
+      },
+      record: function(P, R) {
+        var v = { c: gv(qv(P.x)) + " " + huS(P.u), s: gv(qv(P.seer)), h: P.hrs ? (P.days ? tx("hvac-plumbing.seer.hrsDays", { h: gv(qv(P.hrs)), d: gv(qv(P.days)) }) : tx("hvac-plumbing.seer.hrs", { h: gv(qv(P.hrs)) })) : "", r: P.rate ? money(qv(P.rate)) : "" },
+          k = P.rate ? "hvac-plumbing.seer.recC" : P.hrs ? "hvac-plumbing.seer.recE" : "hvac-plumbing.seer.recW",
+          a = P.rate ? money(qv(R.cost)) + " (" + nf(qv(R.kwh), 2) + " kWh)" : P.hrs ? nf(qv(R.kwh), 2) + " kWh" : nf(qv(R.kw), 4) + " kW";
+        return { text: tx(k, v), html: tx(k, { c: "<b>" + esc(v.c) + "</b>", s: "<b>" + v.s + "</b>", h: esc(v.h), r: esc(v.r) }), short: SEER.text(P), answer: a, answerHtml: "<b>" + esc(a) + "</b>" };
+      },
+      fields: function(P, R) {
+        var f = [],
+          seer = qv(P.seer),
+          btuh = qv(R.btuh);
+        if (P.rate) f.push({ k: "cost", label: tx("hvac-plumbing.seer.lblCost"), unit: "$", type: "num", want: qv(R.cost), tol: 0.0051, alts: [{ v: qv(R.cost) * 1000, msg: tx("hvac-plumbing.seer.altK") }, { v: btuh * seer / 1000 * qv(R.h) * qv(P.rate), msg: tx("hvac-plumbing.seer.altMul") }] });
+        else if (P.hrs) f.push({ k: "kwh", label: tx("hvac-plumbing.seer.lblKwh"), unit: "kWh", type: "num", want: qv(R.kwh), tol: 0.0051, alts: [{ v: qv(R.kwh) * 1000, msg: tx("hvac-plumbing.seer.altK") }, { v: btuh * seer / 1000 * qv(R.h), msg: tx("hvac-plumbing.seer.altMul") }] });
+        else f.push({ k: "w", label: tx("hvac-plumbing.seer.lblWatts"), unit: "W", type: "num", want: qv(R.w), tol: 0.51, alts: [{ v: btuh * seer, msg: tx("hvac-plumbing.seer.altMul") }, { v: qv(R.w) / 1000, msg: tx("hvac-plumbing.seer.altW") }] });
+        return f;
+      },
+      hint: function(P) { return tx("hvac-plumbing.seer.hint"); }
+    };
     M.heat = {
       read: function(t) {
+        if (/\bseer2?\b/i.test(t)) return seerRead(t);
         var U = scanUnits(t),
           from = null,
           to = null;
@@ -2740,16 +2857,21 @@
         return { mode: "heat", x: from.n, u: u, to: v, bare: bare && u === "btuh" };
       },
       fromSp: function(sp) {
+        if (sp.get("task") === "seer") return SEER.fromSp(sp);
         if (sp.get("x") === null) return null;
         var u = String(sp.get("u") || ""),
           to = String(sp.get("to") || "");
         if (!HU[u] || !HU[to] || u === to || HU[u].fam !== HU[to].fam) throw new UserErr(LINKBAD);
         return { mode: "heat", x: pq(sp, "x"), u: u, to: to };
       },
-      params: function(P) { return "mode=heat&x=" + qA(P.x) + "&u=" + P.u + "&to=" + P.to; },
-      text: function(P) { return qA(P.x) + " " + HU[P.u].s + " to " + HU[P.to].s; },
-      reads: function(P) { return B(gv(qv(P.x)) + " " + esc(huS(P.u))) + ' <span class="nm">→</span> ' + esc(huW(P.to)); },
+      params: function(P) { return P.task === "seer" ? SEER.params(P) : "mode=heat&x=" + qA(P.x) + "&u=" + P.u + "&to=" + P.to; },
+      text: function(P) { return P.task === "seer" ? SEER.text(P) : qA(P.x) + " " + HU[P.u].s + " to " + HU[P.to].s; },
+      reads: function(P) {
+        if (P.task === "seer") return SEER.reads(P);
+        return B(gv(qv(P.x)) + " " + esc(huS(P.u))) + ' <span class="nm">→</span> ' + esc(huW(P.to));
+      },
       compute: function(P) {
+        if (P.task === "seer") return SEER.compute(P);
         need(P.x.n > 0, tx("hvac-plumbing.posNum"));
         need(qv(P.x) <= 1e12, BIG);
         var R = {};
@@ -2760,6 +2882,7 @@
         return R;
       },
       draw: function(P, R) {
+        if (P.task === "seer") return seerDraw(P, R);
         var W = new Work(),
           fu = HU[P.u],
           ft = HU[P.to],
@@ -2810,11 +2933,13 @@
         return finish(W, '<div class="ck"><b>' + esc(xT + " " + fuS) + " = " + pkf(R.v) + " " + esc(ftS) + "</b>.</div>");
       },
       record: function(P, R) {
+        if (P.task === "seer") return SEER.record(P, R);
         var q = gv(qv(P.x)) + " " + huS(P.u),
           a = pkf(R.v) + " " + huS(P.to);
         return { text: tx("hvac-plumbing.heat.rec", { q: q, w: huW(P.to) }), html: tx("hvac-plumbing.heat.recH", { q: esc(q), w: esc(huW(P.to)) }), short: M.heat.text(P), answer: a, answerHtml: "<b>" + esc(a) + "</b>" };
       },
       fields: function(P, R) {
+        if (P.task === "seer") return SEER.fields(P, R);
         var x = qv(P.x),
           a = qv(HU[P.u].f),
           b = qv(HU[P.to].f),
@@ -2835,6 +2960,7 @@
       },
       note: tx("hvac-plumbing.heat.note"),
       hint: function(P) {
+        if (P.task === "seer") return SEER.hint(P);
         var bu = HU[P.u].fam === "r" ? "BTU/hr" : "BTU";
         return (P.u === "btuh" || P.u === "btu" ? "" : tx("hvac-plumbing.heat.hintTo", { bu: bu, f: nf(qv(HU[P.u].f), 4) })) + (P.to === "btuh" || P.to === "btu" ? "" : tx("hvac-plumbing.heat.hintThen", { f: nf(qv(HU[P.to].f), 4), s: huS(P.to) }));
       },
@@ -5091,6 +5217,7 @@
     /* ===================== which tab a typed problem belongs to ===================== */
     function kindOf(q) {
       var s = " " + clean(q).toLowerCase() + " ";
+      if (/\bseer2?\b/.test(s)) return "heat";
       if ((/\bducts?\b|\bfpm\b|\bft\/min\b|\bfeet\s+per\s+minute\b|\bcfm\b.*\b(?:round|rect\w*|diameter)\b|\b(?:round|rect\w*)\s+(?:duct\s+)?to\s+(?:a\s+)?(?:round|rect\w*)\b/.test(s)) && !/\bair\s+changes?\b|\bach\b/.test(s)) return "duct";
       if (/\bcfm\b|\bair\s+changes?\b|\bach\b|\bsensible\b/.test(s)) return "air";
       if (/\br\s*-?\s*\d|\br-?values?\b|\bu\s*-?\s*(?:values?|factors?)\b|\bu\s*-?\s*=?\s*0?\.\d|\bheat\s+(?:loss|gain)\b|\binsulat|\b(?:walls?|windows?|ceilings?|attics?|skylights?)\b/.test(s)) return "loss";
