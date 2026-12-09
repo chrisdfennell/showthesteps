@@ -1220,7 +1220,10 @@
         ["q=" + encodeURIComponent("1 hectare to acres"), ["~metric"], "notice"],
         ["q=" + encodeURIComponent("$450,000 house $90,000 down LTV"), ["80"]],
         // a salvage value used to be left out of the straight line
-        ["q=" + encodeURIComponent("$12,000 equipment 5 year life $2,000 salvage depreciation"), ["~salvage"], "notice"]
+        ["q=" + encodeURIComponent("$12,000 equipment 5 year life $2,000 salvage depreciation"), ["~salvage"], "notice"],
+        // the stories used to be left out: a 30 x 40 house of 2 stories is 2,400 sq ft, not 1,200
+        ["q=" + encodeURIComponent("30 x 40 house 2 stories square feet"), ["2400"]],
+        ["q=" + encodeURIComponent("two-story house 30 x 40 square feet"), ["2400"]]
       ],
       "money-math.html": [
         ["mode=compound&task=amount&p=5000&r=4&n=12&t=10", ["7454.16", "2454.16"]],

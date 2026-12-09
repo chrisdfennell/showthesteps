@@ -3054,6 +3054,9 @@
         price = null,
         sf = null;
       if ((m = T.take(new RegExp("\\$" + NUM + "\\s*(?:/|per|a|an|each|for\\s+(?:each|a|one))\\s*" + SQFT, "i")))) pps = qdec(m[1]);
+      // "2 stories", "two-story house": every story has the same floor, so it counts that many times
+      var st = T.take(/\b(\d+|one|two|three|four|five|single|double|dos|tres|cuatro)\s*-?\s*(?:stor(?:y|ies|eys?)|levels?|floors|pisos?|plantas?|niveles?)\b/i),
+        stories = st ? (/^\d+$/.test(st[1]) ? +st[1] : NUMW[st[1].toLowerCase()] || { dos: 2, tres: 3, cuatro: 4 } [st[1].toLowerCase()] || 1) : 1;
       var rooms = roomsOf(T.s);
       if (!rooms.length && (m = T.take(new RegExp("(?:^|[^\\d$.])" + NUM + "\\s*" + SQFT, "i")))) sf = qdec(m[1]);
       if (!pps) price = T.near("$", /\b(?:list(?:ed|ing)?|price[ds]?|sells?|sold|asking|offer|for|at|costs?|value|worth)\b/) || T.any("$");
@@ -3074,6 +3077,13 @@
         return o;
       });
       if (list.length === 2 && list[1].minus === false && /\bl[-\s]?shaped?\b/i.test(t) && /\b(?:minus|less|cut|notch|missing|without)\b/i.test(t)) list[1].minus = true;
+      // one footprint on several stories: each story is one floor of that size (rooms listed one by one are the whole house already)
+      if (stories > 1 && list.filter(function(r) { return !r.minus; }).length === 1) {
+        list.forEach(function(r) {
+          r.n *= stories;
+          if (!r.minus) r.name = "floor";
+        });
+      }
       return { task: "rooms", rooms: list, price: price, pps: pps };
     }, function(G) { return G.task === "any" ? pickOf(["rooms", "rooms", "rooms", "ppsf", "value"]) : G.task === "lshape" ? "rooms" : G.task; });
 
