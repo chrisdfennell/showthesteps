@@ -3640,9 +3640,15 @@
       var a = pAt(q, 2),
         b = pAt(q, 1),
         c = pAt(q, 0),
-        QR = quadRoots(a, b, c);
+        QR = quadRoots(a, b, c),
+        lD = 1n;
       P.QR = QR;
       P.sol = QR.list;
+      // the work divides out a common factor k (4x² − 4x − 8 = 0 → x² − x − 2 = 0), which divides b² − 4ac by k²; what's
+      // said about the discriminant uses the standard form in whole numbers, the one a student gets by multiplying out
+      P.std.forEach(function(x) { lD = blcm(lD, x.d); });
+      P.kD = dvd(R(lD), absR(N.s));
+      P.Dw = mul(QR.D, mul(P.kD, P.kD));
       var shape = solveShape(P),
         facts = QR.kind === "rat" || QR.kind === "one";
       P.shape = shape;
@@ -3653,19 +3659,19 @@
           why = shape.typed && !(pDeg(shape.lin) === 1 && pTermCount(shape.lin) === 1) ? tx("quadratics.so.whyRoots") : tx("quadratics.so.whyRootsNoB", { v: VV });
         } else if (facts) {
           P.used = "factor";
-          why = tx("quadratics.so.whyFactor", { d: numT(QR.D) });
+          why = tx("quadratics.so.whyFactor", { d: numT(P.Dw) });
         } else if (eqR(a, ONE) && isInt(b) && b.n % 2n === 0n) {
           P.used = "square";
           why = tx("quadratics.so.whySquare", { v: VV });
         } else {
           P.used = "formula";
-          why = tx("quadratics.so.whyFormula", { d: numT(QR.D) });
+          why = tx("quadratics.so.whyFormula", { d: numT(P.Dw) });
         }
       } else if (P.how === "factor") {
         if (facts) P.used = "factor";
         else {
           P.used = "formula";
-          P.note = tx("quadratics.so.noteFactor", { d: numT(QR.D) });
+          P.note = tx("quadratics.so.noteFactor", { d: numT(P.Dw) });
         }
       } else if (P.how === "roots") {
         if (shape) P.used = "roots";
@@ -3757,8 +3763,10 @@
       if (cxs.length) cells.push({ k: tx("quadratics.so.kCx"), v: cxs.map(function(it) { return vI() + " = " + pmF(it, "h"); }).join(" " + tx("quadratics.orW") + " "), long: true });
       var facts = [];
       if (P.QR) {
-        var D = P.QR.D;
-        facts.push(tx("quadratics.so.factD", { d: B(numH(D)), w: D.n > 0n ? tx("quadratics.so.two") : D.n === 0n ? tx("quadratics.so.one") : tx("quadratics.so.zero") }));
+        var D = P.QR.D,
+          wD = D.n > 0n ? tx("quadratics.so.two") : D.n === 0n ? tx("quadratics.so.one") : tx("quadratics.so.zero");
+        if (eqR(P.kD, ONE)) facts.push(tx("quadratics.so.factD", { d: B(numH(D)), w: wD }));
+        else facts.push(tx("quadratics.so.factD2", { d: B(numH(P.Dw)), e: B(polyH(pScale(P.N.p, P.kD)) + " = 0"), d2: B(numH(D)), e2: B(polyH(P.N.p) + " = 0"), k: numH(P.kD), w: wD }));
       }
       facts.push(tx("quadratics.so.factM", { m: B(HOWV[P.used] || tx("quadratics.so.linName")) }));
       bandCells(cells, facts);

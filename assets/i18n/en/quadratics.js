@@ -254,6 +254,7 @@ HelperI18n.add("en", {
   "quadratics.so.none": "none",
   "quadratics.so.kCx": "Complex",
   "quadratics.so.factD": "Discriminant b² − 4ac = {d}: {w}",
+  "quadratics.so.factD2": "Discriminant b² − 4ac = {d} for {e} ({d2} for {e2}, after dividing by {k}): {w}",
   "quadratics.so.two": "two real solutions",
   "quadratics.so.one": "one real solution (a double root)",
   "quadratics.so.zero": "no real solutions — two complex ones",
