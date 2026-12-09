@@ -462,6 +462,10 @@ HelperI18n.add("en", {
   "factors-and-primes.other.whatSubtracting": "subtracting",
   "factors-and-primes.q.range": "This page works with one number at a time (its factors, its primes, is it prime?) or finds the GCF &amp; LCM of two or three. It doesn’t list primes in a range or the multiples of a number. Try <b>is 91 prime</b>, <b>factors of 36</b> or <b>LCM of 4 and 6</b>.",
   "factors-and-primes.q.cantTell": "I can’t tell what to do with <b>{s}</b>. Try <b>factors of 36</b>, <b>prime factorization of 360</b>, <b>is 91 prime</b>, <b>GCF of 12 and 18</b> or <b>is 2340 divisible by 9</b>.",
+  "factors-and-primes.q.fracGcf": "The GCF of fractions is the GCF of the tops over the LCM of the bottoms (with each fraction in lowest terms). The GCF of {tops} is {g}, and the LCM of {bots} is {l}, so the GCF of {list} is <b>{ans}</b>. ",
+  "factors-and-primes.q.fracLcm": "The LCM of fractions is the LCM of the tops over the GCF of the bottoms (with each fraction in lowest terms). The LCM of {tops} is {l}, and the GCF of {bots} is {g}, so the LCM of {list} is <b>{ans}</b>. ",
+  "factors-and-primes.q.fracWhole": "This page shows the steps for whole numbers: ",
+  "factors-and-primes.q.fracLink": "GCF &amp; LCM of {q} →",
 
   // ---- the problem maker, worksheets, the input ----
   "factors-and-primes.mk.biggest": "Biggest number",

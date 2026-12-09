@@ -462,6 +462,10 @@ HelperI18n.add("es", {
   "factors-and-primes.other.whatSubtracting": "una resta",
   "factors-and-primes.q.range": "Esta página trabaja con un número a la vez (sus factores, sus primos, ¿es primo?) o encuentra el MCD y el mcm de dos o tres. No hace listas de primos en un rango ni de los múltiplos de un número. Prueba <b>es 91 primo</b>, <b>factores de 36</b> o <b>mcm de 4 y 6</b>.",
   "factors-and-primes.q.cantTell": "No sé qué hacer con <b>{s}</b>. Prueba <b>factores de 36</b>, <b>factorización prima de 360</b>, <b>es 91 primo</b>, <b>MCD de 12 y 18</b> o <b>es 2340 divisible entre 9</b>.",
+  "factors-and-primes.q.fracGcf": "El MCD de fracciones es el MCD de los numeradores sobre el mcm de los denominadores (con cada fracción simplificada). El MCD de {tops} es {g} y el mcm de {bots} es {l}, así que el MCD de {list} es <b>{ans}</b>. ",
+  "factors-and-primes.q.fracLcm": "El mcm de fracciones es el mcm de los numeradores sobre el MCD de los denominadores (con cada fracción simplificada). El mcm de {tops} es {l} y el MCD de {bots} es {g}, así que el mcm de {list} es <b>{ans}</b>. ",
+  "factors-and-primes.q.fracWhole": "Esta página muestra los pasos con números enteros: ",
+  "factors-and-primes.q.fracLink": "MCD y mcm de {q} →",
 
   // ---- the problem maker, worksheets, the input ----
   "factors-and-primes.mk.biggest": "Número más grande",

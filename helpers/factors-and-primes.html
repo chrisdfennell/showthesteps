@@ -3801,6 +3801,33 @@
       }) + "</a>";
     }
 
+    // the GCF of fractions (in lowest terms) is the GCF of the tops over the LCM of the bottoms; the LCM is the LCM of the
+    // tops over the GCF of the bottoms. Both come out in lowest terms already.
+    function fracGcfLcm(fr, low) {
+      fr = fr.map(function(f) { var g = gcd(f[0], f[1]); return [f[0] / g, f[1] / g]; });
+      var tops = fr.map(function(f) { return f[0]; }),
+        bots = fr.map(function(f) { return f[1]; }),
+        list = listAnd(fr.map(function(f) { return f[0] + "/" + f[1]; })),
+        wantG = /\b(gcf|gcd|hcf)s?\b|greatest|highest|largest|biggest|common (factor|divisor)/.test(low),
+        wantL = /\blcms?\b|least|lowest|smallest|common multiple/.test(low),
+        frac = function(a, b) { return b === "1" ? a : a + "/" + b; },
+        link = function(nums) {
+          var p = "mode=gcf&q=" + nums.join(","),
+            href = window.HelperSite ? window.HelperSite.url("factors.html", p) : "?" + p;
+          return '<a href="' + esc(href) + '">' + tx("factors-and-primes.q.fracLink", { q: "<b>" + esc(nums.join(", ")) + "</b>" }) + "</a>";
+        },
+        g = String(gcfOf(tops)),
+        l = String(lcmOf(bots)),
+        out = "";
+      if (wantG || !wantL) out += tx("factors-and-primes.q.fracGcf", { tops: listAnd(tops), g: g, bots: listAnd(bots), l: l, list: list, ans: frac(g, l) });
+      if (wantL || !wantG) {
+        g = String(gcfOf(bots));
+        l = String(lcmOf(tops));
+        out += tx("factors-and-primes.q.fracLcm", { tops: listAnd(tops), l: l, bots: listAnd(bots), g: g, list: list, ans: frac(l, g) });
+      }
+      return out + tx("factors-and-primes.q.fracWhole") + link(tops) + " · " + link(bots);
+    }
+
     // a problem typed in the language in use, in the words the reader knows: the shared words (HelperI18n.normalize), then
     // this page's own (factors-and-primes.typedWords in the language's file); English comes back as it was
     function typedQ(q) {
@@ -3853,13 +3880,15 @@
       else if (/divisib|divisible/.test(low)) kw = "div";
       else if (/prime|composite/.test(low)) kw = "test";
       else if (/factor|divisor/.test(low)) kw = "factors";
-      // a common denominator of fractions: the LCM of the bottoms
+      // fractions: a common denominator is the LCM of the bottoms; the GCF or LCM of the fractions themselves is a fraction,
+      // which this page doesn't draw, so it says the rule, the answer and links the whole-number parts
       if (kw === "gcf" && /\d\s*\/\s*\d/.test(low)) {
-        var dens = [],
-          re = /\d+\s*\/\s*(\d+)/g,
+        var fr = [],
+          re = /(\d+)\s*\/\s*(\d+)/g,
           d;
-        while ((d = re.exec(low))) dens.push(d[1]);
-        if (dens.length >= 2) return { mode: "gcf", text: dens.join(", "), kw: "gcf" };
+        while ((d = re.exec(low))) fr.push([Number(d[1]), Number(d[2])]);
+        if (fr.length >= 2 && /\blcds?\b|denominator/.test(low)) return { mode: "gcf", text: fr.map(function(f) { return f[1]; }).join(", "), kw: "gcf" };
+        if (fr.length >= 2 && fr.every(function(f) { return f[0] > 0 && f[1] > 0; })) return { bad: fracGcfLcm(fr, low), text: s, mode: "gcf" };
       }
       if (!kw && !modeParam) {
         // another page's problem: an operation between two numbers, a percent, a root or a power
@@ -3917,7 +3946,7 @@
         sp2 = String(sp.get("split") || "").toLowerCase();
       if (q !== null) {
         var r = parseQ(q, mode);
-        if (r.bad) r = { mode: mode || S.mode, text: q };
+        if (r.bad) r = { mode: mode || r.mode || S.mode, text: q };
         S.mode = r.mode;
         S.inputs[r.mode] = r.text;
         S.step = 1;
