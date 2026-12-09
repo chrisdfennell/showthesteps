@@ -2144,6 +2144,13 @@
         ["q=" + encodeURIComponent("Find the area under the curve y = x^2 between x = 1 and x = 3"), ["26/3"]],
         ["q=" + encodeURIComponent("A particle moves with position s(t) = t^2 − 4t + 3. Find its velocity at t = 5."), ["6"]],
         ["q=" + encodeURIComponent("slope of the tangent line to x^2 + 1 at x = 2"), ["~4x"]],
+        // log x was read as ln x, so d/dx log x came out 1/x: log is base 10, and ln stays the natural log
+        ["q=" + encodeURIComponent("d/dx log x"), ["~ln 10"]],
+        ["mode=derivative&f=" + encodeURIComponent("log(x)") + "&a=2", ["~1/2ln 10"]],
+        ["q=" + encodeURIComponent("d/dx ln x"), ["~1/x"]],
+        // a base written after log: log10(x) came out as just x
+        ["q=" + encodeURIComponent("d/dx log_2 x"), ["~ln 2"]],
+        ["mode=derivative&f=" + encodeURIComponent("log10(x)") + "&a=1", ["~1/ln 10"]],
         // word problems (mode=optimize, mode=related)
         ["mode=optimize&kind=box&a=12&b=12&u=in", ["2", "128"]],
         ["q=" + encodeURIComponent("An open box is to be made from a square piece of cardboard 18 inches on a side by cutting equal squares from each corner and turning up the sides. Find the largest volume."), ["3", "432"]],
@@ -12142,6 +12149,7 @@
           ["y = 3/4 x + 2", "lines.html"],
           ["y = x^2 - 4x + 3 find the vertex", "quadratics.html"],
           ["gcf of 2/3 and 4/9", "factors.html", "gcf of 2/3 and 4/9"],
+          ["d/dx log x", "calculus.html", "d/dx log x"],
           // the Dot Plot's own words went to the Balance Scale
           ["dot plot 3, 5, 5, 7, 8", "stats.html"],
           ["stem and leaf plot 12, 15, 21, 24, 33", "stats.html"],

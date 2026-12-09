@@ -1531,6 +1531,7 @@ HelperI18n.add("en", {
   "calculus.render.canWorkThatOne": "I can’t work that one out here.",
   "calculus.render.somethingWentWrongWorking": "Something went wrong working that out — try writing it another way.",
   "calculus.render.readsAs": "<span class=\"nm\">Reads as</span>{CUR}",
+  "calculus.render.logBase10": " · <b>log</b> means base 10, so log u = ln u / ln 10 (ln is the natural log, base e)",
   "calculus.paintPractice.of": "{step} of {total}",
   "calculus.readParams.canReadThatLink": "I can’t read that link.",
   "calculus.KINDV.any": "Any",

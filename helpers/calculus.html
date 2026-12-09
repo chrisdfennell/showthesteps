@@ -2419,6 +2419,7 @@
       s = String(s);
       s = s.replace(/[−–—]/g, "-").replace(/[×·⋅∙✕]/g, "*").replace(/÷/g, "/").replace(/\*\*/g, "^").replace(/[′’']/g, "'");
       s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ˣᵗ⁽⁾]+/g, function(m) { return "^(" + m.split("").map(function(c) { return SUPD[c]; }).join("") + ")"; });
+      s = s.replace(/[₀-₉]+/g, function(m) { return "_" + m.split("").map(function(c) { return c.charCodeAt(0) - 0x2080; }).join(""); });
       s = s.replace(/√/g, " sqrt ").replace(/∛/g, " cbrt ").replace(/π/g, " pi ").replace(/∞/g, " inf ");
       return s.toLowerCase();
     }
@@ -2456,6 +2457,12 @@
             j += hit.length;
           }
           i += m2.length;
+          // a base right after log: log2(x), log_2 x, log₂ x, log10(x)
+          var lb = out[out.length - 1].v === "log" && /^(?:_\s*)?\{?(\d+)\}?/.exec(s.slice(i));
+          if (lb) {
+            out[out.length - 1].base = numStrR(lb[1]);
+            i += lb[0].length;
+          }
           continue;
         }
         if ("+-*/^()|[]{}".indexOf(c) >= 0) {
@@ -2603,7 +2610,7 @@
           if (t.v === "x" || t.v === "t") { setVar(t.v); return X(t.v); }
           if (t.v === "pi") return PI;
           if (t.v === "e") return EC;
-          var f = t.v === "log" ? "ln" : t.v,
+          var f = t.v,
             pw = null;
           if (isK(peek(), "^")) {
             next();
@@ -2620,7 +2627,8 @@
           var arg;
           if (isK(peek(), "(") || isK(peek(), "[") || isK(peek(), "{") || (isK(peek(), "|") && absD === 0)) arg = atom();
           else if (f === "exp" && isK(peek(), "^")) { throw new UserErr(tr("calculus.parseE.writeOrExpNot")); } else arg = fnArg(f);
-          var node = Fn(f, arg);
+          // log is base 10 unless a base is written (ln is the natural log): change of base, log u = ln u / ln 10
+          var node = f === "log" ? Div(Fn("ln", arg), Fn("ln", t.base ? N(t.base) : Ni(10))) : Fn(f, arg);
           return pw ? Pow(node, pw) : node;
         }
         if (t.k === ")" || t.k === "]" || t.k === "}") throw new UserErr(tr("calculus.parseE.aClosingBracketHas"));
@@ -3718,9 +3726,21 @@
       return list;
     }
 
+    function lnPrime(t) { // k·ln p, k a whole number
+      var x = t.f.length === 1 ? t.f[0] : null,
+        r = x && eqR(x.e, ONE) && x.b.t === "fn" && x.b.f === "ln" ? constR(x.b.s) : null;
+      return !!r && r.d === 1n && t.c.d === 1n && t.c.n > 0n;
+    }
+
     function tidyS(S, depth, vn, rot) {
       S = combine(S);
       if (!S.length) return Ni(0);
+      // ln of a number is kept as ln of its primes (ln 10 = ln 2 + ln 5): put a sum of them back together to show it
+      if (S.length > 1 && S.every(lnPrime)) {
+        var lnN = 1n;
+        S.forEach(function(t) { for (var k = 0n; k < t.c.n; k++) lnN *= constR(t.f[0].b.s).n; });
+        return Fn("ln", N(R(lnN)));
+      }
       if (depth > 6) return Add(orderS(S).map(function(t) { return termE(t, vn); }));
       if (S.length === 1) {
         var t = liftT(S[0]);
@@ -10050,7 +10070,7 @@
           else { try { console.error(e2); } catch (e4) {} total = fail(tr("calculus.render.somethingWentWrongWorking")); }
         }
       } else total = fail(err);
-      $("reads").innerHTML = CUR ? tr("calculus.render.readsAs", { CUR: readsH(CUR) }) : "";
+      $("reads").innerHTML = CUR ? tr("calculus.render.readsAs", { CUR: readsH(CUR) }) + (/\blog(?![\w₀-₉])/i.test(S.inputs[S.mode]) ? tr("calculus.render.logBase10") : "") : "";
       LASTW = plotW();
       $("legend").innerHTML = LEGEND[S.mode];
       lastTotal = total;
