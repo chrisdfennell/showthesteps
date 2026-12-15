@@ -1390,7 +1390,16 @@
         ["q=" + encodeURIComponent("solve the proportion 3/x = 6/8"), ["4"]],
         // a root raised to a power: "Write it as one root"
         ["q=" + encodeURIComponent("(√5)^2"), ["5"]],
-        ["q=" + encodeURIComponent("(2√3)^2"), ["12"]]
+        ["q=" + encodeURIComponent("(2√3)^2"), ["12"]],
+        // a power right before a root is the power of what it's on (issue #25): b²√(a⁵b) is b² · √(a⁵b), and the
+        // tab's own link, which reads the problem back from the box, works it out the same
+        ["q=" + encodeURIComponent("b^2√a^5b+5a^2√ab^5"), ["6", "~6a^2b^2√ab"]],
+        ["mode=operate&ex=" + encodeURIComponent("b^2sqrt(a^5b)+5a^2sqrt(ab^5)"), ["6", "~6a^2b^2√ab"]],
+        ["q=" + encodeURIComponent("b²√(a⁵b) + 5a²√(ab⁵)"), ["6", "~6a^2b^2√ab"]],
+        ["mode=operate&ex=" + encodeURIComponent("2^2sqrt(3)"), [{ f: 4 * Math.sqrt(3) }]],
+        ["mode=operate&ex=" + encodeURIComponent("2root5(64)+x^5sqrt(x)"), ["~45√2", "~x^5√x"]],
+        // the sum typed on the Simplify tab offers the tab that works it out
+        ["mode=simplify&q=" + encodeURIComponent("b^2√a^5b+5a^2√ab^5"), ["!use the add & multiply roots tab"]]
       ],
       "complex-numbers.html": [
         ["mode=i&task=pow&n=23", ["~−i"]],
@@ -3046,6 +3055,8 @@
         ["mode=simplify&r=" + encodeURIComponent("sqrt(72)"), ["36√2"], "wrong"],
         ["mode=operate&ex=" + encodeURIComponent("sqrt(12)+sqrt(27)"), ["5√3"], "right"],
         ["mode=operate&ex=" + encodeURIComponent("sqrt(12)+sqrt(27)"), ["√39"], "wrong"],
+        ["mode=operate&ex=" + encodeURIComponent("b^2sqrt(a^5b)+5a^2sqrt(ab^5)"), ["6a²b²√(ab)"], "right"],
+        ["mode=operate&ex=" + encodeURIComponent("b^2sqrt(a^5b)+5a^2sqrt(ab^5)"), ["6a²b√(ab)"], "wrong"],
         ["mode=rationalize&n=5&d=" + encodeURIComponent("sqrt(3)"), ["5√3/3"], "right"],
         ["mode=rationalize&n=5&d=" + encodeURIComponent("sqrt(3)"), ["5/√3"], "simplify"],
         ["mode=exponents&task=value&ex=" + encodeURIComponent("8^(2/3)"), ["4"], "right"],

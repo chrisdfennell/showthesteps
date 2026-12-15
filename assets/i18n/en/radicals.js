@@ -88,6 +88,7 @@ HelperI18n.add("en", {
   "radicals.err.tangled": "That’s too tangled for this page.",
   "radicals.err.isMul": "That’s fractions multiplied — the <b>Multiply &amp; divide</b> tab’s job.",
   "radicals.err.isRootSum": "That’s a sum of roots — adding and subtracting roots is the <b>Add &amp; multiply roots</b> tab’s job.",
+  "radicals.useTab": "Use the {t} tab",
   "radicals.err.lotOnTop": "That’s a lot on top — try a shorter problem.",
   "radicals.err.terms6": "That’s a lot of terms — up to six, please.",
   "radicals.err.terms8": "That’s a lot of terms — up to eight at a time, please.",
