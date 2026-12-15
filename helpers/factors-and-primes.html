@@ -1663,7 +1663,7 @@
       <button class="print" type="button" id="printBtn" data-i18n="common.print">Print this work</button>
       <button class="print" type="button" id="copyBtn" data-i18n="common.copyLink">Copy link</button>
     </span>
-    <span data-i18n="factors-and-primes.footnote">Whole numbers up to 1,000,000, every step written out. Need a division done out in full? Work it on
+    <span data-i18n="factors-and-primes.footnote">Whole numbers up to 10,000,000, every step written out. Need a division done out in full? Work it on
       <a href="division.html">&divide;</a>, or check a product on <a href="multiplication.html">&times;</a>.</span>
   </div>
 
@@ -1671,7 +1671,7 @@
     <h2 id="aboutTitle" data-i18n="factors-and-primes.about.title">About the Factor Tree</h2>
     <p data-i18n="factors-and-primes.about.intro">The Factor Tree works with factors and primes step by step: listing all the factors of a
       number in pairs, testing whether a number is prime, finding the prime factorization, finding the greatest common factor
-      (GCF) and least common multiple (LCM), and using the divisibility rules. It takes whole numbers up to 1,000,000. Each step
+      (GCF) and least common multiple (LCM), and using the divisibility rules. It takes whole numbers up to 10,000,000. Each step
       says what to try next and why, with a factor tree, the ladder (upside-down division) or a Venn diagram to show it.</p>
     <h3 data-i18n="factors-and-primes.about.exTitle">A worked example: the prime factorization of 360</h3>
     <ol data-i18n="factors-and-primes.about.exSteps">
@@ -1742,7 +1742,7 @@
     var $ = function(id) { return document.getElementById(id); };
     var PAGE = "factors.html",
       STORE = "factor-tree";
-    var LIMIT = 1000000;
+    var LIMIT = 10000000;
     var MODES = ["factors", "prime", "test", "gcf", "div"];
     var DIVS = [2, 3, 4, 5, 6, 8, 9, 10, 11];
     var S = {
@@ -1793,12 +1793,12 @@
 
     /* ===================== number facts ===================== */
     var PRIMES = (function() {
-      var lim = 1000,
+      var lim = 3163, // √10,000,000 is about 3,162
         sv = [],
         out = [];
       for (var i = 2; i <= lim; i++)
         if (!sv[i]) { out.push(i); for (var j = i * i; j <= lim; j += i) sv[j] = true; }
-      return out; // enough to test anything up to 1,000,000
+      return out; // enough to test anything up to LIMIT
     })();
 
     function isqrt(n) { var r = Math.floor(Math.sqrt(n)); while (r * r > n) r--; while ((r + 1) * (r + 1) <= n) r++; return r; }
@@ -2012,7 +2012,7 @@
         toks = numTokens(s, list);
       if (!toks.length) throw new UserErr(tx("factors-and-primes.err.noNumber", { s: esc(s), empty: EMPTY[mode] }));
       for (var i = 0; i < toks.length; i++)
-        if (toks[i].length > 7 || Number(toks[i]) > LIMIT) throw new UserErr(tooBig(toks[i]));
+        if (toks[i].length > 8 || Number(toks[i]) > LIMIT) throw new UserErr(tooBig(toks[i]));
       var nums = toks.map(Number);
       if (list) {
         if (nums.length < 2) throw new UserErr(tx("factors-and-primes.err.needTwo", { a: C(nums[0]), b: C(nums[0] === 1 ? 6 : nums[0] * 2) }));
