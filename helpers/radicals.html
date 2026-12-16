@@ -841,6 +841,17 @@
     color: var(--key);
     font-weight: 600
   }
+  .notice .tabgo {
+    font: inherit;
+    font-weight: 600;
+    color: var(--key);
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 2px 12px;
+    margin-left: 4px;
+    cursor: pointer
+  }
 
   .board {
     display: grid;
@@ -1853,7 +1864,8 @@
                Missing? It is worked out from q (below).
      q         The problem as it would be typed, URL-encoded. √ or sqrt(…) is a square root, ∛ or cbrt(…) a cube root,
                ∜, ⁴√, root4(…), root(4, …) or "fourth root of" any other root; a root with no bracket takes the number
-               and letters right after it (√50x⁵y² is √(50x⁵y²)). ^ and superscripts are powers, ^(2/3) a fraction
+               and letters right after it (√50x⁵y² is √(50x⁵y²)). A superscript right on a letter, number or bracket
+               is its power, not a root's index (b²√a is b² · √a, 2 ⁵√3 is 2 · ⁵√3). ^ and superscripts are powers, ^(2/3) a fraction
                power; letters and brackets side by side multiply; / is a fraction bar (3/2x is 3 over 2x); × · * times,
                ÷ divides; − – and - all mean minus. Words in front ("simplify", "rationalize", "solve") are read too.
                When mode is missing, q chooses the tab:
@@ -2516,7 +2528,8 @@
       }
       var vt = lettersF(t.v, f),
         vb = lettersF(t.v, f, true);
-      var top = (a.n === 1n && (vt || rt) ? "" : a.n.toString()) + vt + rt;
+      var top = (a.n === 1n && (vt || rt) ? "" : a.n.toString()) + vt;
+      top += (top && f === "t" && /^[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(rt) ? " " : "") + rt; // 2 ⁵√3: 2⁵√3 would read as 2⁵ · √3
       var bot = (a.d === 1n ? "" : a.d.toString()) + vb;
       if (!bot) return top;
       if (f === "h") return fH(top, bot);
@@ -2859,7 +2872,8 @@
     function norm(s) {
       s = String(s == null ? "" : s).replace(/[   ]/g, " ").replace(/[−–—‐‑]/g, "-").replace(/\*\*/g, "^")
         .replace(/[×·∙⋅•✕]/g, "*").replace(/÷/g, "/").replace(/[\[{]/g, "(").replace(/[\]}]/g, ")").replace(/½/g, "(1/2)");
-      s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*√/g, function(m, d) { return " root" + d.split("").map(function(c) { return SUPD[c]; }).join("") + " "; });
+      // ⁵√ is a root's index, but right on a letter, number or bracket it's that one's power: b²√a is b² · √a
+      s = s.replace(/(^|[^\w)])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*√/g, function(m, b, d) { return b + " root" + d.split("").map(function(c) { return SUPD[c]; }).join("") + " "; });
       s = s.replace(/∛/g, " cbrt ").replace(/∜/g, " root4 ");
       s = s.replace(/\b(?:the\s+)?(\d+)\s*(?:st|nd|rd|th)\s+root\s*(?:of\b)?/gi, " root$1 ");
       s = s.replace(/\b(?:the\s+)?(square|second|cube|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+root\s*(?:of\b)?/gi, function(m, w) { return " root" + ORDN[w.toLowerCase()] + " "; });
@@ -3196,7 +3210,7 @@
           if (prec(n.b) < 2 || n.b.t === "neg") Rr = "(" + Rr + ")";
           var jux = n.imp && !/^[\d.]/.test(Rr.replace(/<[^>]+>/g, "")) && !(stripG(n.a).t === "fn" && stripG(n.b).t !== "fn" && stripG(n.b).t !== "grp");
           if (k === "a") return L + (jux ? "" : "*") + Rr;
-          return L + (jux ? "" : " · ") + Rr;
+          return L + (jux ? (k === "t" && /^[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(Rr) ? " " : "") : " · ") + Rr;
         case "div":
           L = rn(n.a, k);
           Rr = rn(n.b, k);
@@ -7093,7 +7107,7 @@
         if (S.inputs[S.mode] === "\u0000link") throw new UserErr(LINKERR && LINKERR.mode === S.mode ? LINKERR.msg : EMPTY[S.mode]);
         P = readProblem(S.mode, typedIn(S.inputs[S.mode]), HOWS[S.mode] ? S.how[S.mode] : undefined);
       } catch (e) {
-        if (e && e.user) err = e.user;
+        if (e && e.user) err = e.user + otherTab(typedIn(S.inputs[S.mode]));
         else throw e;
       }
       var sig = P ? paramsOf(P) : null;
@@ -7182,6 +7196,22 @@
       });
       $("log").innerHTML = html;
     }
+    // typed (or pasted, or read from a photo) on the wrong tab, like a sum of roots on Simplify: offer the tab that reads it
+    function otherTab(text) {
+      var k = null;
+      try { k = String(text || "").trim() && text !== "\u0000link" ? kindOf(text) : null; } catch (e) { if (!e || !e.user) throw e; }
+      if (!k || k === S.mode) return "";
+      try { readProblem(k, text, HOWS[k] ? S.how[k] : undefined); } catch (e2) { if (e2 && e2.user) return ""; throw e2; }
+      var b = document.querySelector('[data-mode="' + k + '"]');
+      return ' <button type="button" class="tabgo" data-go="' + k + '">' + tx("radicals.useTab", { t: esc(b ? b.textContent : k) }) + "</button>";
+    }
+    document.addEventListener("click", function(e) {
+      var g = e.target && e.target.closest ? e.target.closest("button.tabgo") : null;
+      if (!g) return;
+      var k = g.getAttribute("data-go");
+      S.inputs[k] = S.inputs[S.mode];
+      setMode(k);
+    });
 
     function fail(msg) {
       $("workHost").innerHTML = "";

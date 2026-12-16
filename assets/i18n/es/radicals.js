@@ -87,6 +87,7 @@ HelperI18n.add("es", {
   "radicals.err.tangled": "Eso es demasiado enredado para esta página.",
   "radicals.err.isMul": "Eso son fracciones multiplicadas — trabajo de la pestaña <b>Multiplicar y dividir</b>.",
   "radicals.err.isRootSum": "Eso es una suma de raíces — sumar y restar raíces es trabajo de la pestaña <b>Sumar y multiplicar raíces</b>.",
+  "radicals.useTab": "Usa la pestaña {t}",
   "radicals.err.lotOnTop": "Eso es mucho en el numerador — prueba un problema más corto.",
   "radicals.err.terms6": "Son muchos términos — hasta seis, por favor.",
   "radicals.err.terms8": "Son muchos términos — hasta ocho a la vez, por favor.",
