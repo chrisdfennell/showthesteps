@@ -2549,6 +2549,8 @@
         b = b.trim();
         return " " + (/^[\w.]+$/.test(a) ? a : "(" + a + ")") + "/" + (/^[\w.]+$/.test(b) ? b : "(" + b + ")") + " ";
       });
+      // LaTeX power with braces, x^{2} or x^{-3}: a plain number or letter in them is the exponent (a set's braces are left alone)
+      s = s.replace(/\^\s*\{\s*([-−]?)\s*(\d+(?:\.\d+)?|[A-Za-z])\s*\}/g, function(m, sg, e) { return sg ? "^(-" + e + ")" : "^" + e; });
       s = s.replace(/\\(?:cdot|times|ast)\b/g, "*").replace(/\\div\b/g, "/").replace(/\\(?:leq?|leqslant)\b/g, "<=").replace(/\\(?:geq?|geqslant)\b/g, ">=")
         .replace(/\\lt\b/g, "<").replace(/\\gt\b/g, ">").replace(/\\(?:neq?|ne)\b/g, "≠").replace(/\\text\s*\{([^{}]*)\}/g, " $1 ")
         .replace(/\\(?:left|right)\b/g, "").replace(/\\[,;:!]|\\quad\b|\\qquad\b/g, " ").replace(/\\[()\[\]]/g, " ").replace(/\$/g, " ")

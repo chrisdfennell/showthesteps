@@ -1820,6 +1820,12 @@
         ["q=" + encodeURIComponent("what is x if 2x minus 7 is 9"), ["8"]],
         ["q=" + encodeURIComponent("Can you please help me solve 8 - 3x = 2 step-by-step? Thanks!"), ["2"]],
         ["q=" + encodeURIComponent("Solve $\\frac{x}{3} + 2 = 5$"), ["9"]],
+        // LaTeX braces on a power are read like the plain exponent (issue #28): the page says it isn't linear and points
+        // to the Area Box, which solves it (p = 4 and p = 7/3), the same as for 3p^2-19p+28=0
+        ["q=" + encodeURIComponent("3p^2-19p+28=0"), ["~p with a power", "~the area box"], "notice"],
+        ["q=" + encodeURIComponent("3p^{2}-19p+28=0"), ["~p with a power", "~the area box"], "notice"],
+        ["q=" + encodeURIComponent("$x^{ 2 } = 49$"), ["~x with a power", "~the area box"], "notice"],
+        ["q=" + encodeURIComponent("2x^{-3} = 5"), ["~x with a power", "~the power tower"], "notice"],
         ["q=" + encodeURIComponent("2x + 3 = 15. What is the value of x?"), ["6"]],
         ["q=" + encodeURIComponent("x plus y equals 10 and x minus y equals 2"), ["6", "4"]],
         ["q=" + encodeURIComponent("Solve by substitution: y = x + 1, 2x + y = 10"), ["3", "4"]],
