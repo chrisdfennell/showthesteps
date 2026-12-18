@@ -6677,6 +6677,7 @@
       if (B.calc) {
         rows = rows.concat(B.calc);
         x = B.x;
+        if (B.eqn) M.eqn = B.eqn; // an expression the story asked for, written first
         if (B.idea2) M.idea.tag = B.idea2;
       } else if (B.sys) {
         var S2 = B.sys,
@@ -7602,6 +7603,7 @@
     });
 
     // a fixed amount plus so much for each, and how many: find the total ("a $500 donation, then $25 a participant, 224 participants")
+    var EXPRQ = /\b(?:write|give)\s+(?:an?\s+)?(?:algebraic\s+)?expressions?\b/; // "write an expression …"
     EQ("fixedtotal", {
       label: tr("story-problems.eq.fixedtotal.fixedAmountPlusSo"),
       fields: [
@@ -7611,16 +7613,28 @@
       ],
       read: function(X) {
         var L = X.L,
-          fx = /(?:fixed|one-time|1-time|flat|initial|single)\s+(?:donation|fee|amount|charge|cost|payment|gift)\s+of\s+\$?(\d+(?:\.\d+)?)/.exec(L) || /\$?(\d+(?:\.\d+)?)\s+(?:dollars\s+)?(?:fixed|one-time|1-time|flat)\s+(?:donation|fee|charge)/.exec(L);
+          fx = /(?:fixed|one-time|1-time|flat|initial|single)\s+(?:donation|fee|amount|charge|cost|payment|gift)\s+of\s+\$?(\d+(?:\.\d+)?)/.exec(L) || /\$?(\d+(?:\.\d+)?)\s+(?:dollars\s+)?(?:fixed|one-time|1-time|flat)\s+(?:donation|fee|charge)/.exec(L) ||
+          // a fee with no "fixed": "$5.75 per hour plus a $17.50 fee", "a fee of $12" (issue #31)
+          /\$(\d+(?:\.\d+)?)\s+(?:[a-z-]+\s+)?fee\b/.exec(L) || /\bfee\s+of\s+\$(\d+(?:\.\d+)?)/.exec(L) ||
+          // or just "$10 plus $3 per hour", "$3 an hour plus $10"
+          /\$(\d+(?:\.\d+)?)\s+plus\s+\$\d+(?:\.\d+)?\s+(?:per|an?)\s+[a-z]+/.exec(L) || /\$\d+(?:\.\d+)?\s+(?:per|an?)\s+[a-z]+\s+plus\s+\$(\d+(?:\.\d+)?)(?!\s+(?:per|an?|each)\b)/.exec(L);
         var ea = /(?:pledge|donation|fee|charge|payment|gift)\s+of\s+\$?(\d+(?:\.\d+)?)/g,
           e = null,
           m;
         while ((m = ea.exec(L)))
           if (!fx || m[1] !== fx[1]) e = m;
-        e = e || /\$?(\d+(?:\.\d+)?)\s*(?:dollars)?\s*(?:each|per [a-z]+|apiece|a [a-z]+)\b/.exec(L);
-        var n = /(\d+)\s+(participants|people|members|students|guests|players|runners|walkers|donors|sponsors|families|tickets|items)\b/.exec(L);
-        if (!fx || !e || !n || !/\bhow much\b|\bamount\b|\btotal\b|\braised\b|\bcost\b/.test(X.Q)) return null;
-        return { a: nv(fx[1]), b: nv(e[1]), c: nv(n[1]), rw: { who: n[2] } };
+        e = e || /\$?(\d+(?:\.\d+)?)\s*(?:dollars)?\s*(?:each|per ([a-z]+)|apiece|an? ([a-z]+))\b/.exec(L);
+        var n = /(\d+)\s+(participants|people|members|students|guests|players|runners|walkers|donors|sponsors|families|tickets|items)\b/.exec(L),
+          u = e && (e[2] || e[3]);
+        // so much per hour (a day, a month …): the count is in the same unit, "for 3 hours"
+        if (!n && u) {
+          n = new RegExp("(?:^|[^\\d.])(\\d+(?:\\.\\d+)?)[\\s-]+(" + u + "s?)\\b").exec(L);
+          if (n) n[2] = plural(u);
+        }
+        if (!fx || !e || !n || !/\bhow much\b|\bamount\b|\btotal\b|\braised\b|\bcost\b|\bevaluate\b/.test(X.Q)) return null;
+        // "write an expression … for x hours": the expression, in the story's letter, is part of the answer
+        var ex = EXPRQ.test(L) && (u && new RegExp("\\b(?:for|of|in|after)\\s+([b-hj-z])\\s+" + u).exec(L) || ["", "x"]);
+        return { a: nv(fx[1]), b: nv(e[1]), c: nv(n[1]), rw: ex ? { who: n[2], v: ex[1] } : { who: n[2] } };
       },
       build: function(P, W) {
         var a = P.a,
@@ -7629,7 +7643,21 @@
           who = W.who || tr("story-problems.eq.fixedtotal.ones"),
           tot = add(a, mul(b, c));
         if (!a || !b || !c) throw new UserErr(tr("story-problems.eq.fixedtotal.thisStoryNeedsThe"));
+        // the story asked for an expression (W.v is its letter): 5.75x + 17.50, written before it's worked out
+        var v = W.v,
+          mn = function(x) { return isInt(x) ? nt(x) : fixed(x, 2); }, // money keeps its cents: 17.50, not 17.5
+          bx = v && (eqR(b, ONE) ? v : mn(b) + v),
+          E = v ? eqnStep([
+            [v, tr("story-problems.alg.theNumberOf", { unit: who })]
+          ], [
+            [usd(b) + " " + tr("story-problems.alg.forEach", { u1: singular(who) }), bx],
+            [tr("story-problems.alg.theFixedAmount") + " " + usd(a), "+ " + mn(a)]
+          ], bx + " + " + mn(a), [v]) : null;
+        if (E) E.ex = [
+          [tr("story-problems.eq.fixedtotal.theTotal"), E.eqT]
+        ];
         return {
+          eqn: E,
           calc: [{ o: "×", h: mvH(tr("story-problems.eq.fixedtotal.forThe", { who: who })) + esc(nt(c) + " × " + usd(b) + " = " + usd(mul(b, c))), say: tr("story-problems.eq.fixedtotal.eachOfTheGives", { c: nt(c), who: who, usd: usd(b), x: Be(nt(c) + " × " + usd(b) + " = " + usd(mul(b, c))) }) },
             { o: "+", h: mvH(tr("story-problems.eq.fixedtotal.addTheFixedAmount")) + esc(usd(a) + " + " + usd(mul(b, c)) + " = " + usd(tot)), say: tr("story-problems.eq.fixedtotal.addTheFixed", { usd: usd(a), usd2: Be(usd(tot)) }) }
           ],
@@ -11212,10 +11240,10 @@
         c.add([
             ["e", tr("story-problems.work.letter"), lets],
             ["e", tr("story-problems.work.translate"), tr("story-problems.work.phraseByPhrase", { map: E.pieces.map(function(pc) { return "“" + esc(pc[0]) + "” → " + B(vH(pc[1], E.vs)); }).join(", ") })],
-            ["e", tr("story-problems.work.equation"), tr("story-problems.work.soTheEquationIs", { eqH: B(E.eqH) })]
+            E.ex ? ["e", tr("story-problems.work.expressions"), tr("story-problems.work.soTheExpressionIs", { eqH: B(E.eqH) })] : ["e", tr("story-problems.work.equation"), tr("story-problems.work.soTheEquationIs", { eqH: B(E.eqH) })]
           ], null,
           [
-            [tr("story-problems.work.equation"), "e", '<div class="wtext">' + lets + "</div>" + trH + '<div class="eqbig">' + E.eqH + "</div>", true]
+            [E.ex ? tr("story-problems.work.expressions") : tr("story-problems.work.equation"), "e", '<div class="wtext">' + lets + "</div>" + trH + '<div class="eqbig">' + E.eqH + "</div>", true]
           ]);
       }
       // 5. draw it
@@ -11234,7 +11262,8 @@
       // expressions), they're part of the answer too
       var askEq = !!(P.text && M.eqn) && /\b(?:write|give|find|set up|show|create)\s+(?:an?|the)\s+(?:equation|inequality|system)s?\b|\bmodels?\s+(?:this|the)\s+(?:situation|problem|story)\b|\b(?:equation|inequality)\s+(?:that|to)\s+(?:represents?|models?|shows?)\b|\bwrite\s+and\s+solve\b|\bwrite\s+an?\s+equation\s+and\s+solve\b/i.test(P.text);
       var askEx = !!(P.text && M.eqn) && /\b(?:write|give)\s+(?:an?\s+)?(?:expressions?|algebraic expressions?)\b/i.test(P.text);
-      var exprs = askEx ? M.eqn.pieces.filter(function(pc) { return !/[=<>≤≥]/.test(pc[1]) && /[a-z]/i.test(pc[1]); }) : [];
+      var exprs = askEx ? M.eqn.ex || M.eqn.pieces.filter(function(pc) { return !/[=<>≤≥]/.test(pc[1]) && /[a-z]/i.test(pc[1]); }) : [];
+      var askEqn = askEq || askEx && !M.eqn.ex; // (an expression on its own has no equation to show)
       var exH = exprs.map(function(pc) { return esc(pc[0]) + ": " + vH(pc[1], M.eqn.vs); }).join("; ");
       var ansLines = [],
         ansRows = [];
@@ -11242,7 +11271,7 @@
         ansLines.push(["a", tr("story-problems.work.expressions"), tr("story-problems.work.theExpressions", { exH: exH })]);
         ansRows.push([tr("story-problems.work.expressions"), "a", '<div class="ansline">' + exH + "</div>"]);
       }
-      if (askEq || askEx) {
+      if (askEqn) {
         ansLines.push(["a", tr("story-problems.work.equation"), tr("story-problems.work.theEquation", { eqH: B(M.eqn.eqH) })]);
         ansRows.push([tr("story-problems.work.equation"), "a", '<div class="eqbig">' + M.eqn.eqH + "</div>"]);
       }
@@ -11273,13 +11302,13 @@
         W: W,
         M: M,
         band: {
-          pairs: [{ k: tr("story-problems.work.answer"), v: ansHtml(A) }].concat(askEq || askEx ? [{ k: tr("story-problems.work.equation"), v: M.eqn.eqH, x: true }] : []) // the answer stays first: .answer .v is what gets checked
+          pairs: [{ k: tr("story-problems.work.answer"), v: ansHtml(A) }].concat(askEqn ? [{ k: tr("story-problems.work.equation"), v: M.eqn.eqH, x: true }] : []) // the answer stays first: .answer .v is what gets checked
             .concat(exprs.length ? [{ k: tr("story-problems.work.expressions"), v: exprs.map(function(pc) { return esc(pc[0]) + " = " + vH(pc[1], M.eqn.vs); }).join("<br>"), x: true }] : []),
           facts: [M.ans.say, tr("story-problems.work.theOperation", { opWord: B(opWord), replace: esc(plainOf(M.idea.eq.replace(/<[^>]+>/g, "")).replace(/\?/g, "?")) })]
         },
         closer: tr("story-problems.work.answer2", {
           say: M.ans.say,
-          x: (M.eqn ? tr("story-problems.work.theSameStepsAs") : P.uc && P.text ? tr(P.uc.F === "money" ? "story-problems.coins.steps" : "story-problems.units.steps") :
+          x: (M.eqn && !M.eqn.ex ? tr("story-problems.work.theSameStepsAs") : P.uc && P.text ? tr(P.uc.F === "money" ? "story-problems.coins.steps" : "story-problems.units.steps") :
             tr("story-problems.work.theSameSevenSteps"))
         }),
         fields: [field],
@@ -14575,7 +14604,15 @@
 
     function readStory(raw) {
       READING++;
-      try { return readStory0(raw); } finally { READING--; }
+      try { return exprOnly(readStory0(raw)); } finally { READING--; }
+    }
+    // "write an expression" that doesn't read, or that another kind of story reads without the story's letter ("for x hours"),
+    // would leave the expression out: say so plainly instead (issue #31). A reading that works out the amount asked stays.
+    function exprOnly(R) {
+      var L = R.A && R.A.L || "";
+      if (!EXPRQ.test(L) || R.P && R.P.type === "algebra" || /^(?:empty|lang|units|elsewhere)$/.test(R.fail || "")) return R;
+      if (R.P && !/\b(?:for|of|in|after)\s+[b-hj-z]\s+[a-z]+/.test(L)) return R;
+      return { fail: "elsewhere", A: R.A, ew: { page: null, name: null, what: tr("story-problems.read.writingAnExpression"), note: tr("story-problems.read.anExpressionNeedsA") } };
     }
 
     function readStory0(raw) {
