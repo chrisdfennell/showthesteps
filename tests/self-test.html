@@ -2225,6 +2225,15 @@
         ["q=" + encodeURIComponent("Rosa has 4 quarters and 3 dimes. Her brother has 2 quarters and 6 nickels. How much more money does Rosa have?"), ["0.50"]],
         ["q=" + encodeURIComponent("Kai has 6 dimes. Each dime is worth 10 cents. How many cents does Kai have?"), ["60"]],
         ["q=" + encodeURIComponent("Luis tiene 2 billetes de 5 dólares y 3 monedas de 25 centavos. ¿Cuánto dinero tiene?") + "&lang=es", ["10.75"]],
+        // a fee plus so much per hour, for so many hours: the expression it asks for (5.75x + 17.50), then put in 3 hours
+        // (issue #31); an expression with no number to put in says so instead of reading something else
+        ["q=" + encodeURIComponent("Model with math:  Juan rented a paddleboard for $5.75 per hour plus a $17.50 fee.  Write an expression that shows how much it will cost Juan to rent the paddleboard for x hours.  Then evaluate for 3 hours.\n"), ["34.75", "^5.75x + 17.50"]],
+        ["q=" + encodeURIComponent("Word problem: Juan rented a paddleboard for $5.75 an hour plus a $17.50 fee. Write an expression for the cost of x hours. Then evaluate for 5 hours."), ["46.25", "^5.75x + 17.50"]],
+        ["q=" + encodeURIComponent("Ana rented a kayak for $8 per hour plus a $12 fee. Write an expression that shows how much it will cost Ana to rent the kayak for h hours. Then evaluate for 4 hours."), ["44", "^8h + 12"]],
+        ["q=" + encodeURIComponent("Juan rented a paddleboard for $5.75 per hour plus a $17.50 fee. How much will it cost to rent the paddleboard for 3 hours?"), ["34.75"]],
+        ["q=" + encodeURIComponent("A bike rental costs $10 plus $3 per hour. How much does it cost to rent a bike for 4 hours?"), ["22"]],
+        ["q=" + encodeURIComponent("A gym charges a fee of $25 plus $10 a month. How much does it cost for 6 months?"), ["85"]],
+        ["q=" + encodeURIComponent("Juan rented a paddleboard for $5.75 per hour plus a $17.50 fee. Write an expression for the cost of x hours."), ["!writing an expression"]],
         // so much money a week (a day, an hour …) for so many weeks multiplies; the quarters, halves and periods of a game
         // are equal groups of minutes, not coins or fourths
         ["q=" + encodeURIComponent("Max gets $5 a week for allowance. How much money does he get in 4 weeks?"), ["20"]],
@@ -3362,6 +3371,8 @@
         ["q=" + encodeURIComponent("The game has 4 quarters. Each quarter is 12 minutes. How many minutes long is the game?"), ["16"], "wrong"],
         ["q=" + encodeURIComponent("Tara spends 3-dollar bills and 2 dimes on glitter glue.  she spends 6-dollar bills 4 dimes and 2 pennies on paper.  how much money does Tara spend altogether?"), ["9.62"], "right"],
         ["q=" + encodeURIComponent("Tara spends 3-dollar bills and 2 dimes on glitter glue.  she spends 6-dollar bills 4 dimes and 2 pennies on paper.  how much money does Tara spend altogether?"), ["17"], "wrong"],
+        ["q=" + encodeURIComponent("Juan rented a paddleboard for $5.75 per hour plus a $17.50 fee. Write an expression that shows how much it will cost Juan to rent the paddleboard for x hours. Then evaluate for 3 hours."), ["34.75"], "right"],
+        ["q=" + encodeURIComponent("Juan rented a paddleboard for $5.75 per hour plus a $17.50 fee. Write an expression that shows how much it will cost Juan to rent the paddleboard for x hours. Then evaluate for 3 hours."), ["69.75"], "wrong"],
         ["type=algebra&kind=percentback&c=36&p=20&form=off", ["45"], "right"],
         ["type=algebra&kind=percentback&c=36&p=20&form=off", ["43.20"], "wrong"],
         ["type=algebra&kind=number&a=2&b=5&c=23&form=more", ["9"], "right"],
