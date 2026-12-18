@@ -14606,10 +14606,12 @@
       READING++;
       try { return exprOnly(readStory0(raw)); } finally { READING--; }
     }
-    // "write an expression" not read as an algebra story would lose the expression (or not read at all, with no number
-    // to put in for its letter): say so plainly instead of answering something else (issue #31)
+    // "write an expression" that doesn't read, or that another kind of story reads without the story's letter ("for x hours"),
+    // would leave the expression out: say so plainly instead (issue #31). A reading that works out the amount asked stays.
     function exprOnly(R) {
-      if (!R.A || !EXPRQ.test(R.A.L) || R.P && R.P.type === "algebra" || /^(?:empty|lang|units|elsewhere)$/.test(R.fail || "")) return R;
+      var L = R.A && R.A.L || "";
+      if (!EXPRQ.test(L) || R.P && R.P.type === "algebra" || /^(?:empty|lang|units|elsewhere)$/.test(R.fail || "")) return R;
+      if (R.P && !/\b(?:for|of|in|after)\s+[b-hj-z]\s+[a-z]+/.test(L)) return R;
       return { fail: "elsewhere", A: R.A, ew: { page: null, name: null, what: tr("story-problems.read.writingAnExpression"), note: tr("story-problems.read.anExpressionNeedsA") } };
     }
 
