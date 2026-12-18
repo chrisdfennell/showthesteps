@@ -3627,7 +3627,7 @@
             var qr = quadRoots(pAt(it.p, 2), pAt(it.p, 1), pAt(it.p, 0));
             qr.list.forEach(function(x) { sol.push(x); });
           } else if (pIsMono(it.p)) sol.push({ t: "r", v: ZERO, dbl: it.e > 1 || pDeg(it.p) > 1 });
-          else throw new UserErr(tx("quadratics.so.err.factor"));
+          else throw new UserErr(tx("quadratics.so.err.noFactor", { p: polyH(P.std), kind: degName(d), href: "graphing.html?q=" + esc(encodeURIComponent("y = " + polyA(P.std).split(VV).join("x"))) })); // the Graph Paper finds the root as a decimal
         });
         sol.sort(function(x, y) {
           var a = x.t === "r" ? toF(x.v) : 1e9,
