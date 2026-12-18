@@ -48,7 +48,7 @@ HelperI18n.add("es", {
   "algebra.err.letterTimes": "<b>{e}</b> multiplica una letra por una letra. Eso daría {sq}, y esta página solo hace álgebra <b>lineal</b> — letras elevadas a la primera potencia, sin letra por letra.{see}",
   "algebra.note.twice": "<b>{v} {v}</b> es la letra {v} escrita dos veces, y dos letras juntas se multiplican: {v} {v} quiere decir {v} × {v} = {sq}. Eso da una ecuación cuadrática, y esta página solo hace álgebra <b>lineal</b> — letras elevadas a la primera potencia.{see}",
   "algebra.note.meant": "<div class=\"meant\">¿Quisiste decir <a href=\"{href}\">{p}</a>?</div>",
-  "algebra.err.divLetter": "<b>{e}</b> divide entre algo que tiene una letra. Eso no es lineal, así que esta página no puede resolverlo — solo divide entre números solos.",
+  "algebra.err.divLetter": "<b>{e}</b> divide entre algo que tiene una letra: una letra en la parte de abajo de una fracción. Esta página solo divide entre números solos, como <i>x</i>/4, así que no puede resolver este.{see}",
   "algebra.err.divZero": "<b>{e}</b> divide entre cero — eso no se puede. Cambia el 0.",
 
   // ---- words that join a list ----

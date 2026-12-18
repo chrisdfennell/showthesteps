@@ -1388,6 +1388,8 @@
         ["q=" + encodeURIComponent("(x/3) divided by (x^2/6)"), ["2"]],
         ["q=" + encodeURIComponent("solve the radical equation √(4x + 1) = 3"), ["2"]],
         ["q=" + encodeURIComponent("solve the proportion 3/x = 6/8"), ["4"]],
+        // the Algebra page's link for a letter on the bottom of a fraction (issue #30) is worked out here
+        ["q=" + encodeURIComponent("9.5/t + 3.2t"), ["~95", "~10t"]],
         // a root raised to a power: "Write it as one root"
         ["q=" + encodeURIComponent("(√5)^2"), ["5"]],
         ["q=" + encodeURIComponent("(2√3)^2"), ["12"]],
@@ -1858,6 +1860,18 @@
         ["q=" + encodeURIComponent("y 2 = 6"), ["~y 2", "~operation missing"], "notice"],
         ["q=" + encodeURIComponent("3 4x = 6"), ["~3 4", "~operation missing"], "notice"],
         ["q=" + encodeURIComponent("y*y = 4"), ["~multiplies a letter by a letter"], "notice"],
+        // a letter on the bottom of a fraction (issue #30): the page says so in plain words and links the same problem to
+        // the Root Cellar, which adds fractions with letters (9.5/t + 3.2t = (32t² + 95)/(10t)); ÷ goes there as a /, and an
+        // inequality or a second letter, which the Root Cellar doesn't do, gets the words without the link
+        ["mode=simplify&q=" + encodeURIComponent("9.5/t + 3.2t"), ["~a letter on the bottom", "@radicals.html?q=9.5%2Ft%20%2B%203.2t"], "notice"],
+        ["mode=simplify&q=" + encodeURIComponent("9.5/t"), ["~a letter on the bottom", "@radicals.html?q=9.5%2Ft"], "notice"],
+        ["mode=simplify&q=" + encodeURIComponent("3.2t + 9.5/t"), ["~a letter on the bottom", "@radicals.html?q=3.2t%20%2B%209.5%2Ft"], "notice"],
+        ["mode=simplify&q=" + encodeURIComponent("9/t + 2t"), ["~a letter on the bottom", "@radicals.html?q=9%2Ft%20%2B%202t"], "notice"],
+        ["mode=simplify&q=" + encodeURIComponent("\\frac{9.5}{t} + 3.2t"), ["~a letter on the bottom", "@radicals.html?q=9.5%2Ft%20%2B%203.2t"], "notice"],
+        ["mode=simplify&q=" + encodeURIComponent("9.5 ÷ t + 3.2t"), ["~a letter on the bottom", "@radicals.html?q=9.5%20%2F%20t%20%2B%203.2t"], "notice"],
+        ["q=" + encodeURIComponent("5/x + 2 = 7"), ["~a letter on the bottom", "@radicals.html?q=5%2Fx%20%2B%202%20%3D%207"], "notice"],
+        ["q=" + encodeURIComponent("5/x < 2"), ["~a letter on the bottom"], "notice"],
+        ["mode=simplify&q=" + encodeURIComponent("9/t + 2x"), ["~a letter on the bottom"], "notice"],
         ["q=" + encodeURIComponent("2 x = 8"), ["4"]],
         ["q=2x+3=7", ["2"]], // typed by hand, a "+" in the address is still a plus sign
         // a decimal comma: "I don't know the symbol ,"

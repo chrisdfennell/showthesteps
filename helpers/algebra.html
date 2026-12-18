@@ -2652,8 +2652,8 @@
     }
     var DBL = /(^|[^A-Za-z])([A-Za-z])[ \t]+\2(?![A-Za-z])/; // y y: one letter, a space, the same letter
     var CURSRC = ""; // the problem being read, for links to the page that does it
-    function seeAlso(page, name) {
-      return tx("algebra.seeAlso", { href: page + "?q=" + esc(encodeURIComponent(CURSRC)), name: name });
+    function seeAlso(page, name, q) {
+      return tx("algebra.seeAlso", { href: page + "?q=" + esc(encodeURIComponent(q || CURSRC)), name: name });
     }
     // mode: "simplify" (no relation), "eq" (=), "ineq" (< > ≤ ≥)
     function parseInput(src, kind, name) {
@@ -2803,7 +2803,13 @@
         }
         return lConst(a) ? lScale(b, a.k) : lScale(a, b.k);
       }
-      if (!lConst(b)) throw new UserErr(tx("algebra.err.divLetter", { e: astH(n) }));
+      // a letter on the bottom (9.5/t + 3.2t, issue #30): the Root Cellar works fractions with one letter, equations too but
+      // not inequalities or systems; it reads ÷ as splitting two fractions, so the link has the / this page read it as
+      if (!lConst(b)) throw new UserErr(tx("algebra.err.divLetter", {
+        e: astH(n),
+        see: (S.mode === "simplify" || S.mode === "solve") && !/([A-Za-z])[\s\S]*(?!\1)[A-Za-z]/.test(CURSRC) ?
+          seeAlso("radicals.html", "The Root Cellar", CURSRC.replace(/÷/g, "/")) : ""
+      }));
       if (isZ(b.k)) throw new UserErr(tx("algebra.err.divZero", { e: astH(n) }));
       return lScale(a, dvd(ONE, b.k));
     }
