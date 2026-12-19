@@ -1880,7 +1880,7 @@
           ans = null,
           bad = false,
           m, prev;
-        s = s.replace(/[   ]/g, " ").replace(/[−–—‒﹣－]/g, "-").replace(/[×✕✖⋅·∙]/g, "×").replace(/＋/g, "+").replace(/[⁄∕]/g, "/")
+        s = s.replace(/[   ]/g, " ").replace(/[−–—‒﹣－]/g, "-").replace(/[×✕✖⋅·∙]/g, "×").replace(/＋/g, "+").replace(/[⁄∕]/g, "/").replace(/(\d)\s*\\\s*(?=\d)/g, "$1/")
           .replace(/[’‘]/g, "'").replace(/[“”]/g, "\"")
           .replace(/(\d)?\s?([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒])/g, function(x, d, v) { return (d ? d + " " : " ") + VULG[v]; })
           .toLowerCase().replace(/\s+/g, " ").trim();
