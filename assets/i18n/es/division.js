@@ -192,6 +192,7 @@ HelperI18n.add("es", {
   "division.osSub": "Esta página divide. Para restar, prueba la página The Borrow Bank.",
   "division.osMul": "Esta página divide. Para multiplicar, prueba la página The Product Ladder.",
   "division.osPow": "Esta página divide dos números. Las potencias están en la página The Order Stack.",
+  "division.osPoly": "Esto es un polinomio dividido entre una letra y un número, <b>{p}</b>. Esta página divide números, así que no puede resolverlo. La página <a href=\"{href}\">The Area Box</a> divide polinomios y muestra cada paso, con un 0 por cada término que falta.",
   "division.copyFallback": "Mejor copia la barra de direcciones",
 
   // ---- check my answer ----

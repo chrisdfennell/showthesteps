@@ -193,6 +193,7 @@ HelperI18n.add("en", {
   "division.osSub": "This page divides. To subtract, try the Borrow Bank.",
   "division.osMul": "This page divides. To multiply, try the Product Ladder.",
   "division.osPow": "This page divides two numbers. Powers are on the Order Stack.",
+  "division.osPoly": "This is a polynomial divided by a letter and a number, <b>{p}</b>. This page divides numbers, so it can’t work it. <a href=\"{href}\">The Area Box</a> divides polynomials and shows every step, with a 0 for each missing term.",
   "division.copyFallback": "Copy the address bar instead",
 
   // ---- check my answer ----
