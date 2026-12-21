@@ -212,6 +212,7 @@ HelperI18n.add("es", {
   "quadratics.so.err.deg6": "Hasta {v}<sup>6</sup> en la pestaña Resolver, por favor.",
   "quadratics.so.err.stuck": "No puedo factorizar esta lo suficiente para resolverla. Esta página resuelve cuadráticas y ecuaciones de grado mayor que se factorizan.",
   "quadratics.so.noteDeg": "Ese método es para cuadráticas. Esta es de grado {d}, así que la factoricé.",
+  "quadratics.so.err.noFactor": "Una parte de esta ecuación, <b>{p}</b>, es de tipo {kind} y no se factoriza en números enteros ni fracciones, así que sus respuestas no son exactas, y esta página resuelve las que sí se factorizan. La página <a href=\"{href}\">The Graph Paper</a> la dibuja y muestra dónde cruza el eje x, que es la respuesta como decimal.",
   "quadratics.so.err.factor": "Aquí no puedo resolver uno de los factores.",
   "quadratics.so.whyRoots": "Ya es un cuadrado igual a un número, así que saca raíces cuadradas — no hace falta desarrollar nada.",
   "quadratics.so.whyRootsNoB": "No hay término en {v}, solo {v}² y números, así que despeja {v}² y saca raíces cuadradas.",

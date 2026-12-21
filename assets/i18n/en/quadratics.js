@@ -213,6 +213,7 @@ HelperI18n.add("en", {
   "quadratics.so.err.deg6": "Up to {v}<sup>6</sup> on the Solve tab, please.",
   "quadratics.so.err.stuck": "I can’t factor this one far enough to solve it. This page solves quadratics, and higher-degree equations that factor.",
   "quadratics.so.noteDeg": "That method is for quadratics. This one has degree {d}, so I factored it.",
+  "quadratics.so.err.noFactor": "One part of this equation, <b>{p}</b>, is a {kind} that doesn’t factor into whole numbers or fractions, so its answers aren’t neat, and this page solves the ones that factor. <a href=\"{href}\">The Graph Paper</a> draws it and shows where it crosses the x-axis, which is the answer as a decimal.",
   "quadratics.so.err.factor": "I can’t solve one of the factors here.",
   "quadratics.so.whyRoots": "It’s already a square equal to a number, so take square roots — no need to multiply anything out.",
   "quadratics.so.whyRootsNoB": "There’s no {v} term, only {v}² and numbers, so get {v}² by itself and take square roots.",
