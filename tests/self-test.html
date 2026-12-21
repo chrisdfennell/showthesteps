@@ -1811,6 +1811,10 @@
         ["q=" + encodeURIComponent("6 ÷ 2 1/2"), ["12/5"]],
         ["q=" + encodeURIComponent("3 4"), ["!Two numbers in a row"]],
         ["q=" + encodeURIComponent("1/2 3/4"), ["!Two numbers in a row"]],
+        // a backslash typed for the fraction slash (issue #38): 7\12 is 7/12, so it is read as 7/12 ÷ 2/9, left to right, = 7/216
+        ["q=" + encodeURIComponent("7/12 ÷ 2/9"), ["7/216"]],
+        ["q=" + encodeURIComponent("7\\12 divided by 2/9"), ["7/216"]],
+        ["q=" + encodeURIComponent("7 \\ 12 ÷ 2\\9"), ["7/216"]],
         // a bracket left open: closed before the ] that ends it (issue #18), or at the end (issue #19)
         ["q=" + encodeURIComponent("2+[3+(2*40-6]"), ["79"]],
         ["q=" + encodeURIComponent("3*[32/(4+4)*6"), ["72"]],
