@@ -2750,7 +2750,7 @@
 
       if (!dvd || !dvs) {
         var whole = boxProblem(S.dividend) || boxProblem(S.divisor),
-          hint = whole ? "" : otherSign(S.dividend + " " + S.divisor);
+          hint = whole ? "" : polyDiv(S.dividend, S.divisor) || otherSign(S.dividend + " " + S.divisor);
         return fail(whole ? T("division.errWhole", { p: esc(problemText(whole)) }) :
           hint || T("division.errType"));
       }
@@ -3280,6 +3280,20 @@
       if (parseNum(v) || !/[^\d.,\s_]/.test(v)) return null;
       var p = readQ(v);
       return qReads(p) ? p : null;
+    }
+    /* a polynomial divided by x + c (issue #34: "S(x)=x^7+x^5+8x^4-2x^3-9÷x-1"): the Area Box divides it, zero terms and all.
+       A label like S(x)= or f(x) = in front is dropped, and a bare x - 1 at the end is the divisor (not (…÷x) - 1). */
+    function polyDiv(a, b) {
+      var t = (String(a) + (String(b).trim() ? " ÷ " + b : "")).replace(/[−–]/g, "-").replace(/×|·/g, "*").trim();
+      t = t.replace(/^[A-Za-z]\s*\(\s*[A-Za-z]\s*\)\s*=\s*/, "");
+      var m = /^(.*[A-Za-z].*?)\s*[÷\/]\s*\(?\s*([A-Za-z]\s*[+-]\s*\d+(?:\.\d+)?)\s*\)?$/.exec(t);
+      if (!m) return "";
+      var n = m[1].replace(/^\(([^()]*)\)$/, "$1").replace(/\s+/g, ""),
+        d = m[2].replace(/\s+/g, ""),
+        v = d.charAt(0);
+      // one letter throughout, no other division: otherwise this isn't a plain polynomial over x ± c
+      if (!/^[\d.\s+*^-]*[A-Za-z][\w.\s+*^-]*$/.test(n) || /[÷\/(]/.test(n) || n.replace(/[^A-Za-z]/g, "").replace(new RegExp(v, "g"), "")) return "";
+      return T("division.osPoly", { href: "quadratics.html?mode=divide&n=" + esc(encodeURIComponent(n)) + "&d=" + esc(encodeURIComponent(d)), p: esc(n + " ÷ (" + d + ")") });
     }
     /* a box that holds another kind of problem: say which page does it */
     function otherSign(v) {
